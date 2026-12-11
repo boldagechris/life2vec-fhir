@@ -3,6 +3,7 @@
   python -m evaluation completeness      -> var/evaluation/completeness.json
   python -m evaluation interoperability  -> var/evaluation/interoperability.json (runs the HL7 validator, needs HAPI)
   python -m evaluation governance        -> var/evaluation/governance.json (gap G-12 experiment; validator + HAPI $validate)
+  python -m evaluation rocrate           -> var/evaluation/rocrate.json (same lineage as a Process Run Crate; completeness side by side)
   python -m evaluation reproducibility   -> var/evaluation/reproducibility.json (two full pipeline replicates)
   python -m evaluation all
 
@@ -65,13 +66,14 @@ def compact(name: str, report: dict) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m evaluation")
-    parser.add_argument("command", choices=["completeness", "interoperability", "governance", "reproducibility", "all"])
+    parser.add_argument("command", choices=["completeness", "interoperability", "governance", "rocrate", "reproducibility", "all"])
     parser.add_argument("--var", type=Path, default=Path("var"))
     parser.add_argument("--results", type=Path, help="also write compact copies here (e.g. docs/results)")
     parser.add_argument("--n-persons", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--inference-run", help="rocrate: lineage to export (default: the latest inference)")
     args = parser.parse_args()
-    names = ["completeness", "interoperability", "governance", "reproducibility"] if args.command == "all" else [args.command]
+    names = ["completeness", "interoperability", "governance", "rocrate", "reproducibility"] if args.command == "all" else [args.command]
     out_dir = args.var / "evaluation"
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -105,6 +107,19 @@ def main() -> None:
                       f"{nav['security_search']['found_by_security_search']}/{nav['security_search']['ai_outputs_in_export']}")
             else:
                 print(report["server"]["note"])
+        elif name == "rocrate":
+            from .rocrate import compare, export, validate
+
+            store = ManifestStore(args.var / "manifests")
+            run_id = args.inference_run or store.find(kind="inference")[-1].run_id
+            crate = export(store, run_id, (args.var / "evaluation" / "rocrate" / "crate"))
+            report = {"inference_run": run_id, "crate": str(crate.relative_to(Path.cwd())) if crate.is_relative_to(
+                Path.cwd()) else str(crate), "validation": validate(crate), "comparison": compare(store, run_id, crate)}
+            v = report["validation"]
+            print(f"crate: required {'valid' if v['required']['valid'] else 'INVALID'}, recommended "
+                  f"{'valid' if v['recommended']['valid'] else str(len(v['recommended']['unmet_requirements'])) + ' unmet'}")
+            for producing, c in report["comparison"].items():
+                print(f"{producing}: FHIR {c['fhir_levels']} | RO-Crate {c['rocrate_levels']}")
         elif name == "governance":
             from adapters.fhir.server import HapiClient
 

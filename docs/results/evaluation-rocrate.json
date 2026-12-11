@@ -1,0 +1,456 @@
+{
+  "inference_run": "3bad01e0-6da4-4694-9d69-f6c54900df95",
+  "crate": "var/evaluation/rocrate/crate",
+  "validation": {
+    "validator": "roc-validator 0.14.0",
+    "profile": "process-run-crate-0.6",
+    "required": {
+      "valid": true,
+      "exit_code": 0,
+      "unmet_requirements": []
+    },
+    "recommended": {
+      "valid": false,
+      "exit_code": 1,
+      "unmet_requirements": [
+        "process-run-crate-0.6_5 ]: ProcRC SoftwareApplication ID",
+        "process-run-crate-0.6_8 ]: Process Run Crate Action SHOULD",
+        "ro-crate-1.3_56 ]: Root Data Entity: recommended publisher",
+        "ro-crate-1.3_62 ]: Data Entity: RECOMMENDED properties",
+        "ro-crate-1.3_83 ]: License entity: RECOMMENDED properties"
+      ]
+    }
+  },
+  "comparison": {
+    "inference": {
+      "fhir_levels": {
+        "convention": 4,
+        "structured": 4,
+        "attachment": 13,
+        "free-text": 1,
+        "not recorded": 1
+      },
+      "rocrate_levels": {
+        "structured": 10,
+        "convention": 6,
+        "free-text": 1,
+        "attachment": 5,
+        "not recorded": 1
+      },
+      "fields": [
+        {
+          "field": "Run identifier",
+          "fhir": "convention",
+          "rocrate": "structured",
+          "cause": "standard",
+          "why": "R4 Provenance has no identifier, so the run id sits on the manifest DocumentReference under a project system; an RO-Crate action has schema:identifier"
+        },
+        {
+          "field": "Execution start time",
+          "fhir": "structured",
+          "rocrate": "structured"
+        },
+        {
+          "field": "Execution end time",
+          "fhir": "structured",
+          "rocrate": "structured"
+        },
+        {
+          "field": "Model identifier",
+          "fhir": "structured",
+          "rocrate": "structured"
+        },
+        {
+          "field": "Model version",
+          "fhir": "structured",
+          "rocrate": "structured"
+        },
+        {
+          "field": "Model checkpoint checksum",
+          "fhir": "convention",
+          "rocrate": "structured",
+          "cause": "standard",
+          "why": "R4 Attachment.hash is SHA-1 only (G-04); RO-Crate File maps to schema:MediaObject, which has sha256"
+        },
+        {
+          "field": "Git commit",
+          "fhir": "attachment",
+          "rocrate": "structured",
+          "cause": "mapping",
+          "why": "the FHIR export records the code version once, on the training run's pipeline Device; per-run software Devices as Provenance agents would carry each run's commit (convention)"
+        },
+        {
+          "field": "Dataset identifier",
+          "fhir": "free-text",
+          "rocrate": "structured",
+          "cause": "mapping",
+          "why": "the FHIR export puts the dataset id on the Group (context, not on the derivation trace) and in descriptions; an identifier on the dataset DocumentReference would reach convention level"
+        },
+        {
+          "field": "Dataset version",
+          "fhir": "attachment",
+          "rocrate": "structured",
+          "cause": "standard",
+          "why": "no R4 element for a dataset version (G-06); schema:Dataset has version"
+        },
+        {
+          "field": "Dataset checksum",
+          "fhir": "convention",
+          "rocrate": "convention"
+        },
+        {
+          "field": "Preprocessing version",
+          "fhir": "attachment",
+          "rocrate": "convention",
+          "cause": "standard",
+          "why": "as for parameters (a PropertyValue of the preprocessing action)"
+        },
+        {
+          "field": "Token vocabulary version",
+          "fhir": "attachment",
+          "rocrate": "convention",
+          "cause": "standard",
+          "why": "as for parameters; the vocabulary file's sha256 is structured in both"
+        },
+        {
+          "field": "Input references",
+          "fhir": "attachment",
+          "rocrate": "convention",
+          "cause": "mixed",
+          "why": "inputs are linked in both (Provenance.entity, CreateAction.object); the split sizes reach RO-Crate as preprocessing PropertyValues"
+        },
+        {
+          "field": "Task definition",
+          "fhir": "attachment",
+          "rocrate": "free-text",
+          "cause": "mapping",
+          "why": "the FHIR export writes its own short Provenance.activity.text; the manifest's task definition could go there as free text too"
+        },
+        {
+          "field": "Model parameters",
+          "fhir": "attachment",
+          "rocrate": "convention",
+          "cause": "standard",
+          "why": "R4 has no generic name/value parameter on an activity (G-05); the profile allows PropertyValue in an action's object"
+        },
+        {
+          "field": "Random seed",
+          "fhir": "attachment",
+          "rocrate": "convention",
+          "cause": "standard",
+          "why": "as for parameters"
+        },
+        {
+          "field": "Software dependencies",
+          "fhir": "attachment",
+          "rocrate": "attachment"
+        },
+        {
+          "field": "Execution environment",
+          "fhir": "attachment",
+          "rocrate": "attachment"
+        },
+        {
+          "field": "Output references",
+          "fhir": "attachment",
+          "rocrate": "attachment"
+        },
+        {
+          "field": "Output checksum",
+          "fhir": "convention",
+          "rocrate": "structured",
+          "cause": "standard",
+          "why": "as for the checkpoint: schema:sha256 on File vs a project identifier system"
+        },
+        {
+          "field": "Evaluation metrics",
+          "fhir": "not recorded",
+          "rocrate": "not recorded"
+        },
+        {
+          "field": "Human involvement",
+          "fhir": "attachment",
+          "rocrate": "attachment"
+        },
+        {
+          "field": "Known limitations",
+          "fhir": "attachment",
+          "rocrate": "attachment"
+        }
+      ],
+      "upstream_runs": {
+        "training": {
+          "fhir": {
+            "convention": 5,
+            "structured": 4,
+            "free-text": 1,
+            "attachment": 13
+          },
+          "rocrate": {
+            "structured": 10,
+            "convention": 7,
+            "free-text": 1,
+            "attachment": 5
+          }
+        },
+        "preprocessing": {
+          "fhir": {
+            "convention": 5,
+            "structured": 2,
+            "not recorded": 5,
+            "free-text": 1,
+            "attachment": 10
+          },
+          "rocrate": {
+            "structured": 8,
+            "not recorded": 5,
+            "convention": 5,
+            "free-text": 1,
+            "attachment": 4
+          }
+        },
+        "data-generation": {
+          "fhir": {
+            "convention": 3,
+            "structured": 2,
+            "not recorded": 7,
+            "free-text": 1,
+            "attachment": 10
+          },
+          "rocrate": {
+            "structured": 6,
+            "not recorded": 7,
+            "convention": 4,
+            "free-text": 1,
+            "attachment": 5
+          }
+        },
+        "evaluation": {
+          "fhir": {
+            "convention": 5,
+            "attachment": 12,
+            "structured": 3,
+            "free-text": 1,
+            "not recorded": 2
+          },
+          "rocrate": "not on the trace"
+        }
+      }
+    },
+    "analysis": {
+      "fhir_levels": {
+        "convention": 3,
+        "structured": 4,
+        "attachment": 15,
+        "free-text": 1
+      },
+      "rocrate_levels": {
+        "structured": 11,
+        "convention": 6,
+        "free-text": 1,
+        "attachment": 5
+      },
+      "fields": [
+        {
+          "field": "Run identifier",
+          "fhir": "convention",
+          "rocrate": "structured",
+          "cause": "standard",
+          "why": "R4 Provenance has no identifier, so the run id sits on the manifest DocumentReference under a project system; an RO-Crate action has schema:identifier"
+        },
+        {
+          "field": "Execution start time",
+          "fhir": "structured",
+          "rocrate": "structured"
+        },
+        {
+          "field": "Execution end time",
+          "fhir": "structured",
+          "rocrate": "structured"
+        },
+        {
+          "field": "Model identifier",
+          "fhir": "structured",
+          "rocrate": "structured"
+        },
+        {
+          "field": "Model version",
+          "fhir": "structured",
+          "rocrate": "structured"
+        },
+        {
+          "field": "Model checkpoint checksum",
+          "fhir": "convention",
+          "rocrate": "structured",
+          "cause": "standard",
+          "why": "R4 Attachment.hash is SHA-1 only (G-04); RO-Crate File maps to schema:MediaObject, which has sha256"
+        },
+        {
+          "field": "Git commit",
+          "fhir": "attachment",
+          "rocrate": "structured",
+          "cause": "mapping",
+          "why": "the FHIR export records the code version once, on the training run's pipeline Device; per-run software Devices as Provenance agents would carry each run's commit (convention)"
+        },
+        {
+          "field": "Dataset identifier",
+          "fhir": "free-text",
+          "rocrate": "structured",
+          "cause": "mapping",
+          "why": "the FHIR export puts the dataset id on the Group (context, not on the derivation trace) and in descriptions; an identifier on the dataset DocumentReference would reach convention level"
+        },
+        {
+          "field": "Dataset version",
+          "fhir": "attachment",
+          "rocrate": "structured",
+          "cause": "standard",
+          "why": "no R4 element for a dataset version (G-06); schema:Dataset has version"
+        },
+        {
+          "field": "Dataset checksum",
+          "fhir": "convention",
+          "rocrate": "convention"
+        },
+        {
+          "field": "Preprocessing version",
+          "fhir": "attachment",
+          "rocrate": "convention",
+          "cause": "standard",
+          "why": "as for parameters (a PropertyValue of the preprocessing action)"
+        },
+        {
+          "field": "Token vocabulary version",
+          "fhir": "attachment",
+          "rocrate": "convention",
+          "cause": "standard",
+          "why": "as for parameters; the vocabulary file's sha256 is structured in both"
+        },
+        {
+          "field": "Input references",
+          "fhir": "attachment",
+          "rocrate": "structured",
+          "cause": "mixed",
+          "why": "inputs are linked in both (Provenance.entity, CreateAction.object); the split sizes reach RO-Crate as preprocessing PropertyValues"
+        },
+        {
+          "field": "Task definition",
+          "fhir": "attachment",
+          "rocrate": "free-text",
+          "cause": "mapping",
+          "why": "the FHIR export writes its own short Provenance.activity.text; the manifest's task definition could go there as free text too"
+        },
+        {
+          "field": "Model parameters",
+          "fhir": "attachment",
+          "rocrate": "convention",
+          "cause": "standard",
+          "why": "R4 has no generic name/value parameter on an activity (G-05); the profile allows PropertyValue in an action's object"
+        },
+        {
+          "field": "Random seed",
+          "fhir": "attachment",
+          "rocrate": "convention",
+          "cause": "standard",
+          "why": "as for parameters"
+        },
+        {
+          "field": "Software dependencies",
+          "fhir": "attachment",
+          "rocrate": "attachment"
+        },
+        {
+          "field": "Execution environment",
+          "fhir": "attachment",
+          "rocrate": "attachment"
+        },
+        {
+          "field": "Output references",
+          "fhir": "attachment",
+          "rocrate": "attachment"
+        },
+        {
+          "field": "Output checksum",
+          "fhir": "attachment",
+          "rocrate": "structured",
+          "cause": "standard",
+          "why": "as for the checkpoint: schema:sha256 on File vs a project identifier system"
+        },
+        {
+          "field": "Evaluation metrics",
+          "fhir": "attachment",
+          "rocrate": "convention",
+          "cause": "standard",
+          "why": "as for parameters: PropertyValue in an action's result"
+        },
+        {
+          "field": "Human involvement",
+          "fhir": "attachment",
+          "rocrate": "attachment"
+        },
+        {
+          "field": "Known limitations",
+          "fhir": "attachment",
+          "rocrate": "attachment"
+        }
+      ],
+      "upstream_runs": {
+        "training": {
+          "fhir": {
+            "convention": 5,
+            "structured": 4,
+            "free-text": 1,
+            "attachment": 13
+          },
+          "rocrate": {
+            "structured": 10,
+            "convention": 7,
+            "free-text": 1,
+            "attachment": 5
+          }
+        },
+        "preprocessing": {
+          "fhir": {
+            "convention": 5,
+            "structured": 2,
+            "not recorded": 5,
+            "free-text": 1,
+            "attachment": 10
+          },
+          "rocrate": {
+            "structured": 8,
+            "not recorded": 5,
+            "convention": 5,
+            "free-text": 1,
+            "attachment": 4
+          }
+        },
+        "data-generation": {
+          "fhir": {
+            "convention": 3,
+            "structured": 2,
+            "not recorded": 7,
+            "free-text": 1,
+            "attachment": 10
+          },
+          "rocrate": {
+            "structured": 6,
+            "not recorded": 7,
+            "convention": 4,
+            "free-text": 1,
+            "attachment": 5
+          }
+        },
+        "evaluation": {
+          "fhir": {
+            "convention": 5,
+            "attachment": 12,
+            "structured": 3,
+            "free-text": 1,
+            "not recorded": 2
+          },
+          "rocrate": "not on the trace"
+        }
+      }
+    }
+  }
+}

@@ -65,7 +65,9 @@ Closest neighbours:
 * the AI Product Passport: not FHIR-native yet;
 * PROV-ML and RO-Crate: pipeline provenance, not healthcare interoperability.
 
+**Update:** the PROV/RO-Crate comparison is done (`docs/evaluation.md` §3b). On the same records, a Process Run Crate 0.6 types 10–11 of the 23 spec §7 fields against FHIR's 4. The causes are attributed field by field (standard vs. this project's mapping). The proposed bridge is a Process Run Crate as the FHIR DocumentReference's attachment.
+
 **Before claiming novelty:**
 1. Run a systematic search: PubMed, Scopus, IEEE Xplore, ACM DL; HL7 Connectathon reports and chat.fhir.org.
 2. Read sections 2–3 in full.
-3. Add the PROV-ML or RO-Crate comparison (§3), so the 89% has a reference point.
+3. ~~Add the PROV-ML or RO-Crate comparison~~ (done for Workflow Run RO-Crate; PROV-ML not done).

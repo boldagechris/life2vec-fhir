@@ -183,6 +183,69 @@ The manifests differ only in execution identity (run id, start and end, output d
 * The HL7 and THO codes (AIAST, HTEST, AIdeviceTypeCS and others) produced no such warning. Their code systems are in the loaded packages. Whether every one of those codes was checked for existence was not tested separately.
 * "0 errors" therefore covers structure, profiles and the packaged code systems, but not UCUM.
 
+## 3b. Comparison with a provenance standard outside FHIR: Workflow Run RO-Crate
+
+**Why.** "About 89% of §7 values reach FHIR only as attachments" needs a reference point: is that a limit of FHIR, or of describing ML runs in any standard?
+
+**Method** (`evaluation/rocrate.py`, `python -m evaluation rocrate`):
+* The **same execution manifests** (registry lineage, inference run `3bad01e0…`) are exported as an RO-Crate 1.3 conforming to **Process Run Crate 0.6**: one `CreateAction` per run, linked through `object` and `result`.
+* The two richer Workflow Run profiles need a workflow definition, which this pipeline does not have.
+* **Mapping rule, as for FHIR:** use every defined term that fits (RO-Crate 1.3 context, schema.org, the profile); otherwise a `PropertyValue` (name/value, which the profile allows for values that are not files); otherwise only the attached manifest. AI outputs carry `digitalSourceType` (IPTC trained-algorithmic-media values), the counterpart of AIAST.
+* **Validated** with roc-validator 0.14.0 (pinned).
+  * **Valid at REQUIRED level.**
+  * At RECOMMENDED level 5 items are unmet:
+    * local ids for Python and for code run from a dirty worktree;
+    * no publisher (none was invented);
+    * recommended properties on data and licence entities;
+    * `endTime` values with microseconds. ISO 8601 allows decimal fractions, so this is a validator strictness quirk; the timestamps were kept, so they match the manifests exactly.
+* **Measured** with the same 23 fields, levels and matching rules as §1. Two rules were added for both standards:
+  * a pinned requirement `name==version` counts when a software entity carries that name and version;
+  * a short value counts in a property named like the manifest key.
+
+  The FHIR result was re-measured with these rules on the same lineage, and is unchanged.
+
+**Results** (fields of the producing run; same lineage, same records):
+
+| | FHIR export | Process Run Crate |
+|---|---|---|
+| Inference: fields structured / convention / free-text / attachment / not recorded | 4 / 4 / 1 / 13 / 1 | **10** / 6 / 1 / 5 / 1 |
+| Analysis | 4 / 3 / 1 / 15 / 0 | **11** / 6 / 1 / 5 / 0 |
+| Inference: **values** structured / convention / free-text / attachment | 3.2 / 6.3 / 1.6 / **88.9 %** | **76.2** / 12.7 / 0.8 / **10.3 %** |
+| Analysis (hypotheses) | 2.9 / 5.7 / 1.4 / **90.0 %** | **70.0** / 17.1 / 0.7 / **12.1 %** |
+
+The value shares are dominated by the 73 dependency pins, which RO-Crate types (`softwareRequirements`) and FHIR cannot. The field counts are the fairer summary: **4 against 10–11 structured fields**.
+
+**Why each field differs** (annotated in the code; no difference is left unexplained, which a test checks):
+* **Standard** (9 fields):
+  * run identifier: R4 Provenance has no identifier; an action has `identifier`;
+  * checkpoint and output checksums: R4 `Attachment.hash` is SHA-1 only (G-04); RO-Crate `File` is `schema:MediaObject` with `sha256`;
+  * dataset version (G-06);
+  * model parameters, random seed, evaluation metrics, preprocessing and vocabulary details: R4 has no name/value parameter on an activity (G-05); the profile has `PropertyValue`.
+* **Mapping**, i.e. this project's FHIR export could do better (3 fields):
+  * git commit: recorded once, on the training run's pipeline Device;
+  * dataset identifier: on the Group, which is context rather than on the derivation trace;
+  * task definition: Provenance.activity.text holds a shorter text.
+  * Fixed, these would reach convention or free-text level, not structured.
+* **Mixed** (1): input references.
+
+**What neither carries:**
+* the execution environment (operating system, machine, thread settings): RO-Crate's `environment` is for environment variables only;
+* human involvement, including "no human involved" (G-30 has a counterpart in RO-Crate);
+* known limitations;
+* aggregate values such as the hash of the dependency list.
+
+**What only FHIR does here:**
+* AI involvement as a **mandated, searchable label** (AIAST, `_security`) with AI agent roles and model-card linkage. RO-Crate's `digitalSourceType` is a media-provenance marker, in schema.org's pending area, with no mandate.
+* **Per-resource granularity:** each hypothesis or patient prediction is a resource; in the crate, outputs are files.
+* **Clinical subjects and server-side discovery:** use cases 3 and 4 on HAPI.
+* Validation against IG profiles.
+* The upstream evaluation run is reachable from FHIR outputs through the model card's Provenance. In the crate it is not on the trace, because nothing derived from it.
+
+**Interpretation.**
+* The opacity found in §1 is largely a property of FHIR R4 and the IG, not of describing ML runs in general.
+* The two are complementary. RO-Crate types *how a run was done*. FHIR labels *what is AI-generated* within health data infrastructure, and makes it findable.
+* **A concrete proposal:** attach the execution record to the FHIR DocumentReference as a **Process Run Crate** (`application/ld+json`, profile `https://w3id.org/ro/wfrun/process/0.6`) instead of project-specific JSON. FHIR would still see an attachment, but its content would follow a published standard with a validator. This addresses G-05, G-07 and G-13 without new FHIR extensions.
+
 ## 4. Semantic adequacy: institutional responsibility, access restrictions and authorisation (G-12)
 
 **Method** (`evaluation/governance.py`):

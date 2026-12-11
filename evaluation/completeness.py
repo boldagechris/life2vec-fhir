@@ -180,7 +180,13 @@ class Index:
                 if hits[level]:
                     return level, sorted({f"{s.resource}{s.path}" for s in hits[level]})[:3]
         else:
-            # Short strings, numbers, booleans: only where FHIR labels the value with the manifest key
+            # Short strings, numbers, booleans: only in an element named like the manifest key (same rule
+            # as for RO-Crate), or where FHIR labels the value with the manifest key
+            named = [f"{s.resource}{s.path}" for s in self.sites
+                     if _name(s.path) == _name(path) and type(s.value) is type(value) and s.value == value
+                     and not s.convention and not _is_free_text(s.path)]
+            if named:
+                return "structured", named[:3]
             found = [f"{r}.{p}" for r, label, p, v in self.labelled
                      if label == _name(path) and type(v) is type(value) and v == value]
             if found:

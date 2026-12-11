@@ -176,6 +176,11 @@ Phase 6 evaluation (`make evaluation`, 2026-12-11, on the `make demo` lineage):
 * L2 rules adapted: AI components fitted within a run need no model card; informant-only outputs need no inference manifest on their trace.
 * G-29 (the `reason` search parameter does not exist) and G-30 (no way to state "no human review") added.
 
+Comparison with Workflow Run RO-Crate (`python -m evaluation rocrate`, `docs/evaluation.md` §3b):
+* The same registry lineage exported as a Process Run Crate 0.6. roc-validator 0.14.0 (pinned dev dependency): valid at REQUIRED level; 5 RECOMMENDED items unmet, including a validator quirk on microsecond timestamps.
+* Structured fields: FHIR 4 of 23, RO-Crate 10–11. Values attachment-only: FHIR 89–90%, RO-Crate 10–12%.
+* Of the differing fields, 9 are attributed to the standard, 3 to this project's FHIR mapping and 1 is mixed; none is unexplained (tested).
+
 Phase 7 (Synthea, 226 patients, 2026-12-11):
 * Dataset in about 30 s.
 * Model (pipeline check): masked-token accuracy 0.184, against a unigram baseline of 0.191.
@@ -260,7 +265,7 @@ Phase 6 follow-ups (findings, not implemented):
 | B-3 | The Docker daemon is not running | Phases 2–3 | **Resolved:** Docker Desktop (already installed) started. Engine 29.9.2, arm64, 10 CPUs, 7.7 GiB for containers. `hello-world` ran. |
 
 ## Test results
-`uv run pytest -q`, 2026-12-11, Phase 7 steps 1–3 (HAPI running): **133 passed**, 0 failed, 0 skipped, in about 5.5 min.
+`uv run pytest -q`, 2026-12-11, Phase 7 steps 1–3 and the RO-Crate comparison (HAPI running): **137 passed**, 0 failed, 0 skipped, in about 5 min.
 
 - `tests/test_synthea.py` (8, Docker; tiny Synthea cohort):
   * deterministic conversion;

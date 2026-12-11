@@ -155,3 +155,48 @@ def test_governance_variants_add_no_validator_errors(bundle, built):
     assert report["validator"]["executed"]
     for name, v in report["variants"].items():
         assert v["L1_errors_total"] == 0, (name, v["L1_issues_on_changed_resources"])
+
+
+@pytest.fixture(scope="module")
+def crate(lineage_env, tmp_path_factory):
+    from evaluation import rocrate
+
+    return rocrate.export(lineage_env["store"], lineage_env["inference_run_id"], tmp_path_factory.mktemp("crate") / "c")
+
+
+@pytest.mark.slow
+def test_rocrate_is_a_valid_process_run_crate(crate):
+    from evaluation import rocrate
+
+    result = rocrate.validate(crate)
+    assert result["required"]["valid"], result["required"]["unmet_requirements"]
+
+
+def test_rocrate_trace_reaches_every_upstream_run(lineage_env, crate):
+    from evaluation import rocrate
+
+    report = rocrate.evaluate(lineage_env["store"], lineage_env["inference_run_id"], crate)
+    assert set(report["inference"]["runs"]) == {"data-generation", "preprocessing", "training", "inference"}
+    assert {"inference", "analysis"} <= set(report["analysis"]["runs"])
+    levels = {f["field"]: f["level"] for f in report["inference"]["runs"]["inference"]}
+    assert levels["Model checkpoint checksum"] == "structured"  # schema:sha256 on the File
+    assert levels["Random seed"] == "convention"  # a PropertyValue named random_seed
+
+
+def test_every_fhir_rocrate_difference_is_explained(lineage_env, crate):
+    from evaluation import rocrate
+
+    for producing in rocrate.compare(lineage_env["store"], lineage_env["inference_run_id"], crate).values():
+        for field in producing["fields"]:
+            if field["fhir"] != field["rocrate"]:
+                assert field["cause"] in ("standard", "mapping", "mixed"), field
+
+
+def test_pinned_requirement_counts_only_with_name_and_version(tmp_path):
+    from evaluation.rocrate import CrateIndex
+
+    index = CrateIndex(tmp_path, [{"@id": "https://pypi.org/project/torch/2.3.0/", "@type": "SoftwareApplication",
+                                   "name": "torch", "version": "2.3.0"}])
+    assert index.locate("dependencies.all_packages[0]", "torch==2.3.0")[0] == "structured"
+    assert index.locate("dependencies.all_packages[1]", "torch==2.4.0")[0] == "absent"
+    assert index.locate("dependencies.key_packages.torch", "2.3.0")[0] == "structured"
