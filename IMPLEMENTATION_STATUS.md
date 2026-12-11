@@ -60,9 +60,8 @@ Phase 2 rerun from an empty `var/` through `make data train evaluate infer expor
 ## Remaining work
 Phases 3–6 (`docs/implementation-plan.md`). The next step is Phase 3: HAPI FHIR + PostgreSQL in Docker Compose, IG package installation, transaction persistence, Provenance search, and checking whether HAPI enforces the IG profiles.
 
-Phase 2 items still open:
+Phase 2 items still open (the demo examples were regenerated from commit `8724970`, clean worktree):
 * Observation and RiskAssessment builders for research outputs are deferred to Phase 4, where real analysis outputs exist. Building them now would mean encoding placeholder findings.
-* The demo bundle was generated from an uncommitted worktree, so `git_commit` is null and the pipeline Device version is `uncommitted+dirty`. It should be regenerated after the first commit.
 
 ## Architectural decisions
 | ID | Decision | Rationale |
