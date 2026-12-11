@@ -30,7 +30,13 @@ def lineage_env(tmp_path_factory):
     store.write(evaluate(prepared, model_dir))
     _, inference = embed(prepared, model_dir, out_root=var / "outputs")
     store.write(inference)
-    return {"var": var, "store": store, "inference_run_id": inference.run_id, "model_dir": model_dir}
+    from hypotheses.engine import AnalysisConfig, run
+
+    analysis_dir, analysis = run(store, inference.run_id, AnalysisConfig(n_boot=200, min_cluster_size=10),
+                                 out_root=var / "analyses")
+    store.write(analysis)
+    return {"var": var, "store": store, "inference_run_id": inference.run_id, "model_dir": model_dir,
+            "analysis_dir": analysis_dir, "analysis": analysis}
 
 
 @pytest.fixture(scope="session")

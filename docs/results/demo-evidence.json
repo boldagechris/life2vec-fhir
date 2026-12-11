@@ -1,0 +1,537 @@
+{
+  "synthetic": true,
+  "embedding_pooling": "mean",
+  "clustering": {
+    "k_silhouette": {
+      "2": 0.2744883894920349,
+      "3": 0.17366540431976318,
+      "4": 0.17624206840991974,
+      "5": 0.14250750839710236,
+      "6": 0.12942761182785034,
+      "7": 0.11330543458461761,
+      "8": 0.10189707577228546
+    },
+    "k_selected": 2,
+    "cluster_sizes": {
+      "0": 512,
+      "1": 488
+    }
+  },
+  "cluster_outcome_tests": [
+    {
+      "cluster": 0,
+      "outcome": "d07_followup",
+      "cluster_size": 512,
+      "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+      "n": 1000,
+      "n_exposed": 512,
+      "events_exposed": 20,
+      "n_unexposed": 488,
+      "events_unexposed": 33,
+      "risk_exposed": 0.0390625,
+      "risk_unexposed": 0.06762295081967214,
+      "rr": 0.5776515151515151,
+      "ci95": [
+        0.3361535632277074,
+        0.9926453545601969
+      ],
+      "p": 0.04836374814283033,
+      "q_bh": 0.07254562221424549
+    },
+    {
+      "cluster": 0,
+      "outcome": "d03_followup",
+      "cluster_size": 512,
+      "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+      "n": 1000,
+      "n_exposed": 512,
+      "events_exposed": 32,
+      "n_unexposed": 488,
+      "events_unexposed": 8,
+      "risk_exposed": 0.0625,
+      "risk_unexposed": 0.01639344262295082,
+      "rr": 3.8125,
+      "ci95": [
+        1.7744918527193931,
+        8.191165390658176
+      ],
+      "p": 0.00016018452158069317,
+      "q_bh": 0.0004805535647420795
+    },
+    {
+      "cluster": 0,
+      "outcome": "inpatient_followup",
+      "cluster_size": 512,
+      "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+      "n": 1000,
+      "n_exposed": 512,
+      "events_exposed": 44,
+      "n_unexposed": 488,
+      "events_unexposed": 29,
+      "risk_exposed": 0.0859375,
+      "risk_unexposed": 0.05942622950819672,
+      "rr": 1.4461206896551726,
+      "ci95": [
+        0.9201443727135117,
+        2.2727575270406732
+      ],
+      "p": 0.11493287879036057,
+      "q_bh": 0.11493287879036057
+    },
+    {
+      "cluster": 1,
+      "outcome": "d07_followup",
+      "cluster_size": 488,
+      "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+      "n": 1000,
+      "n_exposed": 488,
+      "events_exposed": 33,
+      "n_unexposed": 512,
+      "events_unexposed": 20,
+      "risk_exposed": 0.06762295081967214,
+      "risk_unexposed": 0.0390625,
+      "rr": 1.7311475409836068,
+      "ci95": [
+        1.0074091370155678,
+        2.974830879072399
+      ],
+      "p": 0.04836374814283033,
+      "q_bh": 0.07254562221424549
+    },
+    {
+      "cluster": 1,
+      "outcome": "d03_followup",
+      "cluster_size": 488,
+      "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+      "n": 1000,
+      "n_exposed": 488,
+      "events_exposed": 8,
+      "n_unexposed": 512,
+      "events_unexposed": 32,
+      "risk_exposed": 0.01639344262295082,
+      "risk_unexposed": 0.0625,
+      "rr": 0.26229508196721313,
+      "ci95": [
+        0.12208275041552397,
+        0.5635416124720487
+      ],
+      "p": 0.00016018452158069317,
+      "q_bh": 0.0004805535647420795
+    },
+    {
+      "cluster": 1,
+      "outcome": "inpatient_followup",
+      "cluster_size": 488,
+      "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+      "n": 1000,
+      "n_exposed": 488,
+      "events_exposed": 29,
+      "n_unexposed": 512,
+      "events_unexposed": 44,
+      "risk_exposed": 0.05942622950819672,
+      "risk_unexposed": 0.0859375,
+      "rr": 0.69150521609538,
+      "ci95": [
+        0.4399941428428956,
+        1.0867859758257215
+      ],
+      "p": 0.11493287879036057,
+      "q_bh": 0.11493287879036057
+    }
+  ],
+  "source_data_tests": [
+    {
+      "exposure": "age_50_plus",
+      "outcome": "d03_followup",
+      "crude": {
+        "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+        "n": 1000,
+        "n_exposed": 488,
+        "events_exposed": 31,
+        "n_unexposed": 512,
+        "events_unexposed": 9,
+        "risk_exposed": 0.06352459016393443,
+        "risk_unexposed": 0.017578125,
+        "rr": 3.6138433515482697,
+        "ci95": [
+          1.738577318424757,
+          7.51181073808242
+        ],
+        "p": 0.0002726892703929205,
+        "q_bh": 0.0012271017167681422
+      },
+      "adjusted": {
+        "method": "Mantel-Haenszel risk ratio (Greenland-Robins variance)",
+        "rr": 2.2874870511049723,
+        "ci95": [
+          0.6259920591408729,
+          8.358887197633576
+        ],
+        "strata_used": 2
+      }
+    },
+    {
+      "exposure": "recent_unemployment_onset",
+      "outcome": "d03_followup",
+      "crude": {
+        "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+        "n": 1000,
+        "n_exposed": 103,
+        "events_exposed": 3,
+        "n_unexposed": 897,
+        "events_unexposed": 37,
+        "risk_exposed": 0.02912621359223301,
+        "risk_unexposed": 0.04124860646599777,
+        "rr": 0.7061138808711624,
+        "ci95": [
+          0.22162625898179789,
+          2.2497190317140343
+        ],
+        "p": 0.7904164533229376,
+        "q_bh": 1.0
+      },
+      "adjusted": {
+        "method": "Mantel-Haenszel risk ratio (Greenland-Robins variance)",
+        "rr": 0.7625082526881752,
+        "ci95": [
+          0.24306194884651486,
+          2.392060288238369
+        ],
+        "strata_used": 6
+      }
+    },
+    {
+      "exposure": "chronic_d03_before",
+      "outcome": "d03_followup",
+      "crude": {
+        "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+        "n": 1000,
+        "n_exposed": 77,
+        "events_exposed": 14,
+        "n_unexposed": 923,
+        "events_unexposed": 26,
+        "risk_exposed": 0.18181818181818182,
+        "risk_unexposed": 0.028169014084507043,
+        "rr": 6.454545454545454,
+        "ci95": [
+          3.5186290720651305,
+          11.84016734118038
+        ],
+        "p": 3.7144981100199403e-07,
+        "q_bh": 3.343048299017946e-06
+      },
+      "adjusted": {
+        "method": "Mantel-Haenszel risk ratio (Greenland-Robins variance)",
+        "rr": 5.291510619419876,
+        "ci95": [
+          2.745278100199089,
+          10.19936181817162
+        ],
+        "strata_used": 6
+      }
+    },
+    {
+      "exposure": "moved_region",
+      "outcome": "d07_followup",
+      "crude": {
+        "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+        "n": 1000,
+        "n_exposed": 344,
+        "events_exposed": 17,
+        "n_unexposed": 656,
+        "events_unexposed": 36,
+        "risk_exposed": 0.04941860465116279,
+        "risk_unexposed": 0.054878048780487805,
+        "rr": 0.900516795865633,
+        "ci95": [
+          0.5134378262734275,
+          1.5794132378634902
+        ],
+        "p": 0.7681566082273514,
+        "q_bh": 1.0
+      },
+      "adjusted": {
+        "method": "Mantel-Haenszel risk ratio (Greenland-Robins variance)",
+        "rr": 0.8005082209203228,
+        "ci95": [
+          0.4549622593522799,
+          1.4084979546948195
+        ],
+        "strata_used": 6
+      }
+    },
+    {
+      "exposure": "higher_education",
+      "outcome": "d07_followup",
+      "crude": {
+        "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+        "n": 1000,
+        "n_exposed": 310,
+        "events_exposed": 16,
+        "n_unexposed": 690,
+        "events_unexposed": 37,
+        "risk_exposed": 0.05161290322580645,
+        "risk_unexposed": 0.0536231884057971,
+        "rr": 0.962510897994769,
+        "ci95": [
+          0.5438154740232295,
+          1.7035690836541433
+        ],
+        "p": 1.0,
+        "q_bh": 1.0
+      },
+      "adjusted": {
+        "method": "Mantel-Haenszel risk ratio (Greenland-Robins variance)",
+        "rr": 0.9401341284095069,
+        "ci95": [
+          0.531986459540285,
+          1.6614185634801353
+        ],
+        "strata_used": 6
+      }
+    },
+    {
+      "exposure": "region_r01",
+      "outcome": "d07_followup",
+      "crude": {
+        "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+        "n": 1000,
+        "n_exposed": 194,
+        "events_exposed": 10,
+        "n_unexposed": 806,
+        "events_unexposed": 43,
+        "risk_exposed": 0.05154639175257732,
+        "risk_unexposed": 0.05334987593052109,
+        "rr": 0.9661951570366819,
+        "ci95": [
+          0.494398831009906,
+          1.8882186261933813
+        ],
+        "p": 1.0,
+        "q_bh": 1.0
+      },
+      "adjusted": {
+        "method": "Mantel-Haenszel risk ratio (Greenland-Robins variance)",
+        "rr": 0.9906461740188063,
+        "ci95": [
+          0.5026988144998707,
+          1.9522223124286906
+        ],
+        "strata_used": 6
+      }
+    },
+    {
+      "exposure": "age_50_plus",
+      "outcome": "inpatient_followup",
+      "crude": {
+        "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+        "n": 1000,
+        "n_exposed": 488,
+        "events_exposed": 42,
+        "n_unexposed": 512,
+        "events_unexposed": 31,
+        "risk_exposed": 0.0860655737704918,
+        "risk_unexposed": 0.060546875,
+        "rr": 1.4214701216287677,
+        "ci95": [
+          0.9088841825676459,
+          2.2231405776862196
+        ],
+        "p": 0.14425077789255375,
+        "q_bh": 0.3245642502582459
+      },
+      "adjusted": {
+        "method": "Mantel-Haenszel risk ratio (Greenland-Robins variance)",
+        "rr": 1.2716402582159623,
+        "ci95": [
+          0.558988795458938,
+          2.8928467966659728
+        ],
+        "strata_used": 2
+      }
+    },
+    {
+      "exposure": "recent_unemployment_onset",
+      "outcome": "inpatient_followup",
+      "crude": {
+        "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+        "n": 1000,
+        "n_exposed": 103,
+        "events_exposed": 4,
+        "n_unexposed": 897,
+        "events_unexposed": 69,
+        "risk_exposed": 0.038834951456310676,
+        "risk_unexposed": 0.07692307692307693,
+        "rr": 0.5048543689320387,
+        "ci95": [
+          0.1881246161779283,
+          1.3548356350596
+        ],
+        "p": 0.22729373481828263,
+        "q_bh": 0.40912872267290873
+      },
+      "adjusted": {
+        "method": "Mantel-Haenszel risk ratio (Greenland-Robins variance)",
+        "rr": 0.4940444105028259,
+        "ci95": [
+          0.18159615466333268,
+          1.3440806607474307
+        ],
+        "strata_used": 6
+      }
+    },
+    {
+      "exposure": "chronic_d03_before",
+      "outcome": "inpatient_followup",
+      "crude": {
+        "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+        "n": 1000,
+        "n_exposed": 77,
+        "events_exposed": 14,
+        "n_unexposed": 923,
+        "events_unexposed": 59,
+        "risk_exposed": 0.18181818181818182,
+        "risk_unexposed": 0.06392199349945829,
+        "rr": 2.8443759630200307,
+        "ci95": [
+          1.6670576440160598,
+          4.853146289240246
+        ],
+        "p": 0.0007372509125711948,
+        "q_bh": 0.0022117527377135842
+      },
+      "adjusted": {
+        "method": "Mantel-Haenszel risk ratio (Greenland-Robins variance)",
+        "rr": 2.774484048314429,
+        "ci95": [
+          1.547279199904808,
+          4.975030837889378
+        ],
+        "strata_used": 6
+      }
+    }
+  ],
+  "outcome_probes": {
+    "d07_followup": {
+      "embedding": {
+        "auc": 0.4572134446414696,
+        "ci95": [
+          0.38097430745474503,
+          0.5343445751312418
+        ],
+        "n_boot": 1000,
+        "n": 1000,
+        "n_positive": 53
+      },
+      "bag_of_counts": {
+        "auc": 0.30503476718933675,
+        "ci95": [
+          0.22731358158186515,
+          0.3901713780755349
+        ],
+        "n_boot": 1000,
+        "n": 1000,
+        "n_positive": 53
+      },
+      "age_sex": {
+        "auc": 0.49731027475045325,
+        "ci95": [
+          0.416414184204499,
+          0.5739226533875277
+        ],
+        "n_boot": 1000,
+        "n": 1000,
+        "n_positive": 53
+      }
+    },
+    "d03_followup": {
+      "embedding": {
+        "auc": 0.6867708333333333,
+        "ci95": [
+          0.6025811636766539,
+          0.7691384633354192
+        ],
+        "n_boot": 1000,
+        "n": 1000,
+        "n_positive": 40
+      },
+      "bag_of_counts": {
+        "auc": 0.7036197916666667,
+        "ci95": [
+          0.6204460500179836,
+          0.785946826807442
+        ],
+        "n_boot": 1000,
+        "n": 1000,
+        "n_positive": 40
+      },
+      "age_sex": {
+        "auc": 0.6798958333333334,
+        "ci95": [
+          0.5961448661703823,
+          0.7656763799586297
+        ],
+        "n_boot": 1000,
+        "n": 1000,
+        "n_positive": 40
+      }
+    },
+    "inpatient_followup": {
+      "embedding": {
+        "auc": 0.47466418406703015,
+        "ci95": [
+          0.3971566429176727,
+          0.5532042154654709
+        ],
+        "n_boot": 1000,
+        "n": 1000,
+        "n_positive": 73
+      },
+      "bag_of_counts": {
+        "auc": 0.5703772664804716,
+        "ci95": [
+          0.502526197426767,
+          0.6411237468052559
+        ],
+        "n_boot": 1000,
+        "n": 1000,
+        "n_positive": 73
+      },
+      "age_sex": {
+        "auc": 0.5421672503731289,
+        "ci95": [
+          0.4651965637713796,
+          0.6163671882124021
+        ],
+        "n_boot": 1000,
+        "n": 1000,
+        "n_positive": 73
+      }
+    }
+  },
+  "outcome_prevalence": {
+    "d07_followup": 0.053,
+    "d03_followup": 0.04,
+    "inpatient_followup": 0.073
+  },
+  "risk_scores": {
+    "d07_followup": {
+      "mean": 0.05263683577856108,
+      "top_quintile_mean": 0.09235559690355355,
+      "top_quintile_observed": 0.045,
+      "rest_observed": 0.055
+    },
+    "d03_followup": {
+      "mean": 0.040167936382922806,
+      "top_quintile_mean": 0.1063037539185034,
+      "top_quintile_observed": 0.08,
+      "rest_observed": 0.03
+    },
+    "inpatient_followup": {
+      "mean": 0.07323632367549772,
+      "top_quintile_mean": 0.12127126085000679,
+      "top_quintile_observed": 0.055,
+      "rest_observed": 0.0775
+    }
+  }
+}

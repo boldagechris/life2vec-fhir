@@ -66,6 +66,14 @@ def build_graph(bundle: dict) -> dict:
             add(k, rel["reference"], "related")
         if "subject" in r:
             add(k, r["subject"]["reference"], "about")
+        for d in r.get("derivedFrom", []):
+            add(k, d["reference"], "derived-from")
+        for b in r.get("basis", []):
+            add(k, b["reference"], "based-on")
+        if r["resourceType"] in ("Observation", "RiskAssessment"):
+            who = r.get("device") or r.get("performer")
+            if who:
+                add(k, who["reference"], "produced-by")
 
     # Manifest-only relationships: run inputs/outputs that have no FHIR element
     for k, r in resources.items():

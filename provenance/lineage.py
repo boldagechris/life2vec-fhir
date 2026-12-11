@@ -168,4 +168,120 @@ def build(lineage: Lineage, store: ManifestStore, developer: str = "life2vec-fhi
     resources = [study, cohort, generator, pipeline, dataset_doc, gen_doc, prov_gen, prep_doc, prep_manifest,
                  prov_prep, train_doc, *( [roles["evaluation_manifest"]] if L.evaluation else []), card, model,
                  prov_train, inf_doc, embeddings, prov_inf]
+    if L.analyses:
+        resources += _analysis_resources(L, L.analyses[-1], roles, store, manifest_doc)
     return TransparencyResources(resources, roles)
+
+
+def _analysis_resources(L: Lineage, analysis: ExecutionManifest, roles: dict, store: ManifestStore,
+                        manifest_doc) -> list[dict]:
+    """Research outputs of one analysis run: source-data statistics (not AI), AI-derived findings,
+    candidate hypotheses and a group-level RiskAssessment, with separate provenance for each kind."""
+    from hypotheses.engine import ENGINE_VERSION
+    from hypotheses.features import EXPOSURES, OUTCOMES
+
+    out_dir = Path(analysis.outputs["output_dir"])
+    out_dir = out_dir if out_dir.is_absolute() else REPO_ROOT / out_dir
+    hyps = json.loads((out_dir / "hypotheses.json").read_text())
+    evidence = json.loads((out_dir / "evidence.json").read_text())
+    threshold = L.preprocessing.parameters["temporal_separation"]["model_input_before"]
+    period = (threshold, L.dataset_manifest["observation_window"]["end_exclusive"])
+    cohort, study, model, emb, dataset_doc = (roles[k] for k in ("cohort", "study", "model", "embeddings_doc", "dataset_doc"))
+    analysis_doc = roles["analysis_manifest"] = manifest_doc(analysis, "Analysis")
+    engine = roles["analysis_software"] = r.software_device(
+        "hypothesis-engine", "life2vec-fhir hypothesis engine", ENGINE_VERSION,
+        "Clustering, cohort comparison, outcome probes, baselines and source-data tests (hypotheses/engine.py).")
+
+    source_obs, ai_obs, hyp_obs = {}, {}, []
+    for h in hyps:
+        f, o = h["variables"]["exposure"]["name"], h["variables"]["outcome"]["name"]
+        src = h["supporting_evidence"]["source_data"]
+        if (f, o) not in source_obs:
+            c, a = src["crude"], src["adjusted"]
+            source_obs[(f, o)] = r.observation(
+                f"{analysis.run_id}/source/{f}/{o}", kind="source-data statistic (computed without AI)",
+                code_text=f"Risk ratio of '{OUTCOMES[o]}' by '{EXPOSURES[f]}'", status="final", subject=r.ref(cohort),
+                ai=False, period=period, value=c["rr"],
+                components=[("95% CI lower", c["ci95"][0]), ("95% CI upper", c["ci95"][1]), ("p (Fisher exact)", c["p"]),
+                            ("q (Benjamini-Hochberg)", c.get("q_bh")), ("Mantel-Haenszel RR (age band x sex)", a["rr"]),
+                            ("sample size", c["n"]), ("events exposed", c["events_exposed"]),
+                            ("events unexposed", c["events_unexposed"])],
+                method=c["method"], derived_from=[r.ref(dataset_doc)],
+                notes=["Value computed directly from the synthetic source data. Which pair to test was suggested "
+                       "by an AI-derived pattern (see the linked hypothesis)."])
+        co = h["supporting_evidence"]["model_derived"]["cluster_outcome"]
+        if (co["cluster"], o) not in ai_obs:
+            ai_obs[(co["cluster"], o)] = r.observation(
+                f"{analysis.run_id}/cluster/{co['cluster']}/{o}", kind="AI-derived finding",
+                code_text=f"Follow-up risk ratio of '{OUTCOMES[o]}' for embedding cluster {co['cluster']} vs all others",
+                status="preliminary", subject=r.ref(cohort), ai=True, period=period, value=co["rr"],
+                components=[("95% CI lower", co["ci95"][0]), ("95% CI upper", co["ci95"][1]), ("p (Fisher exact)", co["p"]),
+                            ("q (Benjamini-Hochberg)", co["q_bh"]), ("cluster size", co["cluster_size"])],
+                method=f"k-means (k={evidence['clustering']['k_selected']}, silhouette) on standardised "
+                       f"{evidence['embedding_pooling']}-pooled person embeddings; risk ratio with Fisher exact test",
+                derived_from=[r.ref(emb)], device=r.ref(model), study=r.ref(study))
+        hyp_obs.append(r.observation(
+            f"{analysis.run_id}/{h['id']}", kind="candidate research hypothesis (exploratory, not validated)",
+            code_text=f"{h['id']}: {EXPOSURES[f]} -> {OUTCOMES[o]}", status="preliminary", subject=r.ref(cohort),
+            ai=True, period=period, value_string=h["statement"],
+            method=h["statistical_method"],
+            derived_from=[r.ref(ai_obs[(co["cluster"], o)]), r.ref(source_obs[(f, o)])],
+            device=r.ref(model), study=r.ref(study),
+            notes=[f"Validation status: {h['validation_status']}. Observational association; no causal claim.",
+                   f"Known confounders: {', '.join(h['known_confounders'])}.",
+                   f"Multiple testing: {h['multiple_testing']}.",
+                   f"Synthetic ground-truth check (simulator only): {h['ground_truth_check']}.",
+                   f"Model signal significant: {h['model_signal_significant']}; source data supports: "
+                   f"{h['source_data_supports']}."]))
+
+    probe_obs = {}
+    for o, p in evidence["outcome_probes"].items():
+        e = p["embedding"]
+        if e.get("auc") is None:
+            continue
+        probe_obs[o] = r.observation(
+            f"{analysis.run_id}/probe/{o}", kind="AI-derived finding",
+            code_text=f"Cross-validated AUC of an embedding-based predictor of '{OUTCOMES[o]}'", status="preliminary",
+            subject=r.ref(cohort), ai=True, period=period, value=e["auc"],
+            components=[("95% CI lower (bootstrap)", e["ci95"][0]), ("95% CI upper (bootstrap)", e["ci95"][1]),
+                        ("baseline AUC: bag of counts", p["bag_of_counts"].get("auc")),
+                        ("baseline AUC: age and sex", p["age_sex"].get("auc")), ("positive cases", e["n_positive"])],
+            method="L2-regularised logistic regression, stratified 5-fold cross-validation; AUC with bootstrap CI; "
+                   "same procedure on baseline representations",
+            derived_from=[r.ref(emb)], device=r.ref(model), study=r.ref(study))
+
+    risk = []
+    scored = {o: v for o, v in evidence["risk_scores"].items() if o in probe_obs}
+    if scored:
+        o = max(scored, key=lambda k: evidence["outcome_probes"][k]["embedding"]["auc"])
+        v = scored[o]
+        auc = evidence["outcome_probes"][o]["embedding"]
+        risk.append(r.risk_assessment(
+            f"{analysis.run_id}/risk/{o}", subject=r.ref(cohort), occurrence=analysis.ended_at,
+            method="Embedding-based logistic regression (cross-validated); group-level summary for the top quintile",
+            outcome=f"{OUTCOMES[o]} (top quintile of predicted risk)", probability=v["top_quintile_mean"],
+            relative_risk=(v["top_quintile_observed"] / v["rest_observed"]) if v["rest_observed"] else None,
+            rationale=(f"Mean predicted risk in the top quintile {v['top_quintile_mean']:.3f}; observed incidence "
+                       f"{v['top_quintile_observed']:.3f} vs {v['rest_observed']:.3f} in the rest. Discrimination "
+                       f"AUC {auc['auc']:.2f} (95% CI {auc['ci95'][0]:.2f}-{auc['ci95'][1]:.2f})."),
+            basis=[r.ref(probe_obs[o])], device=r.ref(model), study=r.ref(study)))
+        roles["risk_assessment"] = risk[0]
+
+    sources = list(source_obs.values())
+    ai_outputs = [*ai_obs.values(), *probe_obs.values(), *hyp_obs, *risk]
+    roles.update({"source_statistics": sources, "ai_findings": list(ai_obs.values()) + list(probe_obs.values()),
+                  "hypotheses": hyp_obs})
+    prov_src = roles["prov_source_statistics"] = r.provenance(
+        f"analysis-source/{analysis.run_id}", targets=[r.ref(x) for x in sources],
+        occurred=(analysis.started_at, analysis.ended_at), recorded=analysis.ended_at,
+        activity_text="statistical analysis of source data (no AI in the computed values)",
+        agents=[r.software_agent(engine)],
+        entities=[("source", r.ref(dataset_doc)), ("derivation", r.ref(analysis_doc))], ai=False)
+    prov_ai = roles["prov_analysis"] = r.provenance(
+        f"analysis/{analysis.run_id}", targets=[r.ref(x) for x in ai_outputs],
+        occurred=(analysis.started_at, analysis.ended_at), recorded=analysis.ended_at,
+        activity_text="AI-assisted analysis: embedding clustering, outcome probes and hypothesis generation",
+        agents=[r.ai_agent(model), r.software_agent(engine, "assembler")],
+        entities=[("derivation", r.ref(roles["model_card"])), ("source", r.ref(emb)), ("source", r.ref(dataset_doc)),
+                  ("derivation", r.ref(analysis_doc))], ai=True)
+    return [analysis_doc, engine, *sources, *ai_outputs, prov_src, prov_ai]

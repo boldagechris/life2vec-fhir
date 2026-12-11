@@ -83,6 +83,8 @@ SHA-256 values are carried **inside** the JSON payloads and in `identifier` (sys
 | Synthetic prediction (optional) | RiskAssessment, `status: preliminary` | AIAST. `subject` → Group. `method.text` "linear probe on life2vec embeddings". `prediction.probabilityDecimal`, `basis` → evidence Observations. Used only when the target is health-related. |
 | Research context | ResearchStudy | `status: active`, `objective`s = the research questions. `HTEST`. This is **not** an AI Transparency profile. |
 
+**As implemented (Phase 4):** see `provenance/lineage.py::_analysis_resources` and `docs/hypothesis-engine.md`. Every row above is produced except "Research hypothesis" with structured variables (G-09). The RiskAssessment summarises the top quintile of an embedding-based predictor for the outcome with the best AUC, with `performer` set to the model Device.
+
 A synthetic cohort is a `Group` (`type: person`, `actual: false`, `quantity`). No Patient resources are created for individual synthetic persons, for data minimisation (G-11).
 
 ## 7. Bundles

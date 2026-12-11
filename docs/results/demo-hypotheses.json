@@ -1,0 +1,1424 @@
+[
+  {
+    "id": "H-01",
+    "statement": "Persons with 'aged 50 or older at the threshold date' may have a higher risk of 'synthetic chronic diagnosis syn_d03 during follow-up' (source-data RR 3.61, 95% CI 1.74-7.51). Suggested because embedding cluster 0 has elevated follow-up risk (RR 3.81) and over-represents this feature (79% vs 17%).",
+    "type": "exploratory association hypothesis (not causal)",
+    "population": "All 1000 synthetic persons in dataset synthetic-registry-n1000-s42; exposures before 2026-01-01, outcomes from 2026-01-01 to end of observation",
+    "variables": {
+      "exposure": {
+        "name": "age_50_plus",
+        "definition": "Aged 50 or older at the threshold date"
+      },
+      "outcome": {
+        "name": "d03_followup",
+        "definition": "Synthetic chronic diagnosis SYN_D03 during follow-up"
+      }
+    },
+    "statistical_method": "k-means clustering of standardised person embeddings (k by silhouette); cluster-outcome and cluster-feature risk ratios (Fisher exact); direct source-data test: crude risk ratio (Fisher exact) and Mantel-Haenszel risk ratio stratified by age band and sex",
+    "sample_size": 1000,
+    "effect_size": {
+      "source_rr_crude": 3.6138433515482697,
+      "source_rr_ci95": [
+        1.738577318424757,
+        7.51181073808242
+      ],
+      "source_rr_age_sex_adjusted": 2.2874870511049723,
+      "source_rr_adjusted_ci95": [
+        0.6259920591408729,
+        8.358887197633576
+      ]
+    },
+    "uncertainty": {
+      "p": 0.0002726892703929205,
+      "q_bh": 0.0012271017167681422,
+      "events_exposed": 31,
+      "events_unexposed": 9
+    },
+    "multiple_testing": "Benjamini-Hochberg across 6 cluster-outcome tests, 11 feature-enrichment tests per cluster, and 9 source-data tests; candidates are ranked post hoc, so q-values are optimistic",
+    "supporting_evidence": {
+      "model_derived": {
+        "cluster_outcome": {
+          "cluster": 0,
+          "outcome": "d03_followup",
+          "cluster_size": 512,
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 512,
+          "events_exposed": 32,
+          "n_unexposed": 488,
+          "events_unexposed": 8,
+          "risk_exposed": 0.0625,
+          "risk_unexposed": 0.01639344262295082,
+          "rr": 3.8125,
+          "ci95": [
+            1.7744918527193931,
+            8.191165390658176
+          ],
+          "p": 0.00016018452158069317,
+          "q_bh": 0.0004805535647420795
+        },
+        "cluster_enrichment": {
+          "exposure": "age_50_plus",
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 512,
+          "events_exposed": 405,
+          "n_unexposed": 488,
+          "events_unexposed": 83,
+          "risk_exposed": 0.791015625,
+          "risk_unexposed": 0.17008196721311475,
+          "rr": 4.650790662650603,
+          "ci95": [
+            3.8040008831226158,
+            5.686080117321787
+          ],
+          "p": 5.4202569553183755e-92,
+          "prevalence_in_cluster": 0.791015625,
+          "prevalence_outside": 0.17008196721311475,
+          "q_bh": 5.962282650850213e-91
+        }
+      },
+      "source_data": {
+        "crude": {
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 488,
+          "events_exposed": 31,
+          "n_unexposed": 512,
+          "events_unexposed": 9,
+          "risk_exposed": 0.06352459016393443,
+          "risk_unexposed": 0.017578125,
+          "rr": 3.6138433515482697,
+          "ci95": [
+            1.738577318424757,
+            7.51181073808242
+          ],
+          "p": 0.0002726892703929205,
+          "q_bh": 0.0012271017167681422
+        },
+        "adjusted": {
+          "method": "Mantel-Haenszel risk ratio (Greenland-Robins variance)",
+          "rr": 2.2874870511049723,
+          "ci95": [
+            0.6259920591408729,
+            8.358887197633576
+          ],
+          "strata_used": 2
+        }
+      },
+      "outcome_probe_auc": {
+        "embedding": {
+          "auc": 0.6867708333333333,
+          "ci95": [
+            0.6025811636766539,
+            0.7691384633354192
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 40
+        },
+        "bag_of_counts": {
+          "auc": 0.7036197916666667,
+          "ci95": [
+            0.6204460500179836,
+            0.785946826807442
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 40
+        },
+        "age_sex": {
+          "auc": 0.6798958333333334,
+          "ci95": [
+            0.5961448661703823,
+            0.7656763799586297
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 40
+        }
+      }
+    },
+    "model_signal_significant": true,
+    "source_data_supports": true,
+    "known_confounders": [
+      "age",
+      "sex",
+      "education (affects unemployment, R5)",
+      "chronic diagnosis status"
+    ],
+    "ground_truth_check": "R3 (planted, direct)",
+    "validation_status": "exploratory - not validated",
+    "model_version": "life2vec-fhir-synthetic-encoder-42bf67ce",
+    "dataset": {
+      "id": "synthetic-registry-n1000-s42",
+      "version": "1.0.0",
+      "checksum_sha256": "e288529a3042abb2c2b05472917b27ccd0999694e37401969f2697acb3427843"
+    },
+    "analysis_run_id": "7f65bf7a-592d-41ed-abdd-5284dc9277bb"
+  },
+  {
+    "id": "H-02",
+    "statement": "Persons with 'unemployment spell starting in the 12 months before the threshold' may have a higher risk of 'synthetic chronic diagnosis syn_d03 during follow-up' (source-data RR 0.71, 95% CI 0.22-2.25). Suggested because embedding cluster 0 has elevated follow-up risk (RR 3.81) and over-represents this feature (14% vs 7%).",
+    "type": "exploratory association hypothesis (not causal)",
+    "population": "All 1000 synthetic persons in dataset synthetic-registry-n1000-s42; exposures before 2026-01-01, outcomes from 2026-01-01 to end of observation",
+    "variables": {
+      "exposure": {
+        "name": "recent_unemployment_onset",
+        "definition": "Unemployment spell starting in the 12 months before the threshold"
+      },
+      "outcome": {
+        "name": "d03_followup",
+        "definition": "Synthetic chronic diagnosis SYN_D03 during follow-up"
+      }
+    },
+    "statistical_method": "k-means clustering of standardised person embeddings (k by silhouette); cluster-outcome and cluster-feature risk ratios (Fisher exact); direct source-data test: crude risk ratio (Fisher exact) and Mantel-Haenszel risk ratio stratified by age band and sex",
+    "sample_size": 1000,
+    "effect_size": {
+      "source_rr_crude": 0.7061138808711624,
+      "source_rr_ci95": [
+        0.22162625898179789,
+        2.2497190317140343
+      ],
+      "source_rr_age_sex_adjusted": 0.7625082526881752,
+      "source_rr_adjusted_ci95": [
+        0.24306194884651486,
+        2.392060288238369
+      ]
+    },
+    "uncertainty": {
+      "p": 0.7904164533229376,
+      "q_bh": 1.0,
+      "events_exposed": 3,
+      "events_unexposed": 37
+    },
+    "multiple_testing": "Benjamini-Hochberg across 6 cluster-outcome tests, 11 feature-enrichment tests per cluster, and 9 source-data tests; candidates are ranked post hoc, so q-values are optimistic",
+    "supporting_evidence": {
+      "model_derived": {
+        "cluster_outcome": {
+          "cluster": 0,
+          "outcome": "d03_followup",
+          "cluster_size": 512,
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 512,
+          "events_exposed": 32,
+          "n_unexposed": 488,
+          "events_unexposed": 8,
+          "risk_exposed": 0.0625,
+          "risk_unexposed": 0.01639344262295082,
+          "rr": 3.8125,
+          "ci95": [
+            1.7744918527193931,
+            8.191165390658176
+          ],
+          "p": 0.00016018452158069317,
+          "q_bh": 0.0004805535647420795
+        },
+        "cluster_enrichment": {
+          "exposure": "recent_unemployment_onset",
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 512,
+          "events_exposed": 70,
+          "n_unexposed": 488,
+          "events_unexposed": 33,
+          "risk_exposed": 0.13671875,
+          "risk_unexposed": 0.06762295081967214,
+          "rr": 2.0217803030303028,
+          "ci95": [
+            1.36221951360199,
+            3.0006878868684352
+          ],
+          "p": 0.00036722880763583087,
+          "prevalence_in_cluster": 0.13671875,
+          "prevalence_outside": 0.06762295081967214,
+          "q_bh": 0.0013465056279980466
+        }
+      },
+      "source_data": {
+        "crude": {
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 103,
+          "events_exposed": 3,
+          "n_unexposed": 897,
+          "events_unexposed": 37,
+          "risk_exposed": 0.02912621359223301,
+          "risk_unexposed": 0.04124860646599777,
+          "rr": 0.7061138808711624,
+          "ci95": [
+            0.22162625898179789,
+            2.2497190317140343
+          ],
+          "p": 0.7904164533229376,
+          "q_bh": 1.0
+        },
+        "adjusted": {
+          "method": "Mantel-Haenszel risk ratio (Greenland-Robins variance)",
+          "rr": 0.7625082526881752,
+          "ci95": [
+            0.24306194884651486,
+            2.392060288238369
+          ],
+          "strata_used": 6
+        }
+      },
+      "outcome_probe_auc": {
+        "embedding": {
+          "auc": 0.6867708333333333,
+          "ci95": [
+            0.6025811636766539,
+            0.7691384633354192
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 40
+        },
+        "bag_of_counts": {
+          "auc": 0.7036197916666667,
+          "ci95": [
+            0.6204460500179836,
+            0.785946826807442
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 40
+        },
+        "age_sex": {
+          "auc": 0.6798958333333334,
+          "ci95": [
+            0.5961448661703823,
+            0.7656763799586297
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 40
+        }
+      }
+    },
+    "model_signal_significant": true,
+    "source_data_supports": false,
+    "known_confounders": [
+      "age",
+      "sex",
+      "education (affects unemployment, R5)",
+      "chronic diagnosis status"
+    ],
+    "ground_truth_check": "no planted relationship: indirect, confounded or spurious",
+    "validation_status": "exploratory - not validated",
+    "model_version": "life2vec-fhir-synthetic-encoder-42bf67ce",
+    "dataset": {
+      "id": "synthetic-registry-n1000-s42",
+      "version": "1.0.0",
+      "checksum_sha256": "e288529a3042abb2c2b05472917b27ccd0999694e37401969f2697acb3427843"
+    },
+    "analysis_run_id": "7f65bf7a-592d-41ed-abdd-5284dc9277bb"
+  },
+  {
+    "id": "H-03",
+    "statement": "Persons with 'synthetic chronic diagnosis syn_d03 before the threshold' may have a higher risk of 'synthetic chronic diagnosis syn_d03 during follow-up' (source-data RR 6.45, 95% CI 3.52-11.84). Suggested because embedding cluster 0 has elevated follow-up risk (RR 3.81) and over-represents this feature (11% vs 5%).",
+    "type": "exploratory association hypothesis (not causal)",
+    "population": "All 1000 synthetic persons in dataset synthetic-registry-n1000-s42; exposures before 2026-01-01, outcomes from 2026-01-01 to end of observation",
+    "variables": {
+      "exposure": {
+        "name": "chronic_d03_before",
+        "definition": "Synthetic chronic diagnosis SYN_D03 before the threshold"
+      },
+      "outcome": {
+        "name": "d03_followup",
+        "definition": "Synthetic chronic diagnosis SYN_D03 during follow-up"
+      }
+    },
+    "statistical_method": "k-means clustering of standardised person embeddings (k by silhouette); cluster-outcome and cluster-feature risk ratios (Fisher exact); direct source-data test: crude risk ratio (Fisher exact) and Mantel-Haenszel risk ratio stratified by age band and sex",
+    "sample_size": 1000,
+    "effect_size": {
+      "source_rr_crude": 6.454545454545454,
+      "source_rr_ci95": [
+        3.5186290720651305,
+        11.84016734118038
+      ],
+      "source_rr_age_sex_adjusted": 5.291510619419876,
+      "source_rr_adjusted_ci95": [
+        2.745278100199089,
+        10.19936181817162
+      ]
+    },
+    "uncertainty": {
+      "p": 3.7144981100199403e-07,
+      "q_bh": 3.343048299017946e-06,
+      "events_exposed": 14,
+      "events_unexposed": 26
+    },
+    "multiple_testing": "Benjamini-Hochberg across 6 cluster-outcome tests, 11 feature-enrichment tests per cluster, and 9 source-data tests; candidates are ranked post hoc, so q-values are optimistic",
+    "supporting_evidence": {
+      "model_derived": {
+        "cluster_outcome": {
+          "cluster": 0,
+          "outcome": "d03_followup",
+          "cluster_size": 512,
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 512,
+          "events_exposed": 32,
+          "n_unexposed": 488,
+          "events_unexposed": 8,
+          "risk_exposed": 0.0625,
+          "risk_unexposed": 0.01639344262295082,
+          "rr": 3.8125,
+          "ci95": [
+            1.7744918527193931,
+            8.191165390658176
+          ],
+          "p": 0.00016018452158069317,
+          "q_bh": 0.0004805535647420795
+        },
+        "cluster_enrichment": {
+          "exposure": "chronic_d03_before",
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 512,
+          "events_exposed": 54,
+          "n_unexposed": 488,
+          "events_unexposed": 23,
+          "risk_exposed": 0.10546875,
+          "risk_unexposed": 0.0471311475409836,
+          "rr": 2.237771739130435,
+          "ci95": [
+            1.395806788080203,
+            3.5876185724374867
+          ],
+          "p": 0.0005371546440437619,
+          "prevalence_in_cluster": 0.10546875,
+          "prevalence_outside": 0.0471311475409836,
+          "q_bh": 0.0014771752711203452
+        }
+      },
+      "source_data": {
+        "crude": {
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 77,
+          "events_exposed": 14,
+          "n_unexposed": 923,
+          "events_unexposed": 26,
+          "risk_exposed": 0.18181818181818182,
+          "risk_unexposed": 0.028169014084507043,
+          "rr": 6.454545454545454,
+          "ci95": [
+            3.5186290720651305,
+            11.84016734118038
+          ],
+          "p": 3.7144981100199403e-07,
+          "q_bh": 3.343048299017946e-06
+        },
+        "adjusted": {
+          "method": "Mantel-Haenszel risk ratio (Greenland-Robins variance)",
+          "rr": 5.291510619419876,
+          "ci95": [
+            2.745278100199089,
+            10.19936181817162
+          ],
+          "strata_used": 6
+        }
+      },
+      "outcome_probe_auc": {
+        "embedding": {
+          "auc": 0.6867708333333333,
+          "ci95": [
+            0.6025811636766539,
+            0.7691384633354192
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 40
+        },
+        "bag_of_counts": {
+          "auc": 0.7036197916666667,
+          "ci95": [
+            0.6204460500179836,
+            0.785946826807442
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 40
+        },
+        "age_sex": {
+          "auc": 0.6798958333333334,
+          "ci95": [
+            0.5961448661703823,
+            0.7656763799586297
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 40
+        }
+      }
+    },
+    "model_signal_significant": true,
+    "source_data_supports": true,
+    "known_confounders": [
+      "age",
+      "sex",
+      "education (affects unemployment, R5)",
+      "chronic diagnosis status"
+    ],
+    "ground_truth_check": "R3/R4 (prior chronic diagnosis recorded again at follow-up)",
+    "validation_status": "exploratory - not validated",
+    "model_version": "life2vec-fhir-synthetic-encoder-42bf67ce",
+    "dataset": {
+      "id": "synthetic-registry-n1000-s42",
+      "version": "1.0.0",
+      "checksum_sha256": "e288529a3042abb2c2b05472917b27ccd0999694e37401969f2697acb3427843"
+    },
+    "analysis_run_id": "7f65bf7a-592d-41ed-abdd-5284dc9277bb"
+  },
+  {
+    "id": "H-04",
+    "statement": "Persons with 'any residential region change before the threshold' may have a higher risk of 'synthetic diagnosis syn_d07 during follow-up' (source-data RR 0.90, 95% CI 0.51-1.58). Suggested because embedding cluster 1 has elevated follow-up risk (RR 1.73) and over-represents this feature (43% vs 26%).",
+    "type": "exploratory association hypothesis (not causal)",
+    "population": "All 1000 synthetic persons in dataset synthetic-registry-n1000-s42; exposures before 2026-01-01, outcomes from 2026-01-01 to end of observation",
+    "variables": {
+      "exposure": {
+        "name": "moved_region",
+        "definition": "Any residential region change before the threshold"
+      },
+      "outcome": {
+        "name": "d07_followup",
+        "definition": "Synthetic diagnosis SYN_D07 during follow-up"
+      }
+    },
+    "statistical_method": "k-means clustering of standardised person embeddings (k by silhouette); cluster-outcome and cluster-feature risk ratios (Fisher exact); direct source-data test: crude risk ratio (Fisher exact) and Mantel-Haenszel risk ratio stratified by age band and sex",
+    "sample_size": 1000,
+    "effect_size": {
+      "source_rr_crude": 0.900516795865633,
+      "source_rr_ci95": [
+        0.5134378262734275,
+        1.5794132378634902
+      ],
+      "source_rr_age_sex_adjusted": 0.8005082209203228,
+      "source_rr_adjusted_ci95": [
+        0.4549622593522799,
+        1.4084979546948195
+      ]
+    },
+    "uncertainty": {
+      "p": 0.7681566082273514,
+      "q_bh": 1.0,
+      "events_exposed": 17,
+      "events_unexposed": 36
+    },
+    "multiple_testing": "Benjamini-Hochberg across 6 cluster-outcome tests, 11 feature-enrichment tests per cluster, and 9 source-data tests; candidates are ranked post hoc, so q-values are optimistic",
+    "supporting_evidence": {
+      "model_derived": {
+        "cluster_outcome": {
+          "cluster": 1,
+          "outcome": "d07_followup",
+          "cluster_size": 488,
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 488,
+          "events_exposed": 33,
+          "n_unexposed": 512,
+          "events_unexposed": 20,
+          "risk_exposed": 0.06762295081967214,
+          "risk_unexposed": 0.0390625,
+          "rr": 1.7311475409836068,
+          "ci95": [
+            1.0074091370155678,
+            2.974830879072399
+          ],
+          "p": 0.04836374814283033,
+          "q_bh": 0.07254562221424549
+        },
+        "cluster_enrichment": {
+          "exposure": "moved_region",
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 488,
+          "events_exposed": 209,
+          "n_unexposed": 512,
+          "events_unexposed": 135,
+          "risk_exposed": 0.42827868852459017,
+          "risk_unexposed": 0.263671875,
+          "rr": 1.624286581663631,
+          "ci95": [
+            1.3602842188463657,
+            1.9395262128454502
+          ],
+          "p": 4.467808311329703e-08,
+          "prevalence_in_cluster": 0.42827868852459017,
+          "prevalence_outside": 0.263671875,
+          "q_bh": 2.4572945712313366e-07
+        }
+      },
+      "source_data": {
+        "crude": {
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 344,
+          "events_exposed": 17,
+          "n_unexposed": 656,
+          "events_unexposed": 36,
+          "risk_exposed": 0.04941860465116279,
+          "risk_unexposed": 0.054878048780487805,
+          "rr": 0.900516795865633,
+          "ci95": [
+            0.5134378262734275,
+            1.5794132378634902
+          ],
+          "p": 0.7681566082273514,
+          "q_bh": 1.0
+        },
+        "adjusted": {
+          "method": "Mantel-Haenszel risk ratio (Greenland-Robins variance)",
+          "rr": 0.8005082209203228,
+          "ci95": [
+            0.4549622593522799,
+            1.4084979546948195
+          ],
+          "strata_used": 6
+        }
+      },
+      "outcome_probe_auc": {
+        "embedding": {
+          "auc": 0.4572134446414696,
+          "ci95": [
+            0.38097430745474503,
+            0.5343445751312418
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 53
+        },
+        "bag_of_counts": {
+          "auc": 0.30503476718933675,
+          "ci95": [
+            0.22731358158186515,
+            0.3901713780755349
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 53
+        },
+        "age_sex": {
+          "auc": 0.49731027475045325,
+          "ci95": [
+            0.416414184204499,
+            0.5739226533875277
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 53
+        }
+      }
+    },
+    "model_signal_significant": false,
+    "source_data_supports": false,
+    "known_confounders": [
+      "age",
+      "sex",
+      "education (affects unemployment, R5)",
+      "chronic diagnosis status"
+    ],
+    "ground_truth_check": "no planted relationship: indirect, confounded or spurious",
+    "validation_status": "exploratory - not validated",
+    "model_version": "life2vec-fhir-synthetic-encoder-42bf67ce",
+    "dataset": {
+      "id": "synthetic-registry-n1000-s42",
+      "version": "1.0.0",
+      "checksum_sha256": "e288529a3042abb2c2b05472917b27ccd0999694e37401969f2697acb3427843"
+    },
+    "analysis_run_id": "7f65bf7a-592d-41ed-abdd-5284dc9277bb"
+  },
+  {
+    "id": "H-05",
+    "statement": "Persons with 'highest education edu_bachelor or edu_master before the threshold' may have a higher risk of 'synthetic diagnosis syn_d07 during follow-up' (source-data RR 0.96, 95% CI 0.54-1.70). Suggested because embedding cluster 1 has elevated follow-up risk (RR 1.73) and over-represents this feature (33% vs 29%).",
+    "type": "exploratory association hypothesis (not causal)",
+    "population": "All 1000 synthetic persons in dataset synthetic-registry-n1000-s42; exposures before 2026-01-01, outcomes from 2026-01-01 to end of observation",
+    "variables": {
+      "exposure": {
+        "name": "higher_education",
+        "definition": "Highest education EDU_BACHELOR or EDU_MASTER before the threshold"
+      },
+      "outcome": {
+        "name": "d07_followup",
+        "definition": "Synthetic diagnosis SYN_D07 during follow-up"
+      }
+    },
+    "statistical_method": "k-means clustering of standardised person embeddings (k by silhouette); cluster-outcome and cluster-feature risk ratios (Fisher exact); direct source-data test: crude risk ratio (Fisher exact) and Mantel-Haenszel risk ratio stratified by age band and sex",
+    "sample_size": 1000,
+    "effect_size": {
+      "source_rr_crude": 0.962510897994769,
+      "source_rr_ci95": [
+        0.5438154740232295,
+        1.7035690836541433
+      ],
+      "source_rr_age_sex_adjusted": 0.9401341284095069,
+      "source_rr_adjusted_ci95": [
+        0.531986459540285,
+        1.6614185634801353
+      ]
+    },
+    "uncertainty": {
+      "p": 1.0,
+      "q_bh": 1.0,
+      "events_exposed": 16,
+      "events_unexposed": 37
+    },
+    "multiple_testing": "Benjamini-Hochberg across 6 cluster-outcome tests, 11 feature-enrichment tests per cluster, and 9 source-data tests; candidates are ranked post hoc, so q-values are optimistic",
+    "supporting_evidence": {
+      "model_derived": {
+        "cluster_outcome": {
+          "cluster": 1,
+          "outcome": "d07_followup",
+          "cluster_size": 488,
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 488,
+          "events_exposed": 33,
+          "n_unexposed": 512,
+          "events_unexposed": 20,
+          "risk_exposed": 0.06762295081967214,
+          "risk_unexposed": 0.0390625,
+          "rr": 1.7311475409836068,
+          "ci95": [
+            1.0074091370155678,
+            2.974830879072399
+          ],
+          "p": 0.04836374814283033,
+          "q_bh": 0.07254562221424549
+        },
+        "cluster_enrichment": {
+          "exposure": "higher_education",
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 488,
+          "events_exposed": 160,
+          "n_unexposed": 512,
+          "events_unexposed": 150,
+          "risk_exposed": 0.32786885245901637,
+          "risk_unexposed": 0.29296875,
+          "rr": 1.1191256830601093,
+          "ci95": [
+            0.93005885023034,
+            1.3466269303007805
+          ],
+          "p": 0.2452672539725108,
+          "prevalence_in_cluster": 0.32786885245901637,
+          "prevalence_outside": 0.29296875,
+          "q_bh": 0.3854199705282313
+        }
+      },
+      "source_data": {
+        "crude": {
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 310,
+          "events_exposed": 16,
+          "n_unexposed": 690,
+          "events_unexposed": 37,
+          "risk_exposed": 0.05161290322580645,
+          "risk_unexposed": 0.0536231884057971,
+          "rr": 0.962510897994769,
+          "ci95": [
+            0.5438154740232295,
+            1.7035690836541433
+          ],
+          "p": 1.0,
+          "q_bh": 1.0
+        },
+        "adjusted": {
+          "method": "Mantel-Haenszel risk ratio (Greenland-Robins variance)",
+          "rr": 0.9401341284095069,
+          "ci95": [
+            0.531986459540285,
+            1.6614185634801353
+          ],
+          "strata_used": 6
+        }
+      },
+      "outcome_probe_auc": {
+        "embedding": {
+          "auc": 0.4572134446414696,
+          "ci95": [
+            0.38097430745474503,
+            0.5343445751312418
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 53
+        },
+        "bag_of_counts": {
+          "auc": 0.30503476718933675,
+          "ci95": [
+            0.22731358158186515,
+            0.3901713780755349
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 53
+        },
+        "age_sex": {
+          "auc": 0.49731027475045325,
+          "ci95": [
+            0.416414184204499,
+            0.5739226533875277
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 53
+        }
+      }
+    },
+    "model_signal_significant": false,
+    "source_data_supports": false,
+    "known_confounders": [
+      "age",
+      "sex",
+      "education (affects unemployment, R5)",
+      "chronic diagnosis status"
+    ],
+    "ground_truth_check": "no planted relationship: indirect, confounded or spurious",
+    "validation_status": "exploratory - not validated",
+    "model_version": "life2vec-fhir-synthetic-encoder-42bf67ce",
+    "dataset": {
+      "id": "synthetic-registry-n1000-s42",
+      "version": "1.0.0",
+      "checksum_sha256": "e288529a3042abb2c2b05472917b27ccd0999694e37401969f2697acb3427843"
+    },
+    "analysis_run_id": "7f65bf7a-592d-41ed-abdd-5284dc9277bb"
+  },
+  {
+    "id": "H-06",
+    "statement": "Persons with 'last region before the threshold is r01 (negative-control variable, n1)' may have a higher risk of 'synthetic diagnosis syn_d07 during follow-up' (source-data RR 0.97, 95% CI 0.49-1.89). Suggested because embedding cluster 1 has elevated follow-up risk (RR 1.73) and over-represents this feature (20% vs 19%).",
+    "type": "exploratory association hypothesis (not causal)",
+    "population": "All 1000 synthetic persons in dataset synthetic-registry-n1000-s42; exposures before 2026-01-01, outcomes from 2026-01-01 to end of observation",
+    "variables": {
+      "exposure": {
+        "name": "region_r01",
+        "definition": "Last region before the threshold is R01 (negative-control variable, N1)"
+      },
+      "outcome": {
+        "name": "d07_followup",
+        "definition": "Synthetic diagnosis SYN_D07 during follow-up"
+      }
+    },
+    "statistical_method": "k-means clustering of standardised person embeddings (k by silhouette); cluster-outcome and cluster-feature risk ratios (Fisher exact); direct source-data test: crude risk ratio (Fisher exact) and Mantel-Haenszel risk ratio stratified by age band and sex",
+    "sample_size": 1000,
+    "effect_size": {
+      "source_rr_crude": 0.9661951570366819,
+      "source_rr_ci95": [
+        0.494398831009906,
+        1.8882186261933813
+      ],
+      "source_rr_age_sex_adjusted": 0.9906461740188063,
+      "source_rr_adjusted_ci95": [
+        0.5026988144998707,
+        1.9522223124286906
+      ]
+    },
+    "uncertainty": {
+      "p": 1.0,
+      "q_bh": 1.0,
+      "events_exposed": 10,
+      "events_unexposed": 43
+    },
+    "multiple_testing": "Benjamini-Hochberg across 6 cluster-outcome tests, 11 feature-enrichment tests per cluster, and 9 source-data tests; candidates are ranked post hoc, so q-values are optimistic",
+    "supporting_evidence": {
+      "model_derived": {
+        "cluster_outcome": {
+          "cluster": 1,
+          "outcome": "d07_followup",
+          "cluster_size": 488,
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 488,
+          "events_exposed": 33,
+          "n_unexposed": 512,
+          "events_unexposed": 20,
+          "risk_exposed": 0.06762295081967214,
+          "risk_unexposed": 0.0390625,
+          "rr": 1.7311475409836068,
+          "ci95": [
+            1.0074091370155678,
+            2.974830879072399
+          ],
+          "p": 0.04836374814283033,
+          "q_bh": 0.07254562221424549
+        },
+        "cluster_enrichment": {
+          "exposure": "region_r01",
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 488,
+          "events_exposed": 96,
+          "n_unexposed": 512,
+          "events_unexposed": 98,
+          "risk_exposed": 0.19672131147540983,
+          "risk_unexposed": 0.19140625,
+          "rr": 1.0277684844429575,
+          "ci95": [
+            0.7982937460603035,
+            1.3232072314573535
+          ],
+          "p": 0.872969432707629,
+          "prevalence_in_cluster": 0.19672131147540983,
+          "prevalence_outside": 0.19140625,
+          "q_bh": 1.0
+        }
+      },
+      "source_data": {
+        "crude": {
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 194,
+          "events_exposed": 10,
+          "n_unexposed": 806,
+          "events_unexposed": 43,
+          "risk_exposed": 0.05154639175257732,
+          "risk_unexposed": 0.05334987593052109,
+          "rr": 0.9661951570366819,
+          "ci95": [
+            0.494398831009906,
+            1.8882186261933813
+          ],
+          "p": 1.0,
+          "q_bh": 1.0
+        },
+        "adjusted": {
+          "method": "Mantel-Haenszel risk ratio (Greenland-Robins variance)",
+          "rr": 0.9906461740188063,
+          "ci95": [
+            0.5026988144998707,
+            1.9522223124286906
+          ],
+          "strata_used": 6
+        }
+      },
+      "outcome_probe_auc": {
+        "embedding": {
+          "auc": 0.4572134446414696,
+          "ci95": [
+            0.38097430745474503,
+            0.5343445751312418
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 53
+        },
+        "bag_of_counts": {
+          "auc": 0.30503476718933675,
+          "ci95": [
+            0.22731358158186515,
+            0.3901713780755349
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 53
+        },
+        "age_sex": {
+          "auc": 0.49731027475045325,
+          "ci95": [
+            0.416414184204499,
+            0.5739226533875277
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 53
+        }
+      }
+    },
+    "model_signal_significant": false,
+    "source_data_supports": false,
+    "known_confounders": [
+      "age",
+      "sex",
+      "education (affects unemployment, R5)",
+      "chronic diagnosis status"
+    ],
+    "ground_truth_check": "contradicts N1 (planted null): any association is spurious",
+    "validation_status": "exploratory - not validated",
+    "model_version": "life2vec-fhir-synthetic-encoder-42bf67ce",
+    "dataset": {
+      "id": "synthetic-registry-n1000-s42",
+      "version": "1.0.0",
+      "checksum_sha256": "e288529a3042abb2c2b05472917b27ccd0999694e37401969f2697acb3427843"
+    },
+    "analysis_run_id": "7f65bf7a-592d-41ed-abdd-5284dc9277bb"
+  },
+  {
+    "id": "H-07",
+    "statement": "Persons with 'aged 50 or older at the threshold date' may have a higher risk of 'any inpatient encounter during follow-up' (source-data RR 1.42, 95% CI 0.91-2.22). Suggested because embedding cluster 0 has elevated follow-up risk (RR 1.45) and over-represents this feature (79% vs 17%).",
+    "type": "exploratory association hypothesis (not causal)",
+    "population": "All 1000 synthetic persons in dataset synthetic-registry-n1000-s42; exposures before 2026-01-01, outcomes from 2026-01-01 to end of observation",
+    "variables": {
+      "exposure": {
+        "name": "age_50_plus",
+        "definition": "Aged 50 or older at the threshold date"
+      },
+      "outcome": {
+        "name": "inpatient_followup",
+        "definition": "Any INPATIENT encounter during follow-up"
+      }
+    },
+    "statistical_method": "k-means clustering of standardised person embeddings (k by silhouette); cluster-outcome and cluster-feature risk ratios (Fisher exact); direct source-data test: crude risk ratio (Fisher exact) and Mantel-Haenszel risk ratio stratified by age band and sex",
+    "sample_size": 1000,
+    "effect_size": {
+      "source_rr_crude": 1.4214701216287677,
+      "source_rr_ci95": [
+        0.9088841825676459,
+        2.2231405776862196
+      ],
+      "source_rr_age_sex_adjusted": 1.2716402582159623,
+      "source_rr_adjusted_ci95": [
+        0.558988795458938,
+        2.8928467966659728
+      ]
+    },
+    "uncertainty": {
+      "p": 0.14425077789255375,
+      "q_bh": 0.3245642502582459,
+      "events_exposed": 42,
+      "events_unexposed": 31
+    },
+    "multiple_testing": "Benjamini-Hochberg across 6 cluster-outcome tests, 11 feature-enrichment tests per cluster, and 9 source-data tests; candidates are ranked post hoc, so q-values are optimistic",
+    "supporting_evidence": {
+      "model_derived": {
+        "cluster_outcome": {
+          "cluster": 0,
+          "outcome": "inpatient_followup",
+          "cluster_size": 512,
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 512,
+          "events_exposed": 44,
+          "n_unexposed": 488,
+          "events_unexposed": 29,
+          "risk_exposed": 0.0859375,
+          "risk_unexposed": 0.05942622950819672,
+          "rr": 1.4461206896551726,
+          "ci95": [
+            0.9201443727135117,
+            2.2727575270406732
+          ],
+          "p": 0.11493287879036057,
+          "q_bh": 0.11493287879036057
+        },
+        "cluster_enrichment": {
+          "exposure": "age_50_plus",
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 512,
+          "events_exposed": 405,
+          "n_unexposed": 488,
+          "events_unexposed": 83,
+          "risk_exposed": 0.791015625,
+          "risk_unexposed": 0.17008196721311475,
+          "rr": 4.650790662650603,
+          "ci95": [
+            3.8040008831226158,
+            5.686080117321787
+          ],
+          "p": 5.4202569553183755e-92,
+          "prevalence_in_cluster": 0.791015625,
+          "prevalence_outside": 0.17008196721311475,
+          "q_bh": 5.962282650850213e-91
+        }
+      },
+      "source_data": {
+        "crude": {
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 488,
+          "events_exposed": 42,
+          "n_unexposed": 512,
+          "events_unexposed": 31,
+          "risk_exposed": 0.0860655737704918,
+          "risk_unexposed": 0.060546875,
+          "rr": 1.4214701216287677,
+          "ci95": [
+            0.9088841825676459,
+            2.2231405776862196
+          ],
+          "p": 0.14425077789255375,
+          "q_bh": 0.3245642502582459
+        },
+        "adjusted": {
+          "method": "Mantel-Haenszel risk ratio (Greenland-Robins variance)",
+          "rr": 1.2716402582159623,
+          "ci95": [
+            0.558988795458938,
+            2.8928467966659728
+          ],
+          "strata_used": 2
+        }
+      },
+      "outcome_probe_auc": {
+        "embedding": {
+          "auc": 0.47466418406703015,
+          "ci95": [
+            0.3971566429176727,
+            0.5532042154654709
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 73
+        },
+        "bag_of_counts": {
+          "auc": 0.5703772664804716,
+          "ci95": [
+            0.502526197426767,
+            0.6411237468052559
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 73
+        },
+        "age_sex": {
+          "auc": 0.5421672503731289,
+          "ci95": [
+            0.4651965637713796,
+            0.6163671882124021
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 73
+        }
+      }
+    },
+    "model_signal_significant": false,
+    "source_data_supports": false,
+    "known_confounders": [
+      "age",
+      "sex",
+      "education (affects unemployment, R5)",
+      "chronic diagnosis status"
+    ],
+    "ground_truth_check": "R3 + R4 (planted, indirect via chronic diagnosis)",
+    "validation_status": "exploratory - not validated",
+    "model_version": "life2vec-fhir-synthetic-encoder-42bf67ce",
+    "dataset": {
+      "id": "synthetic-registry-n1000-s42",
+      "version": "1.0.0",
+      "checksum_sha256": "e288529a3042abb2c2b05472917b27ccd0999694e37401969f2697acb3427843"
+    },
+    "analysis_run_id": "7f65bf7a-592d-41ed-abdd-5284dc9277bb"
+  },
+  {
+    "id": "H-08",
+    "statement": "Persons with 'unemployment spell starting in the 12 months before the threshold' may have a higher risk of 'any inpatient encounter during follow-up' (source-data RR 0.50, 95% CI 0.19-1.35). Suggested because embedding cluster 0 has elevated follow-up risk (RR 1.45) and over-represents this feature (14% vs 7%).",
+    "type": "exploratory association hypothesis (not causal)",
+    "population": "All 1000 synthetic persons in dataset synthetic-registry-n1000-s42; exposures before 2026-01-01, outcomes from 2026-01-01 to end of observation",
+    "variables": {
+      "exposure": {
+        "name": "recent_unemployment_onset",
+        "definition": "Unemployment spell starting in the 12 months before the threshold"
+      },
+      "outcome": {
+        "name": "inpatient_followup",
+        "definition": "Any INPATIENT encounter during follow-up"
+      }
+    },
+    "statistical_method": "k-means clustering of standardised person embeddings (k by silhouette); cluster-outcome and cluster-feature risk ratios (Fisher exact); direct source-data test: crude risk ratio (Fisher exact) and Mantel-Haenszel risk ratio stratified by age band and sex",
+    "sample_size": 1000,
+    "effect_size": {
+      "source_rr_crude": 0.5048543689320387,
+      "source_rr_ci95": [
+        0.1881246161779283,
+        1.3548356350596
+      ],
+      "source_rr_age_sex_adjusted": 0.4940444105028259,
+      "source_rr_adjusted_ci95": [
+        0.18159615466333268,
+        1.3440806607474307
+      ]
+    },
+    "uncertainty": {
+      "p": 0.22729373481828263,
+      "q_bh": 0.40912872267290873,
+      "events_exposed": 4,
+      "events_unexposed": 69
+    },
+    "multiple_testing": "Benjamini-Hochberg across 6 cluster-outcome tests, 11 feature-enrichment tests per cluster, and 9 source-data tests; candidates are ranked post hoc, so q-values are optimistic",
+    "supporting_evidence": {
+      "model_derived": {
+        "cluster_outcome": {
+          "cluster": 0,
+          "outcome": "inpatient_followup",
+          "cluster_size": 512,
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 512,
+          "events_exposed": 44,
+          "n_unexposed": 488,
+          "events_unexposed": 29,
+          "risk_exposed": 0.0859375,
+          "risk_unexposed": 0.05942622950819672,
+          "rr": 1.4461206896551726,
+          "ci95": [
+            0.9201443727135117,
+            2.2727575270406732
+          ],
+          "p": 0.11493287879036057,
+          "q_bh": 0.11493287879036057
+        },
+        "cluster_enrichment": {
+          "exposure": "recent_unemployment_onset",
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 512,
+          "events_exposed": 70,
+          "n_unexposed": 488,
+          "events_unexposed": 33,
+          "risk_exposed": 0.13671875,
+          "risk_unexposed": 0.06762295081967214,
+          "rr": 2.0217803030303028,
+          "ci95": [
+            1.36221951360199,
+            3.0006878868684352
+          ],
+          "p": 0.00036722880763583087,
+          "prevalence_in_cluster": 0.13671875,
+          "prevalence_outside": 0.06762295081967214,
+          "q_bh": 0.0013465056279980466
+        }
+      },
+      "source_data": {
+        "crude": {
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 103,
+          "events_exposed": 4,
+          "n_unexposed": 897,
+          "events_unexposed": 69,
+          "risk_exposed": 0.038834951456310676,
+          "risk_unexposed": 0.07692307692307693,
+          "rr": 0.5048543689320387,
+          "ci95": [
+            0.1881246161779283,
+            1.3548356350596
+          ],
+          "p": 0.22729373481828263,
+          "q_bh": 0.40912872267290873
+        },
+        "adjusted": {
+          "method": "Mantel-Haenszel risk ratio (Greenland-Robins variance)",
+          "rr": 0.4940444105028259,
+          "ci95": [
+            0.18159615466333268,
+            1.3440806607474307
+          ],
+          "strata_used": 6
+        }
+      },
+      "outcome_probe_auc": {
+        "embedding": {
+          "auc": 0.47466418406703015,
+          "ci95": [
+            0.3971566429176727,
+            0.5532042154654709
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 73
+        },
+        "bag_of_counts": {
+          "auc": 0.5703772664804716,
+          "ci95": [
+            0.502526197426767,
+            0.6411237468052559
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 73
+        },
+        "age_sex": {
+          "auc": 0.5421672503731289,
+          "ci95": [
+            0.4651965637713796,
+            0.6163671882124021
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 73
+        }
+      }
+    },
+    "model_signal_significant": false,
+    "source_data_supports": false,
+    "known_confounders": [
+      "age",
+      "sex",
+      "education (affects unemployment, R5)",
+      "chronic diagnosis status"
+    ],
+    "ground_truth_check": "no planted relationship: indirect, confounded or spurious",
+    "validation_status": "exploratory - not validated",
+    "model_version": "life2vec-fhir-synthetic-encoder-42bf67ce",
+    "dataset": {
+      "id": "synthetic-registry-n1000-s42",
+      "version": "1.0.0",
+      "checksum_sha256": "e288529a3042abb2c2b05472917b27ccd0999694e37401969f2697acb3427843"
+    },
+    "analysis_run_id": "7f65bf7a-592d-41ed-abdd-5284dc9277bb"
+  },
+  {
+    "id": "H-09",
+    "statement": "Persons with 'synthetic chronic diagnosis syn_d03 before the threshold' may have a higher risk of 'any inpatient encounter during follow-up' (source-data RR 2.84, 95% CI 1.67-4.85). Suggested because embedding cluster 0 has elevated follow-up risk (RR 1.45) and over-represents this feature (11% vs 5%).",
+    "type": "exploratory association hypothesis (not causal)",
+    "population": "All 1000 synthetic persons in dataset synthetic-registry-n1000-s42; exposures before 2026-01-01, outcomes from 2026-01-01 to end of observation",
+    "variables": {
+      "exposure": {
+        "name": "chronic_d03_before",
+        "definition": "Synthetic chronic diagnosis SYN_D03 before the threshold"
+      },
+      "outcome": {
+        "name": "inpatient_followup",
+        "definition": "Any INPATIENT encounter during follow-up"
+      }
+    },
+    "statistical_method": "k-means clustering of standardised person embeddings (k by silhouette); cluster-outcome and cluster-feature risk ratios (Fisher exact); direct source-data test: crude risk ratio (Fisher exact) and Mantel-Haenszel risk ratio stratified by age band and sex",
+    "sample_size": 1000,
+    "effect_size": {
+      "source_rr_crude": 2.8443759630200307,
+      "source_rr_ci95": [
+        1.6670576440160598,
+        4.853146289240246
+      ],
+      "source_rr_age_sex_adjusted": 2.774484048314429,
+      "source_rr_adjusted_ci95": [
+        1.547279199904808,
+        4.975030837889378
+      ]
+    },
+    "uncertainty": {
+      "p": 0.0007372509125711948,
+      "q_bh": 0.0022117527377135842,
+      "events_exposed": 14,
+      "events_unexposed": 59
+    },
+    "multiple_testing": "Benjamini-Hochberg across 6 cluster-outcome tests, 11 feature-enrichment tests per cluster, and 9 source-data tests; candidates are ranked post hoc, so q-values are optimistic",
+    "supporting_evidence": {
+      "model_derived": {
+        "cluster_outcome": {
+          "cluster": 0,
+          "outcome": "inpatient_followup",
+          "cluster_size": 512,
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 512,
+          "events_exposed": 44,
+          "n_unexposed": 488,
+          "events_unexposed": 29,
+          "risk_exposed": 0.0859375,
+          "risk_unexposed": 0.05942622950819672,
+          "rr": 1.4461206896551726,
+          "ci95": [
+            0.9201443727135117,
+            2.2727575270406732
+          ],
+          "p": 0.11493287879036057,
+          "q_bh": 0.11493287879036057
+        },
+        "cluster_enrichment": {
+          "exposure": "chronic_d03_before",
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 512,
+          "events_exposed": 54,
+          "n_unexposed": 488,
+          "events_unexposed": 23,
+          "risk_exposed": 0.10546875,
+          "risk_unexposed": 0.0471311475409836,
+          "rr": 2.237771739130435,
+          "ci95": [
+            1.395806788080203,
+            3.5876185724374867
+          ],
+          "p": 0.0005371546440437619,
+          "prevalence_in_cluster": 0.10546875,
+          "prevalence_outside": 0.0471311475409836,
+          "q_bh": 0.0014771752711203452
+        }
+      },
+      "source_data": {
+        "crude": {
+          "method": "crude risk ratio; Katz log 95% CI; Fisher exact two-sided p",
+          "n": 1000,
+          "n_exposed": 77,
+          "events_exposed": 14,
+          "n_unexposed": 923,
+          "events_unexposed": 59,
+          "risk_exposed": 0.18181818181818182,
+          "risk_unexposed": 0.06392199349945829,
+          "rr": 2.8443759630200307,
+          "ci95": [
+            1.6670576440160598,
+            4.853146289240246
+          ],
+          "p": 0.0007372509125711948,
+          "q_bh": 0.0022117527377135842
+        },
+        "adjusted": {
+          "method": "Mantel-Haenszel risk ratio (Greenland-Robins variance)",
+          "rr": 2.774484048314429,
+          "ci95": [
+            1.547279199904808,
+            4.975030837889378
+          ],
+          "strata_used": 6
+        }
+      },
+      "outcome_probe_auc": {
+        "embedding": {
+          "auc": 0.47466418406703015,
+          "ci95": [
+            0.3971566429176727,
+            0.5532042154654709
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 73
+        },
+        "bag_of_counts": {
+          "auc": 0.5703772664804716,
+          "ci95": [
+            0.502526197426767,
+            0.6411237468052559
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 73
+        },
+        "age_sex": {
+          "auc": 0.5421672503731289,
+          "ci95": [
+            0.4651965637713796,
+            0.6163671882124021
+          ],
+          "n_boot": 1000,
+          "n": 1000,
+          "n_positive": 73
+        }
+      }
+    },
+    "model_signal_significant": false,
+    "source_data_supports": true,
+    "known_confounders": [
+      "age",
+      "sex",
+      "education (affects unemployment, R5)",
+      "chronic diagnosis status"
+    ],
+    "ground_truth_check": "R4 (planted, direct)",
+    "validation_status": "exploratory - not validated",
+    "model_version": "life2vec-fhir-synthetic-encoder-42bf67ce",
+    "dataset": {
+      "id": "synthetic-registry-n1000-s42",
+      "version": "1.0.0",
+      "checksum_sha256": "e288529a3042abb2c2b05472917b27ccd0999694e37401969f2697acb3427843"
+    },
+    "analysis_run_id": "7f65bf7a-592d-41ed-abdd-5284dc9277bb"
+  }
+]

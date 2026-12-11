@@ -1,4 +1,4 @@
-.PHONY: setup data train evaluate infer test test-fast clean manifests export validate up down publish fetch
+.PHONY: setup data train evaluate infer hypotheses demo test test-fast clean manifests export validate up down publish fetch
 
 DATASET ?= var/datasets/synthetic-registry-n1000-s42
 CONFIG  ?= configs/demo.json
@@ -27,6 +27,23 @@ evaluate:
 
 infer:
 	uv run python -m adapters.life2vec embed --dataset $(DATASET) --model $(MODEL)
+
+hypotheses:
+	uv run python -m hypotheses
+
+# Full reproducible workflow from a clean state (needs Docker for validation and HAPI)
+demo:
+	rm -rf var/datasets var/work var/models var/outputs var/analyses var/manifests var/fhir
+	$(MAKE) data
+	$(MAKE) train
+	$(MAKE) evaluate
+	$(MAKE) infer
+	$(MAKE) hypotheses
+	$(MAKE) export
+	$(MAKE) validate
+	$(MAKE) up
+	$(MAKE) publish
+	$(MAKE) fetch
 
 test:
 	uv run pytest -q

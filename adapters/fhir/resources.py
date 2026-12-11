@@ -32,7 +32,9 @@ def _base(resource_type: str, id_: str, summary: str, *, ai: bool, profile: str 
         profile = profile_url(resource_type)
     if profile:
         meta["profile"] = [profile]
-    div = f"<div xmlns=\"http://www.w3.org/1999/xhtml\"><p><b>{html.escape(SYNTHETIC_NOTICE)}</b></p><p>{html.escape(summary)}</p></div>"
+    # quote=False: quotes need no escaping in XHTML text, and HAPI rewrites &#x27; to ' on storage
+    div = (f"<div xmlns=\"http://www.w3.org/1999/xhtml\"><p><b>{html.escape(SYNTHETIC_NOTICE, quote=False)}</b></p>"
+           f"<p>{html.escape(summary, quote=False)}</p></div>")
     return {"resourceType": resource_type, "id": id_, "meta": meta, "text": {"status": "generated", "div": div}}
 
 
@@ -192,3 +194,71 @@ def software_agent(device: dict, code: str = "performer") -> dict:
 
 def json_bytes(obj) -> bytes:
     return (json.dumps(obj, indent=2, sort_keys=True) + "\n").encode()
+
+
+UCUM = "http://unitsofmeasure.org"
+
+
+def ratio_quantity(value: float) -> dict | None:
+    """Dimensionless quantity (UCUM "1"); None for non-finite values, which FHIR decimals cannot carry."""
+    import math
+
+    if value is None or not math.isfinite(value):
+        return None
+    return {"value": round(float(value), 6), "unit": "ratio", "system": UCUM, "code": "1"}
+
+
+def _components(pairs: list[tuple[str, float | None]]) -> list[dict]:
+    out = []
+    for label, value in pairs:
+        q = ratio_quantity(value)
+        if q is not None:
+            out.append({"code": {"text": label}, "valueQuantity": q})
+    return out
+
+
+def observation(key: str, *, kind: str, code_text: str, status: str, subject: dict, ai: bool,
+                period: tuple[str, str] | None = None, value: float | None = None, value_string: str | None = None,
+                components: list[tuple[str, float | None]] = (), method: str | None = None,
+                derived_from: list[dict] = (), device: dict | None = None, study: dict | None = None,
+                notes: list[str] = ()) -> dict:
+    """Research Observation. ``kind`` (category text) separates source-data statistics, AI-derived
+    findings and candidate hypotheses; AI-influenced kinds carry AIAST and status preliminary."""
+    o = _base("Observation", rid("obs", key), f"{kind}: {code_text}", ai=ai)
+    o.update({"status": status, "category": [{"text": kind}], "code": {"text": code_text}, "subject": subject})
+    if period:
+        o["effectivePeriod"] = {"start": period[0], "end": period[1]}
+    if value_string is not None:
+        o["valueString"] = value_string
+    elif (q := ratio_quantity(value)) is not None:
+        o["valueQuantity"] = q
+    if comps := _components(list(components)):
+        o["component"] = comps
+    if method:
+        o["method"] = {"text": method}
+    if derived_from:
+        o["derivedFrom"] = list(derived_from)
+    if device:
+        o["device"] = device
+    if study:
+        o["extension"] = [{"url": t.EXT_RESEARCH_STUDY, "valueReference": study}]
+    if notes:
+        o["note"] = [{"text": n} for n in notes]
+    return o
+
+
+def risk_assessment(key: str, *, subject: dict, occurrence: str, method: str, outcome: str,
+                    probability: float, relative_risk: float | None, rationale: str, basis: list[dict],
+                    device: dict, study: dict | None = None) -> dict:
+    ra = _base("RiskAssessment", rid("risk", key), f"Synthetic group-level prediction: {outcome}", ai=True)
+    prediction = {"outcome": {"text": outcome}, "probabilityDecimal": round(float(probability), 6),
+                  "rationale": rationale}
+    if relative_risk is not None and ratio_quantity(relative_risk):
+        prediction["relativeRisk"] = round(float(relative_risk), 6)
+    ra.update({"status": "preliminary", "subject": subject, "occurrenceDateTime": occurrence,
+               "method": {"text": method}, "performer": device, "basis": list(basis), "prediction": [prediction],
+               "note": [{"text": "Unvalidated prediction from a model trained on SYNTHETIC data; not a clinical "
+                                 "risk estimate for any real person or population."}]})
+    if study:
+        ra["extension"] = [{"url": t.EXT_RESEARCH_STUDY, "valueReference": study}]
+    return ra

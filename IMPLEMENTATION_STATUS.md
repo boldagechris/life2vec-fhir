@@ -1,6 +1,6 @@
 # Implementation status
 
-Last updated: 2026-12-11 (end of Phase 3)
+Last updated: 2026-12-11 (end of Phase 4)
 
 ## Completed work
 - **Phase 0: Technical investigation**
@@ -60,6 +60,24 @@ Last updated: 2026-12-11 (end of Phase 3)
   - HAPI tests check that labels survive storage, that `_security` search returns AI outputs only, that an update cannot remove a label (HAPI carries labels across versions), and that unlabelled outputs are rejected only when they claim the profile.
   - The experimental profile package `life2vec-fhir.experimental#0.1.0` is built byte-reproducibly from `adapters/fhir/experimental_profiles.py` and loaded by both the validator and HAPI. See `docs/experimental-profiles.md`.
 
+- **Phase 4: Knowledge generation**
+  - `hypotheses/`: source-variable extraction independent of the model (11 exposures before the threshold, 3 follow-up outcomes, 1 negative control) and explicit statistics:
+    - crude risk ratio (Katz CI, Fisher p) and Mantel–Haenszel risk ratio;
+    - Benjamini–Hochberg correction and bootstrap AUC.
+  - The engine:
+    - k-means in embedding space, with k chosen by silhouette;
+    - cluster outcome risk and feature enrichment;
+    - a direct source-data test for each model-suggested pair;
+    - outcome probes against bag-of-counts and age+sex baselines;
+    - a ground-truth check against the planted relationships.
+  - No LLM. Hypothesis text is templated, every hypothesis is labelled `exploratory - not validated`, and a test rejects causal wording.
+  - An `analysis` execution manifest. `make hypotheses`, and `make demo` for the whole workflow from a clean state.
+  - FHIR outputs:
+    - source-data statistics as Observations (`final`, not AIAST, base Provenance);
+    - AI-derived findings and hypotheses as Observations (`preliminary`, AIAST, experimental profile, AI-Provenance), with hypotheses citing both kinds of evidence through `derivedFrom`;
+    - a group-level RiskAssessment (`preliminary`, AIAST).
+  - `docs/hypothesis-engine.md` covers method, results and interpretation. Demo outputs are in `docs/results/`.
+
 ## Demonstration results (actually executed, 2026-12-11, Apple M4, CPU)
 Dataset `synthetic-registry-n1000-s42`, checksum `e288529a…`. Config `configs/demo.json`.
 
@@ -80,16 +98,28 @@ Phase 2 rerun from an empty `var/` through `make data train evaluate infer expor
 * **L1 (validator 7.0.7, IG 1.0.0): 0 errors, 1 warning** (the G-16 PurposeOfUse binding). Official conformance PASS, gate PASS.
 * **L2: 0 violations.**
 
+Phase 4: `make demo` from a clean `var/` in **55 s**:
+* Same checkpoint (`5aa23fb5…`) and embeddings (`f06fac1e…`) hashes as before.
+* 9 hypotheses. Two-cluster embedding space.
+* L1: 0 errors and 143 warnings, all explained (117 UCUM not checkable offline; 24 Observation performer best practice, G-25; 2 G-16). Gate PASS. L2 PASS.
+* HAPI: 47 resources stored. Server copy passes L2.
+
+Main Phase 4 results (details in `docs/hypothesis-engine.md`):
+* **The embeddings give no predictive advantage over age+sex or bag-of-counts baselines** (AUC 0.46–0.69).
+* **Recovered:** R3 (age → SYN_D03), found by both the model and the source data. R4 (chronic → inpatient) was found only by the direct source test.
+* **Not recovered:** R1 (unemployment → SYN_D07). This is expected: its 12-month window mostly falls after the threshold.
+* **Model pattern not supported by the source data:** H-02 (recent unemployment → SYN_D03; RR 0.71, q = 1.0). The direct comparison catches it.
+* **Negative control:** N1 is not supported.
+
 Phase 3 demo, from empty Docker volumes (`docker compose down -v && make up`):
 * Stack healthy with terminology seeded in about 66 s.
 * `make publish`: 18 resources stored (201 Created, 200 on republish).
 * `make fetch`: server copy passes L2 (0 violations).
 
 ## Remaining work
-Phases 4–6 (`docs/implementation-plan.md`). The next step is Phase 4: embedding analysis, baselines, and the hypothesis engine with Observation/RiskAssessment outputs.
+Phases 5–6 (`docs/implementation-plan.md`). The next step is Phase 5: the FastAPI service (spec §11) and the React research interface. The interface must display the AIAST label (consumer Must Support obligation, G-22).
 
 Phase 2/3 items still open:
-* Observation and RiskAssessment builders for research outputs are deferred to Phase 4, where real analysis outputs exist. Building them now would mean encoding placeholder findings.
 * The FHIR export step is not itself recorded as a run. The transparency layer's own code version is not captured in the resources it produces.
 * The REST API (Phase 5) will delegate FHIR reads and searches to HAPI through `adapters/fhir/server.py`.
 
@@ -123,6 +153,10 @@ Phase 2/3 items still open:
 | AD-25 | `make publish` is gated on L1 gate + L2 | Nothing non-conformant reaches the server through the supported path |
 | AD-26 | EXPERIMENTAL project profiles `L2VF-AI-Output-{DocumentReference,Observation,RiskAssessment}` make AIAST 1..1 Must Support. AI outputs claim them, and the validator and HAPI load them. | Gap G-22, requested by the project owner. Marked draft/experimental and explicitly not HL7 (`docs/experimental-profiles.md`). |
 | AD-27 | L2-AIAST-PROFILE requires every AI output to claim the experimental profile | A profile binds only when claimed |
+| AD-28 | Hypotheses are produced only when the model-derived pattern **and** a direct source-data test are both reported, each with its own significance flag | A model pattern alone is not evidence (H-02) |
+| AD-29 | Source-data statistics are not AIAST-labelled, even when AI suggested which pair to test | Their values are computed without AI. The AI influence is recorded on the hypothesis (G-24). |
+| AD-30 | Probe AUCs use 5-fold cross-validation over all persons | The model saw only events before the threshold, never follow-up outcomes, so outcome labels are not leaked into the embeddings |
+| AD-31 | The RiskAssessment is group-level (top quintile), with subject the cohort Group | There are no per-person Patient resources (AD-7) |
 
 ## Technical blockers
 | ID | Blocker | Needed for | Status |
@@ -132,7 +166,18 @@ Phase 2/3 items still open:
 | B-3 | The Docker daemon is not running | Phases 2–3 | **Resolved:** Docker Desktop (already installed) started. Engine 29.9.2, arm64, 10 CPUs, 7.7 GiB for containers. `hello-world` ran. |
 
 ## Test results
-`uv run pytest -q`, 2026-12-11 (HAPI running): **78 passed**, 0 failed, 0 skipped.
+`uv run pytest -q`, 2026-12-11 (HAPI running): **94 passed**, 0 failed, 0 skipped, in about 74 s.
+
+- `tests/test_hypotheses.py` (16):
+  - statistics against known values (RR, Mantel–Haenszel, BH, AUC);
+  - **planted R4 recovered** from the source data (needs n = 10,000; n = 4,000 was underpowered);
+  - **negative control N1 not detected** after BH correction (one nominal p = 0.034 among 3 tests at seed 21, shown to be chance);
+  - exposures use only events before the threshold;
+  - every required hypothesis field is present, with no causal wording;
+  - the engine is deterministic and rejects tampered embeddings;
+  - FHIR: source statistics are not AI-labelled; AI outputs are AIAST, preliminary and profiled; hypotheses cite AI and source evidence; Provenance is separate per kind; a hypothesis traces back to data generation.
+
+Earlier suites (now covering the analysis resources as well):
 
 - `tests/test_synthetic.py` (7): reproducibility, configurable size, manifest fields, modified-dataset detection, observation window, planted R1.
 - `tests/test_life2vec_adapter.py` (10): split, U14 fix, temporal cutoff, unmasked inference encoding, checkpoint and manifest, reproducible training, repeatable inference, evaluation, tampered checkpoint, modified dataset.

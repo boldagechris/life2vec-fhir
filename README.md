@@ -5,17 +5,19 @@ An open-source research prototype that integrates [life2vec-light](https://githu
 > **Synthetic data only.** This project never uses real registry data, CPR numbers, patient records or the restricted life2vec weights. Models trained here **do not** reproduce the performance or knowledge of the published Danish life2vec model.
 
 ## Status
-Phases 0–3 are complete: investigation, model execution, transparency (manifests, FHIR, validation), and persistence (HAPI FHIR + PostgreSQL). See [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md).
+Phases 0–4 are complete: investigation, model execution, transparency (manifests, FHIR, validation), persistence (HAPI FHIR + PostgreSQL), and the exploratory hypothesis engine. `make demo` runs the whole workflow in about a minute. See [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md).
 
 ## Quick start
 Requires `uv`, git and Docker (for the HL7 validator).
 
 ```sh
+make demo       # everything below, from a clean state (needs Docker)
 make setup      # submodule, Python 3.11.7 env, verified FHIR packages, healthcheck, .env
 make data       # synthetic population (N=1000, SEED=42) + data-generation manifest
 make train      # CPU training of a small life2vec-light model (~15 s) + training manifest
 make evaluate   # held-out MLM/SOP metrics vs a unigram baseline + evaluation manifest
 make infer      # person embeddings + inference manifest
+make hypotheses # exploratory hypotheses + evidence + analysis manifest
 make export     # FHIR collection/transaction bundles + provenance graph -> var/fhir/<run>/
 make validate   # L1 official HL7 validator (IG 1.0.0) + L1 gate + L2 application rules
 make up         # HAPI FHIR 9.0.0 + PostgreSQL on 127.0.0.1:8090, seeds THO terminology
@@ -30,6 +32,7 @@ make test       # full test suite (validator tests need Docker; HAPI tests need 
 - [FHIR mapping](docs/fhir-mapping.md)
 - [Implementation plan](docs/implementation-plan.md)
 - [FHIR gap analysis](docs/fhir-gap-analysis.md) (G-14 to G-21 observed; completed in Phase 6)
+- [Hypothesis engine and demo results](docs/hypothesis-engine.md)
 - [Security assumptions](docs/security.md)
 - [Experimental profiles](docs/experimental-profiles.md) (mandatory Must Support AIAST label; **not** HL7)
 
