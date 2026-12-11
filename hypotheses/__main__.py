@@ -1,4 +1,8 @@
-"""CLI: python -m hypotheses [--inference-run ID]  -> var/analyses/<run>/ + analysis manifest"""
+"""CLI: python -m hypotheses [--inference-run ID]  -> var/analyses/<run>/ + analysis manifest
+
+The analysis follows the dataset schema: exploratory hypotheses for synthetic-registry/1,
+patient-level risk predictions for synthea-clinical/1 (hypotheses/patient_risk.py).
+"""
 
 import argparse
 import json
@@ -6,11 +10,22 @@ from pathlib import Path
 
 from provenance.manifest import ManifestStore
 
+from provenance.environment import REPO_ROOT
+
 from .engine import AnalysisConfig, run
 
 
 def _fmt(x) -> str:
     return "undefined" if x is None else f"{x:.2f}"
+
+
+def dataset_schema(store: ManifestStore, inference_run_id: str) -> str:
+    inference = store.read(inference_run_id)
+    generation = next(m for m in reversed(store.find(kind="data-generation"))
+                      if m.dataset.checksum_sha256 == inference.dataset.checksum_sha256)
+    path = Path(generation.outputs["dataset_dir"])
+    path = path if path.is_absolute() else REPO_ROOT / path
+    return json.loads((path / "manifest.json").read_text()).get("schema_version", "synthetic-registry/1")
 
 
 def main() -> None:
@@ -20,6 +35,17 @@ def main() -> None:
     args = parser.parse_args()
     store = ManifestStore(args.var / "manifests")
     run_id = args.inference_run or store.find(kind="inference")[-1].run_id
+    if dataset_schema(store, run_id) == "synthea-clinical/1":
+        from .patient_risk import run as run_risk
+
+        out, manifest = run_risk(store, run_id, out_root=args.var / "analyses")
+        store.write(manifest)
+        evidence = json.loads((out / "evidence.json").read_text())
+        print(f"patient-level risk for {evidence['n_patients']} patients ({evidence['outcome']['name']}, "
+              f"prevalence {evidence['prevalence']:.2f}); AUC " +
+              ", ".join(f"{k} {_fmt(v.get('auc'))}" for k, v in evidence["probes"].items()))
+        print(f"manifest run {manifest.run_id} -> {out}")
+        return
     out, manifest = run(store, run_id, AnalysisConfig(), out_root=args.var / "analyses")
     store.write(manifest)
     for h in json.loads((out / "hypotheses.json").read_text()):

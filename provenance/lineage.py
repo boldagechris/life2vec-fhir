@@ -92,9 +92,14 @@ def build(lineage: Lineage, store: ManifestStore, developer: str = "life2vec-fhi
         ds["dataset_id"], RESEARCH_OBJECTIVES, "Methodological study of standardised, machine-readable provenance for a life2vec-derived "
         "population foundation model trained on SYNTHETIC registry data.", r.ref(cohort))
 
-    generator = roles["generator_software"] = r.software_device(
-        "generator", "life2vec-fhir synthetic registry generator", GENERATOR_VERSION,
-        "Deterministic simulator producing synthetic longitudinal registry data (data/synthetic/generator.py).")
+    gen = ds.get("generator", {})
+    if "name" in gen:  # e.g. Synthea + converter (data/synthea/)
+        generator = r.software_device("generator", gen["name"], gen["version"], gen["description"])
+    else:
+        generator = r.software_device(
+            "generator", "life2vec-fhir synthetic registry generator", GENERATOR_VERSION,
+            "Deterministic simulator producing synthetic longitudinal registry data (data/synthetic/generator.py).")
+    roles["generator_software"] = generator
     code = L.training.code
     pipeline = roles["pipeline_software"] = r.software_device(
         "pipeline", "life2vec-fhir model adapter (life2vec-light " + code["upstream"]["commit"][:7] + ")",
@@ -139,7 +144,8 @@ def build(lineage: Lineage, store: ManifestStore, developer: str = "life2vec-fhi
         render_model_card(L.training, L.evaluation, L.preprocessing, ds, developer=developer),
         model_info["version"])
     model = roles["model"] = r.ai_device(
-        model_info, card, developer=developer, deterministic=True, upstream_commit=code["upstream"]["commit"])
+        model_info, card, developer=developer, deterministic=True, upstream_commit=code["upstream"]["commit"],
+        non_health_inputs=ds.get("schema_version", "synthetic-registry/1") == "synthetic-registry/1")
     # Which runs the card was written from: run-scoped, so a reproduction adds a record instead of replacing one
     prov_card = roles["prov_model_card"] = r.provenance(
         "model-card/" + "/".join(m.run_id for m in card_runs), targets=[r.ref(card)],
@@ -179,7 +185,10 @@ def build(lineage: Lineage, store: ManifestStore, developer: str = "life2vec-fhi
                  prov_prep, train_doc, *( [roles["evaluation_manifest"]] if L.evaluation else []), card, model,
                  prov_card, prov_train, inf_doc, embeddings, prov_inf]
     if L.analyses:
-        resources += _analysis_resources(L, L.analyses[-1], roles, store, manifest_doc)
+        analysis = L.analyses[-1]
+        build_analysis = (_patient_risk_resources if analysis.parameters.get("analysis") == "patient-risk"
+                          else _analysis_resources)
+        resources += build_analysis(L, analysis, roles, store, manifest_doc)
     return TransparencyResources(resources, roles)
 
 
@@ -311,3 +320,69 @@ def _analysis_resources(L: Lineage, analysis: ExecutionManifest, roles: dict, st
         entities=[("derivation", r.ref(roles["model_card"])), ("source", r.ref(emb)), ("source", r.ref(dataset_doc)),
                   ("derivation", r.ref(analysis_doc))], ai=True)
     return [analysis_doc, engine, learner, *sources, *ai_outputs, prov_src, prov_ai]
+
+
+def _patient_risk_resources(L: Lineage, analysis: ExecutionManifest, roles: dict, store: ManifestStore,
+                            manifest_doc) -> list[dict]:
+    """Patient-level outputs (synthea-clinical/1): one RiskAssessment per patient about the Synthea
+    Patient already on the server, with an AI-Provenance whose entities are every input resource the
+    model read for that patient (IG: "Provenance can reference all the data given to the AI system";
+    use case 4). Plus one AI-derived finding with the probe's discrimination against baselines."""
+    from hypotheses.patient_risk import ANALYSIS_VERSION
+
+    out_dir = Path(analysis.outputs["output_dir"])
+    out_dir = out_dir if out_dir.is_absolute() else REPO_ROOT / out_dir
+    patients = json.loads((out_dir / "patient_risk.json").read_text())
+    evidence = json.loads((out_dir / "evidence.json").read_text())
+    cohort, study, model, emb, card = (roles[k] for k in ("cohort", "study", "model", "embeddings_doc", "model_card"))
+    analysis_doc = roles["analysis_manifest"] = manifest_doc(analysis, "Analysis")
+    probe = roles["analysis_ai"] = r.ai_component_device(
+        "patient-risk-probe", "life2vec-fhir patient risk probe (logistic regression on person embeddings)",
+        ANALYSIS_VERSION, "Fitted within each analysis run; out-of-fold predictions.",
+        [("Machine-Learning-Models", "L2-regularised logistic regression"),
+         ("Deterministic-AI", "Seeded cross-validation; repeatable on one platform")],
+        developer="life2vec-fhir contributors")
+    outcome = evidence["outcome"]["definition"]
+    period = (evidence["threshold"], L.dataset_manifest["observation_window"]["end_exclusive"])
+    e, bag, demo = (evidence["probes"][k] for k in ("embedding", "bag_of_counts", "age_sex"))
+
+    def auc_text(p):
+        return "undefined" if p.get("auc") is None else f"{p['auc']:.2f} ({p['ci95'][0]:.2f}-{p['ci95'][1]:.2f})"
+
+    finding = roles["risk_finding"] = r.observation(
+        f"{analysis.run_id}/patient-risk-auc", kind="AI-derived finding",
+        code_text=f"Cross-validated AUC of the embedding-based predictor of '{outcome}'", status="preliminary",
+        subject=r.ref(cohort), ai=True, period=period, value=e.get("auc"),
+        components=[("baseline AUC: bag of counts", bag.get("auc")), ("baseline AUC: age and sex", demo.get("auc")),
+                    ("positive cases", evidence["n_positive"]), ("sample size", evidence["n_patients"])],
+        method=evidence["method"], derived_from=[r.ref(emb)], device=r.ref(model), study=r.ref(study),
+        performer=r.performer_device(probe, "AI: life2vec-fhir patient risk probe"),
+        confidence_interval=tuple(e["ci95"]) if e.get("ci95") else None)
+    prov_finding = r.provenance(
+        f"patient-risk-auc/{analysis.run_id}", targets=[r.ref(finding)],
+        occurred=(analysis.started_at, analysis.ended_at), recorded=analysis.ended_at,
+        activity_text="AI-assisted analysis: discrimination of the patient risk predictor",
+        agents=[r.ai_agent(model), r.ai_agent(probe)],
+        entities=[("derivation", r.ref(card)), ("source", r.ref(emb)), ("derivation", r.ref(analysis_doc))], ai=True)
+
+    risks, provs = [], []
+    for p in patients:
+        ra = r.risk_assessment(
+            f"{analysis.run_id}/patient/{p['user_id']}", subject={"reference": p["patient"]},
+            occurrence=analysis.ended_at,
+            method="Logistic regression on the life2vec-fhir person embedding (out-of-fold, cross-validated)",
+            outcome=outcome, probability=p["probability"], relative_risk=None,
+            rationale=(f"Out-of-fold predicted probability from events before {evidence['threshold']}. Discrimination "
+                       f"across the cohort: AUC {auc_text(e)}; baselines bag of counts {auc_text(bag)}, age and sex "
+                       f"{auc_text(demo)}."),
+            basis=[r.ref(finding)], device=r.ref(probe), study=r.ref(study))
+        risks.append(ra)
+        provs.append(r.provenance(
+            f"patient-risk/{analysis.run_id}/{p['user_id']}", targets=[r.ref(ra)],
+            occurred=(analysis.started_at, analysis.ended_at), recorded=analysis.ended_at,
+            activity_text="AI inference: patient-level risk from the person embedding",
+            agents=[r.ai_agent(model), r.ai_agent(probe)],
+            entities=[("derivation", r.ref(card)), ("source", r.ref(emb)), ("derivation", r.ref(analysis_doc)),
+                      *[("source", {"reference": ref}) for ref in p["input_resources"]]], ai=True))
+    roles.update({"patient_risks": risks, "ai_findings": [finding], "prov_analysis": prov_finding})
+    return [analysis_doc, probe, finding, prov_finding, *risks, *provs]

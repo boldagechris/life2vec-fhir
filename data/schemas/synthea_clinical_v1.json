@@ -1,0 +1,159 @@
+{
+  "schema_version": "synthea-clinical/1",
+  "notice": "All records are SYNTHETIC, simulated by Synthea (US healthcare patterns). Codes are real terminology codes (SNOMED CT, ICD-10, CDT, RxNorm, CVX) applied to simulated patients.",
+  "source_categories": {
+    "demographics": {
+      "domain": "healthcare",
+      "description": "Synthea patient demographics (birth date, administrative sex)"
+    },
+    "encounters": {
+      "domain": "healthcare",
+      "description": "Healthcare encounters by class (v3-ActCode: AMB, EMER, IMP, ...)"
+    },
+    "conditions": {
+      "domain": "healthcare",
+      "description": "Diagnosed conditions (SNOMED CT, some ICD-10), by onset date"
+    },
+    "medications": {
+      "domain": "healthcare",
+      "description": "Medication requests (RxNorm), by authored date"
+    },
+    "procedures": {
+      "domain": "healthcare",
+      "description": "Procedures (SNOMED CT, dental CDT), by date"
+    },
+    "immunizations": {
+      "domain": "healthcare",
+      "description": "Immunizations (CVX), by date"
+    }
+  },
+  "tables": {
+    "persons": {
+      "category": "demographics",
+      "columns": [
+        "USER_ID",
+        "BIRTHDAY",
+        "SEX"
+      ]
+    },
+    "encounters": {
+      "category": "encounters",
+      "columns": [
+        "USER_ID",
+        "RECORD_DATE",
+        "ENCOUNTER_CLASS",
+        "RESOURCE_ID"
+      ]
+    },
+    "conditions": {
+      "category": "conditions",
+      "columns": [
+        "USER_ID",
+        "RECORD_DATE",
+        "CONDITION",
+        "RESOURCE_ID"
+      ]
+    },
+    "medications": {
+      "category": "medications",
+      "columns": [
+        "USER_ID",
+        "RECORD_DATE",
+        "MEDICATION",
+        "RESOURCE_ID"
+      ]
+    },
+    "procedures": {
+      "category": "procedures",
+      "columns": [
+        "USER_ID",
+        "RECORD_DATE",
+        "PROCEDURE",
+        "RESOURCE_ID"
+      ]
+    },
+    "immunizations": {
+      "category": "immunizations",
+      "columns": [
+        "USER_ID",
+        "RECORD_DATE",
+        "IMMUNIZATION",
+        "RESOURCE_ID"
+      ]
+    },
+    "person_map": {
+      "category": "demographics",
+      "columns": [
+        "USER_ID",
+        "SYNTHEA_ID"
+      ]
+    },
+    "fhir_bundles": {
+      "category": "demographics",
+      "columns": [
+        "USER_ID",
+        "SYNTHEA_ID",
+        "FILE",
+        "SHA256"
+      ]
+    }
+  },
+  "variables": {
+    "USER_ID": {
+      "type": "integer",
+      "definition": "Synthetic person identifier (1..n), assigned in order of Synthea patient id. Not a CPR number."
+    },
+    "SYNTHEA_ID": {
+      "type": "string",
+      "definition": "Synthea patient UUID; also the id of the patient's FHIR Patient resource."
+    },
+    "BIRTHDAY": {
+      "type": "date",
+      "definition": "Simulated date of birth."
+    },
+    "SEX": {
+      "type": "code",
+      "values": [
+        "Female",
+        "Male"
+      ],
+      "definition": "Simulated administrative sex (FHIR Patient.gender female/male)."
+    },
+    "RECORD_DATE": {
+      "type": "date",
+      "definition": "Event date: Encounter.period.start, Condition.onsetDateTime, MedicationRequest.authoredOn, Procedure.performedPeriod.start, Immunization.occurrenceDateTime."
+    },
+    "ENCOUNTER_CLASS": {
+      "type": "code",
+      "definition": "Encounter.class code (v3-ActCode, e.g. AMB, EMER, IMP)."
+    },
+    "CONDITION": {
+      "type": "code",
+      "definition": "Condition code tagged with its system: SCT_<SNOMED CT> or ICD10_<ICD-10>."
+    },
+    "MEDICATION": {
+      "type": "code",
+      "definition": "Medication code: RXN_<RxNorm>."
+    },
+    "PROCEDURE": {
+      "type": "code",
+      "definition": "Procedure code tagged with its system: SCT_<SNOMED CT> or CDT_<dental CDT>."
+    },
+    "IMMUNIZATION": {
+      "type": "code",
+      "definition": "Vaccine code: CVX_<CVX>."
+    },
+    "FILE": {
+      "type": "string",
+      "definition": "File name of the patient's Synthea FHIR R4 transaction bundle (fhir/ directory)."
+    },
+    "SHA256": {
+      "type": "string",
+      "definition": "SHA-256 of that bundle, verified before it is loaded."
+    },
+    "RESOURCE_ID": {
+      "type": "string",
+      "definition": "Type/id of the FHIR resource the event was read from (in the patient's bundle)."
+    }
+  }
+}

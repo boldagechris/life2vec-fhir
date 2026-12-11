@@ -116,7 +116,8 @@ def model_card(key: str, markdown: str, version: str) -> dict:
     return d
 
 
-def ai_device(model_info: dict, card: dict, *, developer: str, deterministic: bool, upstream_commit: str) -> dict:
+def ai_device(model_info: dict, card: dict, *, developer: str, deterministic: bool, upstream_commit: str,
+              non_health_inputs: bool = True) -> dict:
     """Keyed by the checkpoint hash: one Device per distinct model, whichever run produced it. Facts
     about a training run (when, with which life2vec-fhir commit) belong to that run's Provenance and
     its pipeline agent, not here, or a reproduction would overwrite them (gap G-26). Hence no
@@ -131,8 +132,10 @@ def ai_device(model_info: dict, card: dict, *, developer: str, deterministic: bo
          "Bit-identical outputs verified for repeated inference on the same platform and package versions"
          if deterministic else "Outputs not verified to be repeatable"),
         ("Population-Health-and-Operations", "Population-level research use"),
-        ("AI-for-Structured-Clinical-Data", "Structured health events; NOTE: also consumes non-health registry data "
-         "(labour, education, income, residence) for which AIdeviceTypeCS has no code (gap G-02)"),
+        ("AI-for-Structured-Clinical-Data",
+         "Structured health events; NOTE: also consumes non-health registry data (labour, education, income, "
+         "residence) for which AIdeviceTypeCS has no code (gap G-02)" if non_health_inputs else
+         "Coded clinical events (SNOMED CT, ICD-10, CDT, RxNorm, CVX)"),
     ]
     d["extension"] = [{"url": t.EXT_AI_KIND, "valueCodeableConcept": {"coding": [t.ai_kind(c)], "text": txt}}
                       for c, txt in kinds]

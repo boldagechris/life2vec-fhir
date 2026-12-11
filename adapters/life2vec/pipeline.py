@@ -22,7 +22,7 @@ from provenance.environment import code_version, dependencies, execution_environ
 from provenance.manifest import DatasetRef, ExecutionManifest, ModelRef
 
 from . import upstream
-from .components import EmbeddingTask, RegistryEncoder, RegistryMLM, SeededDataModule, default_sources
+from .components import EmbeddingTask, RegistryEncoder, RegistryMLM, SeededDataModule, sources_for
 
 PREPROCESSING_VERSION = "1.0.0"
 MODEL_NAME = "life2vec-fhir-synthetic-encoder"
@@ -181,7 +181,7 @@ def prepare(dataset_dir: Path, cfg: PipelineConfig, var_root: Path = Path("var")
         population = UserPopulation(name="persons", input_csv=rawdata / "persons.csv",
                                     seed=p.split_seed, train_val_test=p.train_val_test)
         population.prepare()
-        sources = default_sources(rawdata)
+        sources = sources_for(manifest.get("schema_version", "synthetic-registry/1"), rawdata)
         for s in sources:
             s.prepare()
         corpus = Corpus(name=p.corpus_name, sources=sources, population=population,

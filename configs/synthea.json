@@ -1,0 +1,45 @@
+{
+  "seed": 0,
+  "preprocessing": {
+    "corpus_name": "synthea",
+    "reference_date": "2014-01-01",
+    "threshold": "2024-01-01",
+    "train_val_test": [
+      0.7,
+      0.15,
+      0.15
+    ],
+    "split_seed": 42,
+    "max_length": 256,
+    "min_token_count": 2,
+    "year_range": [
+      1920,
+      2026
+    ]
+  },
+  "task": {
+    "mask_ratio": 0.15,
+    "p_sequence_resample": 0.01,
+    "p_sequence_abspos_noise": 0.1,
+    "p_sequence_hide_background": 0.01,
+    "p_sentence_drop_tokens": 0.01,
+    "shuffle_within_sentences": true
+  },
+  "model": {
+    "hidden_size": 64,
+    "hidden_ff": 128,
+    "n_encoders": 2,
+    "n_heads": 4,
+    "n_local": 2,
+    "local_window_size": 4,
+    "num_random_features": 32,
+    "learning_rate": 0.001,
+    "batch_size": 16,
+    "num_epochs": 5,
+    "emb_dropout": 0.1,
+    "fw_dropout": 0.1,
+    "att_dropout": 0.1,
+    "dc_dropout": 0.1,
+    "weight_decay": 0.01
+  }
+}

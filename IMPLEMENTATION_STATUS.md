@@ -1,6 +1,6 @@
 # Implementation status
 
-Last updated: 2026-12-11 (end of Phase 6)
+Last updated: 2026-12-11 (Phase 7, steps 1–3)
 
 ## Completed work
 - **Phase 0: Technical investigation**
@@ -110,6 +110,14 @@ Last updated: 2026-12-11 (end of Phase 6)
     * The wrapper commit and dirty state are separate `Device.version` entries.
     * Version-specific Provenance targets were tried first: HAPI 9.0.0 silently strips reference versions, with or without `auto_version_reference_at_paths` (probed on throwaway resources; config reverted).
 
+- **Phase 7: Clinical data from Synthea, steps 1–3** (`docs/synthea.md`)
+  - `data/synthea/`: pinned Synthea v4.0.0 (jar SHA-256 checked), run offline in the pinned Java container with fixed seeds and a fixed end date (`-e`); conversion to the `synthea-clinical/1` schema **from the FHIR bundles** (Synthea's CSV export dropped rows); system-tagged codes; a `RESOURCE_ID` on every event; a SHA-256 index of the FHIR bundles. Reproducible across workspaces (same dataset checksum).
+  - Token sources chosen by dataset schema; `configs/synthea.json`. The model trains on clinical histories.
+  - `hypotheses/patient_risk.py` (chosen by schema): out-of-fold patient-level predictions against baselines.
+  - FHIR: one RiskAssessment per Synthea Patient, each with an AI-Provenance citing every input resource the model read (IG use case 4). `data/synthea/load.py` loads the inputs into HAPI (hash-checked, idempotent, HTEST-labelled).
+  - L2-REF accepts references to input records listed in the checksum-verified dataset.
+  - `make synthea`, `make synthea-load`, `make demo-synthea`.
+
 ## Demonstration results (actually executed, 2026-12-11, Apple M4, CPU)
 Dataset `synthetic-registry-n1000-s42`, checksum `e288529a…`. Config `configs/demo.json`.
 
@@ -168,6 +176,14 @@ Phase 6 evaluation (`make evaluation`, 2026-12-11, on the `make demo` lineage):
 * L2 rules adapted: AI components fitted within a run need no model card; informant-only outputs need no inference manifest on their trace.
 * G-29 (the `reason` search parameter does not exist) and G-30 (no way to state "no human review") added.
 
+Phase 7 (Synthea, 226 patients, 2026-12-11):
+* Dataset in about 30 s.
+* Model: masked-token accuracy 0.184, against a unigram baseline of 0.191.
+* Patient risk AUC 0.59 (0.50–0.67), against bag of counts 0.61 and age/sex 0.58: no advantage.
+* Export of 441 resources (41,063 input references): L1 0 errors / 218 warnings (13.4 min), L2 pass. Publish to HAPI 10.8 min (one transaction, republish); the server copy passes L2.
+* 72,516 input resources loaded into HAPI.
+* Use case 4 verified on HAPI (test).
+
 ## Remaining work
 All six phases are implemented. Open items:
 
@@ -178,6 +194,8 @@ Phase 5 items still open:
 Phase 2/3 items still open:
 * The FHIR export step is not itself recorded as a run. The transparency layer's own code version is not captured in the resources it produces.
 * Done in Phase 5: the REST API delegates FHIR reads and searches to HAPI.
+
+Phase 7 open items: step 4 (linking Synthea patients to registry persons); the Phase 6 evaluation on the Synthea lineage; isolating the validator slowdown on large Provenance entity lists; batching patient-level publishes.
 
 Phase 6 follow-ups (findings, not implemented):
 * G-26 is fixed by the identity rule. Version-specific references would need a server that keeps them (HAPI would need custom configuration of its parser's reference-version stripping).
@@ -229,6 +247,10 @@ Phase 6 follow-ups (findings, not implemented):
 | AD-39 | Source-data statistics are AIAST-labelled. Their AI-Provenance names the AI systems as `informant` and the non-AI engine as `performer`, and a note says the value is computed without AI. | IG requirements: "influenced by AI in any way SHALL carry the appropriate label"; recorded Provenance "SHALL conform to the AI Provenance profile" (G-24) |
 | AD-40 | The learned analysis components (k-means, logistic probes) are an AI-Device and a second AI agent; the statistics code stays a non-AI Device | The IG's broad definition of AI and the `Machine-Learning-Models` code (G-10) |
 | AD-41 | AI Observations name their producer in `performer` through `alternate-reference` and keep `device` → foundation model. AI-derived findings carry `AIconfidence.valueRange` (95% CI). | The IG's own examples (`Observation-glasgow`, `Observation-f206`) and use case 3 (`Observation?device=`) |
+| AD-42 | Synthea event tables are built from its FHIR bundles, not its CSV export | The CSV export dropped rows under multi-threading (8,501 vs 8,521 conditions); FHIR was byte-identical and complete. It also gives each event its FHIR resource id. |
+| AD-43 | Synthea codes carry their code system in the value (`SCT_`, `ICD10_`, `CDT_`, `RXN_`, `CVX_`); unknown systems stop the converter | Categories mix systems; upstream's vocabulary sort fails on mixed int/str parts |
+| AD-44 | Patient-level AI-Provenance lists every input resource the model read for that patient | IG: "Provenance can reference all the data given to the AI system"; enables use case 4. Cost: slow validation and publishing (docs/synthea.md §4). |
+| AD-45 | Synthea inputs are loaded with `PUT Type/<uuid>` and an added HTEST label, after a hash check | Idempotent, ids equal the model's RESOURCE_IDs, explicit synthetic labelling (spec §16) |
 
 ## Technical blockers
 | ID | Blocker | Needed for | Status |
@@ -238,7 +260,17 @@ Phase 6 follow-ups (findings, not implemented):
 | B-3 | The Docker daemon is not running | Phases 2–3 | **Resolved:** Docker Desktop (already installed) started. Engine 29.9.2, arm64, 10 CPUs, 7.7 GiB for containers. `hello-world` ran. |
 
 ## Test results
-`uv run pytest -q`, 2026-12-11, end of Phase 6 incl. the G-26 fix and the IG review (HAPI running): **125 passed**, 0 failed, 0 skipped, in about 165 s.
+`uv run pytest -q`, 2026-12-11, Phase 7 steps 1–3 (HAPI running): **133 passed**, 0 failed, 0 skipped, in about 5.5 min.
+
+- `tests/test_synthea.py` (8, Docker; tiny Synthea cohort):
+  * deterministic conversion;
+  * every event points at a resource in its patient's bundle;
+  * code-system tagging, and rejection of unknown systems;
+  * unknown schemas have no token sources;
+  * patient outputs cite exactly the inputs the model read, with no outcome leakage;
+  * L2-REF accepts only listed, verified inputs;
+  * a modified dataset is rejected;
+  * use case 4 on HAPI.
 
 - IG review tests:
   * `test_hypotheses.py`: source statistics labelled with an informant AI-Provenance; AI findings carry confidence and an AI performer.

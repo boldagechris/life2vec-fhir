@@ -7,7 +7,10 @@ still fail here (e.g. an AI-Provenance target that does not resolve passes ``ai-
 from __future__ import annotations
 
 import base64
+import csv
 import hashlib
+import json
+from pathlib import Path
 
 from adapters.fhir import terminology as t
 from adapters.fhir.experimental_profiles import AI_OUTPUT_TYPES, profile_url
@@ -22,7 +25,8 @@ EXPERIMENTAL_PROFILES = {profile_url(rt) for rt in AI_OUTPUT_TYPES}
 
 RULES = {
     "L2-TYPE": "Only expected resource types are present",
-    "L2-REF": "Every reference resolves inside the bundle",
+    "L2-REF": "Every reference resolves inside the bundle, or to an input record listed in the checksum-verified "
+              "dataset (synthea-clinical/1: Synthea patients and their events, loaded on the server)",
     "L2-PROFILE": "Every declared profile is a known AI Transparency IG, experimental project or core profile",
     "L2-AIAST-PROFILE": "Every AIAST-labelled resource claims the experimental AI-output profile, so L1 enforces the label",
     "L2-SYNTHETIC": "Every resource carries the HTEST (synthetic/test data) security label",
@@ -56,8 +60,37 @@ def _is_ai_provenance(res: dict) -> bool:
     return res["resourceType"] == "Provenance" and t.PROFILE_AI_PROVENANCE in res.get("meta", {}).get("profile", [])
 
 
+def dataset_inputs(resources: dict[str, dict], store: ManifestStore | None) -> set[str]:
+    """``Type/id`` of the input records of the bundle's dataset that live outside the bundle (the
+    Synthea Patients and their event resources). Read from the dataset only after its checksum is
+    verified; empty for datasets without such inputs or when no manifest store is available."""
+    from data.synthetic.generator import verify
+
+    from .environment import REPO_ROOT
+
+    doc = next((r for r in resources.values() if r["resourceType"] == "DocumentReference"
+                and r.get("type", {}).get("text") == "Synthetic dataset manifest"), None)
+    if doc is None or store is None:
+        return set()
+    ds = json.loads(base64.b64decode(doc["content"][0]["attachment"]["data"]))
+    if ds.get("schema_version") != "synthea-clinical/1":
+        return set()
+    generation = next((m for m in reversed(store.find(kind="data-generation"))
+                       if m.dataset.checksum_sha256 == ds["checksum"]["value"]), None)
+    if generation is None:
+        return set()
+    path = Path(generation.outputs["dataset_dir"])
+    path = path if path.is_absolute() else REPO_ROOT / path
+    verify(path)  # raises if any table differs from the manifest
+    refs = {f"Patient/{row['SYNTHEA_ID']}" for row in csv.DictReader((path / "person_map.csv").open())}
+    for table in ("encounters", "conditions", "medications", "procedures", "immunizations"):
+        refs |= {row["RESOURCE_ID"] for row in csv.DictReader((path / f"{table}.csv").open())}
+    return refs
+
+
 def check_bundle(bundle: dict, store: ManifestStore | None = None) -> dict:
     resources = {key(e["resource"]): e["resource"] for e in bundle.get("entry", []) if "resource" in e}
+    inputs = dataset_inputs(resources, store)
     violations: list[dict] = []
 
     def fail(rule: str, where: str, message: str):
@@ -67,7 +100,7 @@ def check_bundle(bundle: dict, store: ManifestStore | None = None) -> dict:
         if r["resourceType"] not in EXPECTED_TYPES:
             fail("L2-TYPE", k, f"unexpected resource type {r['resourceType']}")
         for path, reference in _references(r):
-            if reference not in resources:
+            if reference not in resources and reference not in inputs:
                 fail("L2-REF", k, f"{path} -> {reference} does not resolve")
         for profile in r.get("meta", {}).get("profile", []):
             if (profile not in t.IG_PROFILES and profile not in EXPERIMENTAL_PROFILES

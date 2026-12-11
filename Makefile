@@ -1,4 +1,4 @@
-.PHONY: setup data train evaluate infer hypotheses demo ui api test test-fast clean manifests export validate up down publish fetch evaluation examples
+.PHONY: setup data train evaluate infer hypotheses demo ui api test test-fast clean manifests export validate up down publish fetch evaluation examples synthea synthea-load demo-synthea
 
 DATASET ?= var/datasets/synthetic-registry-n1000-s42
 CONFIG  ?= configs/demo.json
@@ -107,3 +107,31 @@ api: ui
 # replicates, a few minutes). Needs `make demo` first; compact results go to docs/results/.
 evaluation:
 	uv run python -m evaluation all --results docs/results
+
+# --- Clinical data from Synthea (Phase 7) ---
+# Pinned Synthea jar (SHA-256 checked), run offline in Docker; the first run downloads ~200 MB to var/cache.
+SYNTHEA_N ?= 200
+SYNTHEA_DATASET = var/datasets/synthea-massachusetts-n$(SYNTHEA_N)-s$(SEED)
+
+synthea:
+	uv run python -m data.synthea --n-persons $(SYNTHEA_N) --seed $(SEED)
+
+# Load the patients' FHIR records into HAPI (input data the AI outputs refer to); before `publish`
+synthea-load:
+	uv run python -m data.synthea.load --dataset $(SYNTHEA_DATASET)
+
+# Clinical workflow end to end; leaves the registry demo in place. The HL7 validator takes a while here:
+# every patient's AI-Provenance cites each input resource the model read.
+demo-synthea:
+	$(MAKE) synthea
+	$(MAKE) train DATASET=$(SYNTHEA_DATASET) CONFIG=configs/synthea.json
+	$(MAKE) evaluate DATASET=$(SYNTHEA_DATASET)
+	$(MAKE) infer DATASET=$(SYNTHEA_DATASET)
+	$(MAKE) hypotheses
+	$(MAKE) export
+	$(MAKE) validate
+	$(MAKE) up
+	$(MAKE) synthea-load
+	$(MAKE) publish
+	$(MAKE) fetch
+

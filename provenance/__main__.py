@@ -50,7 +50,9 @@ def main() -> None:
         report = json.loads(report_path.read_text()) if report_path.exists() else None
         if not report or not (report["L1_hl7_validator"]["gate_passed"] and report["L2_application_rules"]["passed"]):
             raise SystemExit(f"refusing to publish: run `python -m provenance validate --bundle {args.bundle}` first and fix failures")
-        client = HapiClient()
+        # One atomic transaction; with patient-level outputs (tens of thousands of references to check for
+        # referential integrity) HAPI needs minutes, far beyond the client's default timeout
+        client = HapiClient(timeout=1800)
         tx = json.loads(args.bundle.with_name("transaction.json").read_text())
         resp = client.transaction(tx)
         if not resp.ok:

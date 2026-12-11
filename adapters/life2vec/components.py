@@ -190,17 +190,37 @@ class RegistryEncoder(TransformerEncoder):
         return mlm_preds.argmax(-1), batch["target_tokens"].long(), sop_correct
 
 
-def default_sources(dataset_dir: Path) -> List[EventSource]:
-    """Token sources for the synthetic-registry/1 schema (data/schemas/synthetic_registry_v1.json).
-
-    ``dataset_dir`` must lie under upstream ``DATA_ROOT`` (U15).
-    """
-    spec = [
+# Token sources per dataset schema: (table, fields, token prefixes)
+SOURCE_SPECS = {
+    # data/schemas/synthetic_registry_v1.json
+    "synthetic-registry/1": [
         ("residence", ["REGION"], {"REGION": "REGION_"}),
         ("education", ["EDU_LEVEL"], {}),
         ("labour", ["LABOUR_STATUS", "INDUSTRY"], {"LABOUR_STATUS": "LAB_"}),
         ("income", ["INCOME_BAND"], {"INCOME_BAND": "INCOME_"}),
         ("health", ["ENCOUNTER_TYPE", "DIAGNOSIS"], {"ENCOUNTER_TYPE": "ENC_", "DIAGNOSIS": "DIAG_"}),
-    ]
+    ],
+    # data/schemas/synthea_clinical_v1.json: values already carry their code system (SCT_, ICD10_, CDT_,
+    # RXN_, CVX_); the prefix names the event kind, so one SNOMED code as diagnosis and as procedure
+    # stays two tokens (e.g. DX_SCT_..., PX_SCT_...)
+    "synthea-clinical/1": [
+        ("encounters", ["ENCOUNTER_CLASS"], {"ENCOUNTER_CLASS": "ENC_"}),
+        ("conditions", ["CONDITION"], {"CONDITION": "DX_"}),
+        ("medications", ["MEDICATION"], {"MEDICATION": "RX_"}),
+        ("procedures", ["PROCEDURE"], {"PROCEDURE": "PX_"}),
+        ("immunizations", ["IMMUNIZATION"], {"IMMUNIZATION": "VX_"}),
+    ],
+}
+
+
+def sources_for(schema_version: str, dataset_dir: Path) -> List[EventSource]:
+    """Token sources for a dataset schema. ``dataset_dir`` must lie under upstream ``DATA_ROOT`` (U15)."""
+    if schema_version not in SOURCE_SPECS:
+        raise ValueError(f"no token sources defined for dataset schema {schema_version!r}")
     return [EventSource(name=name, fields=fields, input_csv=dataset_dir / f"{name}.csv", prefixes=prefixes)
-            for name, fields, prefixes in spec]
+            for name, fields, prefixes in SOURCE_SPECS[schema_version]]
+
+
+def default_sources(dataset_dir: Path) -> List[EventSource]:
+    """Token sources for the synthetic-registry/1 schema."""
+    return sources_for("synthetic-registry/1", dataset_dir)
