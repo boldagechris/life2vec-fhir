@@ -19,6 +19,11 @@ Status: Phase 3. This covers the local prototype. The requirements for a future 
 | FHIR packages | Loaded from local files verified against `infrastructure/packages/packages.lock` (SHA-256). The lock values for `hl7.terminology.r4` and `hl7.fhir.uv.extensions.r4` were recorded on first download (trust on first use). |
 | HL7 validator | Jar SHA-256 is verified before every use. It runs with `-tx n/a`, so nothing is sent to terminology servers. |
 
+## REST API and research interface (Phase 5)
+* uvicorn binds to `127.0.0.1:8000`. CORS allows only the local Vite dev origins (`127.0.0.1:5173`, `localhost:5173`).
+* There is **no authentication**. Anyone with local access can start training and inference jobs. Jobs run the project CLIs as subprocesses with fixed argument lists; request values are validated (pydantic) and never interpolated into a shell.
+* The job database `var/app.db` (SQLite) holds application state only. Jobs interrupted by a restart are marked failed.
+
 ## Known weaknesses (accepted for local use, must be fixed before any non-local deployment)
 * HAPI logs that **SSRF protection is disabled** in its validator: content being validated can make the server fetch arbitrary URLs. HAPI also logs that the **remote package allow-list allows all URLs**.
 * There is no access control, audit log review, TLS, or rate limiting.

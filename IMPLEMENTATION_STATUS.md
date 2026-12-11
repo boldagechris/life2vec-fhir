@@ -1,6 +1,6 @@
 # Implementation status
 
-Last updated: 2026-12-11 (end of Phase 4)
+Last updated: 2026-12-11 (end of Phase 5)
 
 ## Completed work
 - **Phase 0: Technical investigation**
@@ -78,6 +78,21 @@ Last updated: 2026-12-11 (end of Phase 4)
     - a group-level RiskAssessment (`preliminary`, AIAST).
   - `docs/hypothesis-engine.md` covers method, results and interpretation. Demo outputs are in `docs/results/`.
 
+- **Phase 5: Research interface**
+  - `api/`: FastAPI service with every spec §11 endpoint, plus `/runs` (list), `/outputs` (list), `/fhir-resources` and the `/fhir/{type}/{id}` inspector.
+    - Typed pydantic schemas. Unknown ids return 404; invalid requests return 422.
+    - FHIR reads, Provenance search and the provenance graph are **delegated to HAPI**. The graph is built by traversing references and reverse Provenance.
+  - Background jobs (`api/jobs.py`): CLI subprocesses run serially, because upstream changes the working directory. States go queued → running → succeeded/failed, stored in SQLite, with step logs and linked manifest run ids.
+    - Training: train + evaluate.
+    - Inference: embed → hypotheses → export → validate → (publish → fetch).
+  - CLIs accept `--var` (workspace root). `train --evaluate`. `provenance validate`/`publish`/`fetch` default to the latest export.
+  - `frontend/`: React 18.3.1 + TypeScript 5.5.4 + Vite 5.4.10 (exact pins, `package-lock.json`). TypeScript runs in strict mode.
+    - Views: model registry and detail (model card, evaluation, training history), dataset registry (synthetic notice, source domains, relationships, limitations), execution registry (job forms, live polling, manifests), hypothesis explorer, provenance explorer (SVG graph by derivation depth; AI-asserted nodes highlighted; manifest-only edges dashed) and FHIR inspector.
+    - The inspector shows type, id, profiles (experimental ones flagged), references, security labels with meaning, L1 issues for the resource, L2 violations, and raw JSON.
+  - **The AIAST label is shown wherever an AI-asserted resource appears** (consumer Must Support obligation, G-22).
+  - `make ui`, `make api`. `make setup` installs frontend dependencies.
+  - Fix: the engine had written infinite risk ratios as `Infinity` (invalid JSON). Output is now strict JSON (non-finite → null), with a test.
+
 ## Demonstration results (actually executed, 2026-12-11, Apple M4, CPU)
 Dataset `synthetic-registry-n1000-s42`, checksum `e288529a…`. Config `configs/demo.json`.
 
@@ -117,7 +132,11 @@ Phase 3 demo, from empty Docker volumes (`docker compose down -v && make up`):
 * `make fetch`: server copy passes L2 (0 violations).
 
 ## Remaining work
-Phases 5–6 (`docs/implementation-plan.md`). The next step is Phase 5: the FastAPI service (spec §11) and the React research interface. The interface must display the AIAST label (consumer Must Support obligation, G-22).
+Phase 6 (`docs/implementation-plan.md`): scientific evaluation. Provenance completeness, reproducibility, interoperability and semantic adequacy; completing the gap analysis; Statistics Denmark deployment requirements.
+
+Phase 5 items still open:
+* **The UI has not been checked visually in a browser.** Claude-in-Chrome browser tools were not enabled this session. Verified so far: strict TypeScript, a production build, `/ui/` serving, and every API call the UI makes (`tests/test_api.py`).
+* There are no frontend unit tests.
 
 Phase 2/3 items still open:
 * The FHIR export step is not itself recorded as a run. The transparency layer's own code version is not captured in the resources it produces.
@@ -157,6 +176,10 @@ Phase 2/3 items still open:
 | AD-29 | Source-data statistics are not AIAST-labelled, even when AI suggested which pair to test | Their values are computed without AI. The AI influence is recorded on the hypothesis (G-24). |
 | AD-30 | Probe AUCs use 5-fold cross-validation over all persons | The model saw only events before the threshold, never follow-up outcomes, so outcome labels are not leaked into the embeddings |
 | AD-31 | The RiskAssessment is group-level (top quintile), with subject the cohort Group | There are no per-person Patient resources (AD-7) |
+| AD-32 | API jobs run project CLIs as serial subprocesses, never in-process | Upstream changes the working directory (U1). Process isolation, observable logs. |
+| AD-33 | The API serves the built UI under `/ui`; API paths stay at the root, as spec §11 lists them | One local process; no path conflicts |
+| AD-34 | The provenance graph is drawn as plain SVG, not with a graph library | No extra dependency (cytoscape has no bundled types). Columns by derivation depth make the lineage readable. |
+| AD-35 | Inspector validation refers to the exported (pre-publication) bundle and says so. The resource itself is read from HAPI. | L1 is run on exports, never on the stored copy, so the UI must not imply otherwise |
 
 ## Technical blockers
 | ID | Blocker | Needed for | Status |
@@ -166,7 +189,15 @@ Phase 2/3 items still open:
 | B-3 | The Docker daemon is not running | Phases 2–3 | **Resolved:** Docker Desktop (already installed) started. Engine 29.9.2, arm64, 10 CPUs, 7.7 GiB for containers. `hello-world` ran. |
 
 ## Test results
-`uv run pytest -q`, 2026-12-11 (HAPI running): **94 passed**, 0 failed, 0 skipped, in about 74 s.
+`uv run pytest -q`, 2026-12-11 (HAPI running): **112 passed**, 0 failed, 0 skipped, in about 84 s.
+
+- `tests/test_api.py` (18):
+  - health, model/dataset/run/hypothesis/output registries, and 404s for every id route;
+  - request validation (unknown dataset, invalid config, publish without export, empty body);
+  - HAPI-backed output FHIR, provenance (the full lineage chain of 4 Provenance kinds) and graph;
+  - the inspector (labels, profiles, L1 marked "not validated" when the export was never validated, L2);
+  - **real background jobs**: training + evaluation, then inference + analysis, each reaching `succeeded` with linked manifests.
+- `tests/test_hypotheses.py` gained a strict-JSON output test (17 tests).
 
 - `tests/test_hypotheses.py` (16):
   - statistics against known values (RR, Mantel–Haenszel, BH, AUC);

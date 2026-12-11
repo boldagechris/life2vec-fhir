@@ -1,4 +1,4 @@
-.PHONY: setup data train evaluate infer hypotheses demo test test-fast clean manifests export validate up down publish fetch
+.PHONY: setup data train evaluate infer hypotheses demo ui api test test-fast clean manifests export validate up down publish fetch
 
 DATASET ?= var/datasets/synthetic-registry-n1000-s42
 CONFIG  ?= configs/demo.json
@@ -14,6 +14,7 @@ setup:
 	uv run python -m adapters.fhir.experimental_profiles
 	docker run --rm -v "$(CURDIR)/infrastructure/hapi/healthcheck:/src" -w /src \
 	  eclipse-temurin@sha256:a23dfdaf46f0fed2a5332565fe504fc02cfe0149ca68f6a58722ab96020cf68d javac --release 21 Health.java
+	cd frontend && npm ci --no-audit --no-fund
 	@[ -f .env ] || (printf 'POSTGRES_PASSWORD=%s\nL2VF_HAPI_PORT=8090\n' "$$(openssl rand -hex 24)" > .env && chmod 600 .env && echo "created .env")
 
 data:
@@ -44,6 +45,7 @@ demo:
 	$(MAKE) up
 	$(MAKE) publish
 	$(MAKE) fetch
+	@echo "Done. Browse the results with: make api  ->  http://127.0.0.1:8000/ui/"
 
 test:
 	uv run pytest -q
@@ -80,3 +82,11 @@ publish:
 
 fetch:
 	uv run python -m provenance fetch --bundle var/fhir/$(RUN)/bundle.json
+
+# --- Research interface (Phase 5) ---
+ui:
+	cd frontend && npm run build
+
+# API + built UI on http://127.0.0.1:8000/ui/ (local only)
+api: ui
+	uv run uvicorn api.main:create_app --factory --host 127.0.0.1 --port 8000

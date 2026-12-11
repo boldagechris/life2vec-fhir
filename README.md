@@ -5,7 +5,7 @@ An open-source research prototype that integrates [life2vec-light](https://githu
 > **Synthetic data only.** This project never uses real registry data, CPR numbers, patient records or the restricted life2vec weights. Models trained here **do not** reproduce the performance or knowledge of the published Danish life2vec model.
 
 ## Status
-Phases 0–4 are complete: investigation, model execution, transparency (manifests, FHIR, validation), persistence (HAPI FHIR + PostgreSQL), and the exploratory hypothesis engine. `make demo` runs the whole workflow in about a minute. See [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md).
+Phases 0–5 are complete: investigation, model execution, transparency (manifests, FHIR, validation), persistence (HAPI FHIR + PostgreSQL), the exploratory hypothesis engine, and the REST API with its research interface. `make demo` runs the whole workflow in about a minute, and `make api` serves the interface at http://127.0.0.1:8000/ui/. See [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md).
 
 ## Quick start
 Requires `uv`, git and Docker (for the HL7 validator).
@@ -23,6 +23,7 @@ make validate   # L1 official HL7 validator (IG 1.0.0) + L1 gate + L2 applicatio
 make up         # HAPI FHIR 9.0.0 + PostgreSQL on 127.0.0.1:8090, seeds THO terminology
 make publish    # transaction to HAPI (refused unless the bundle passed validation)
 make fetch      # read back from HAPI and re-check L2
+make api        # REST API + research UI on http://127.0.0.1:8000 (docs at /docs, UI at /ui/)
 make test       # full test suite (validator tests need Docker; HAPI tests need `make up`)
 ```
 
