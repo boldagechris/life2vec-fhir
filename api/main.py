@@ -188,8 +188,14 @@ def create_app(var_root: Path | None = None, hapi: HapiClient | None = None) -> 
                           details={"task": m.task_definition, "metrics": m.metrics})
 
     def _job_summary(j) -> RunSummary:
+        # A job has no manifest of its own: take the model from the runs it produced, else from its request
+        runs = [m for m in map(registry().run, j["run_ids"] or []) if m and m.model]
+        model_version = runs[0].model.version if runs else None
+        if model_version is None and (model_id := (j["request"] or {}).get("model_id")):
+            model_version = (registry().model(model_id) or {}).get("version")
         return RunSummary(id=j["id"], record="job", kind=j["kind"], status=j["status"], started_at=j["started_at"],
-                          ended_at=j["ended_at"], details={k: j[k] for k in ("request", "steps", "run_ids", "error")})
+                          ended_at=j["ended_at"], model_version=model_version,
+                          details={k: j[k] for k in ("request", "steps", "run_ids", "error")})
 
     @app.get("/runs", response_model=list[RunSummary])
     def list_runs():

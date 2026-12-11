@@ -259,7 +259,7 @@ Phase 6 follow-ups (findings, not implemented):
 
 Earlier phases (unchanged, 112):
 
-- `tests/test_api.py` (18):
+- `tests/test_api.py` (17 cases from 11 test functions; earlier listed as 18 by mistake):
   - health, model/dataset/run/hypothesis/output registries, and 404s for every id route;
   - request validation (unknown dataset, invalid config, publish without export, empty body);
   - HAPI-backed output FHIR, provenance (the full lineage chain of 4 Provenance kinds) and graph;

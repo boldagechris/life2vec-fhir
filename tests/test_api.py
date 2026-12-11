@@ -131,9 +131,13 @@ def test_background_training_and_inference_jobs(client):
     assert len(job["details"]["run_ids"]) == 2  # training + evaluation manifests
     new_model = job["details"]["run_ids"][0]
     assert client.get(f"/models/{new_model}").status_code == 200
+    version = client.get(f"/models/{new_model}").json()["version"]
+    assert job["model_version"] == version  # a job row names the model it trained
 
     inf = client.post("/runs/inference", json={"model_id": new_model, "export": False})
     job = _wait(client, inf.json()["id"])
     assert job["status"] == "succeeded", job["details"]
     kinds = {client.get(f"/runs/{r}").json()["kind"] for r in job["details"]["run_ids"]}
     assert kinds == {"inference", "analysis"}
+    assert job["model_version"] == version
+    assert next(r for r in client.get("/runs").json() if r["id"] == job["id"])["model_version"] == version
