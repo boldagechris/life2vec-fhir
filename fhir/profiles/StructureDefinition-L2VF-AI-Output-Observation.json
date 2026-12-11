@@ -1,0 +1,70 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "L2VF-AI-Output-Observation",
+  "url": "http://example.org/life2vec-fhir/StructureDefinition/L2VF-AI-Output-Observation",
+  "version": "0.1.0",
+  "name": "L2VFAIOutputObservation",
+  "title": "EXPERIMENTAL AI-generated Observation (life2vec-fhir)",
+  "status": "draft",
+  "experimental": true,
+  "publisher": "life2vec-fhir contributors (experimental; not HL7)",
+  "description": "EXPERIMENTAL life2vec-fhir research profile. NOT an HL7 artifact and not part of hl7.fhir.uv.aitransparency. Proposed to close gap G-22 (docs/fhir-gap-analysis.md). A Observation produced or influenced by an AI model SHALL carry the v3-ObservationValue#AIAST security label.",
+  "fhirVersion": "4.0.1",
+  "kind": "resource",
+  "abstract": false,
+  "type": "Observation",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Observation",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Observation.meta",
+        "path": "Observation.meta",
+        "min": 1,
+        "mustSupport": true
+      },
+      {
+        "id": "Observation.meta.security",
+        "path": "Observation.meta.security",
+        "min": 1,
+        "mustSupport": true,
+        "slicing": {
+          "discriminator": [
+            {
+              "type": "value",
+              "path": "system"
+            },
+            {
+              "type": "value",
+              "path": "code"
+            }
+          ],
+          "rules": "open"
+        }
+      },
+      {
+        "id": "Observation.meta.security:AIAST",
+        "path": "Observation.meta.security",
+        "sliceName": "AIAST",
+        "min": 1,
+        "max": "1",
+        "mustSupport": true,
+        "short": "Artificial Intelligence asserted (AIAST)",
+        "definition": "Security label asserting that this resource was produced or influenced by AI.",
+        "comment": "Must Support obligations (project definition): producers SHALL populate this label on every resource an AI model produced or influenced; servers SHALL persist it unchanged and support _security search on it; consumers SHALL display it wherever the resource is shown."
+      },
+      {
+        "id": "Observation.meta.security:AIAST.system",
+        "path": "Observation.meta.security.system",
+        "min": 1,
+        "fixedUri": "http://terminology.hl7.org/CodeSystem/v3-ObservationValue"
+      },
+      {
+        "id": "Observation.meta.security:AIAST.code",
+        "path": "Observation.meta.security.code",
+        "min": 1,
+        "fixedCode": "AIAST"
+      }
+    ]
+  }
+}

@@ -56,6 +56,9 @@ Last updated: 2026-12-11 (end of Phase 3)
     - `make fetch` reads the resources back from HAPI and re-runs L2 on the server copy.
   - Committed server round trip: `fhir/bundles/demo-server-export.json`.
   - `docs/security.md`: security assumptions and known weaknesses.
+- **Label support (AIAST Must Support, G-22/G-23)**
+  - HAPI tests check that labels survive storage, that `_security` search returns AI outputs only, that an update cannot remove a label (HAPI carries labels across versions), and that unlabelled outputs are rejected only when they claim the profile.
+  - The experimental profile package `life2vec-fhir.experimental#0.1.0` is built byte-reproducibly from `adapters/fhir/experimental_profiles.py` and loaded by both the validator and HAPI. See `docs/experimental-profiles.md`.
 
 ## Demonstration results (actually executed, 2026-12-11, Apple M4, CPU)
 Dataset `synthetic-registry-n1000-s42`, checksum `e288529a…`. Config `configs/demo.json`.
@@ -118,6 +121,8 @@ Phase 2/3 items still open:
 | AD-23 | The ResearchStudy is linked from DocumentReference through `context.related`, not the `workflow-researchStudy` extension | R4 core disallows the extension on DocumentReference (G-20) |
 | AD-24 | The ResearchStudy id is scoped to its dataset | A shared id let one export overwrite another's enrollment. L2 caught this on a server round trip. |
 | AD-25 | `make publish` is gated on L1 gate + L2 | Nothing non-conformant reaches the server through the supported path |
+| AD-26 | EXPERIMENTAL project profiles `L2VF-AI-Output-{DocumentReference,Observation,RiskAssessment}` make AIAST 1..1 Must Support. AI outputs claim them, and the validator and HAPI load them. | Gap G-22, requested by the project owner. Marked draft/experimental and explicitly not HL7 (`docs/experimental-profiles.md`). |
+| AD-27 | L2-AIAST-PROFILE requires every AI output to claim the experimental profile | A profile binds only when claimed |
 
 ## Technical blockers
 | ID | Blocker | Needed for | Status |
@@ -127,7 +132,7 @@ Phase 2/3 items still open:
 | B-3 | The Docker daemon is not running | Phases 2–3 | **Resolved:** Docker Desktop (already installed) started. Engine 29.9.2, arm64, 10 CPUs, 7.7 GiB for containers. `hello-world` ran. |
 
 ## Test results
-`uv run pytest -q`, 2026-12-11 (HAPI running): **72 passed**, 0 failed, 0 skipped.
+`uv run pytest -q`, 2026-12-11 (HAPI running): **78 passed**, 0 failed, 0 skipped.
 
 - `tests/test_synthetic.py` (7): reproducibility, configurable size, manifest fields, modified-dataset detection, observation window, planted R1.
 - `tests/test_life2vec_adapter.py` (10): split, U14 fix, temporal cutoff, unmasked inference encoding, checkpoint and manifest, reproducible training, repeatable inference, evaluation, tampered checkpoint, modified dataset.
@@ -142,7 +147,8 @@ Phase 2/3 items still open:
 | Negative case | L1 official (errors) | L1 gate | L2 |
 |---|---|---|---|
 | valid bundle | pass | pass | pass |
-| missing AIAST label | **pass** (warning only, G-14) | fail | fail |
+| missing AIAST label (profile claimed) | **fail** (experimental profile, G-22). Before the profile: pass with a warning only (G-14). | fail | fail |
+| missing AIAST label and profile claim | **pass** (warning only, G-14) | fail | fail |
 | missing model reference | fail (AIagent slice) | fail | fail |
 | unresolvable provenance target | **pass** (vacuous invariant, G-15) | **pass** | fail |
 | incorrect profile URL | **pass** (warning only, G-17) | fail | fail |
@@ -165,7 +171,8 @@ Phase 2/3 items still open:
 
 | Negative case | HAPI 9.0.0 (request validation on) |
 |---|---|
-| missing AIAST | **accepted and stored** |
+| missing AIAST (profile claimed) | rejected (422, experimental profile). Before the profile: **accepted and stored**. |
+| missing AIAST and profile claim | **accepted and stored** (loophole; L2 catches it) |
 | missing model reference | rejected (422) |
 | unresolvable provenance target | rejected (400, referential integrity) |
 | incorrect profile URL | rejected (422) |

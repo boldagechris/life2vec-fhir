@@ -59,6 +59,14 @@ hapi:
         packageUrl: file:///packages/hl7.fhir.uv.aitransparency-1.0.0.tgz
         installMode: STORE_AND_INSTALL
         reloadExisting: false
+      # EXPERIMENTAL project profiles (AIAST 1..1 Must Support, gap G-22); built locally by
+      # `python -m adapters.fhir.experimental_profiles`; NOT an HL7 package
+      experimental:
+        name: life2vec-fhir.experimental
+        version: 0.1.0
+        packageUrl: file:///packages/life2vec-fhir.experimental-0.1.0.tgz
+        installMode: STORE_AND_INSTALL
+        reloadExisting: true
     # Validate incoming resources against their declared profiles (rejects on ERROR)
     validation:
       requests_enabled: true

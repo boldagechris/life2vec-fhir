@@ -106,7 +106,8 @@ def test_storage_persists_across_restart(published, built):
 
 # case -> HAPI accepts the write? (observed with HAPI 9.0.0, request validation enabled, 2026-12-11)
 HAPI_ACCEPTS = {
-    "missing_aiast": True,                    # ai-target-aiast is a warning-level invariant (G-14)
+    "missing_aiast": False,                   # experimental profile: AIAST slice 1..1 (G-22)
+    "missing_aiast_and_profile_claim": True,  # profile not claimed -> nothing requires the label (G-14)
     "missing_model_reference": False,         # AIagent slice is required
     "unresolvable_provenance_target": False,  # referential integrity on write (HAPI-1094)
     "incorrect_profile_url": False,           # HAPI treats an unknown declared profile as an error
@@ -156,6 +157,7 @@ def test_update_cannot_remove_a_security_label(published, built):
     """HAPI keeps labels from earlier versions on update (removal needs $meta-delete)."""
     unlabelled = json.loads(json.dumps(built.roles["embeddings_doc"]))
     unlabelled["meta"]["security"] = [s for s in unlabelled["meta"]["security"] if s["code"] != "AIAST"]
+    unlabelled["meta"].pop("profile")  # otherwise the experimental profile rejects the update outright
     unlabelled["description"] += " (label-removal probe)"
     assert client.put(unlabelled).ok
     stored = client.read("DocumentReference", unlabelled["id"]).body
@@ -163,10 +165,23 @@ def test_update_cannot_remove_a_security_label(published, built):
     assert client.put(built.roles["embeddings_doc"]).ok  # restore content
 
 
-def test_new_ai_output_without_label_is_stored_unlabelled(published, built):
-    """Nothing in the IG makes the label mandatory on the output itself (G-22)."""
+def _unlabelled_probe(built, keep_profile_claim):
     probe = json.loads(json.dumps(built.roles["embeddings_doc"]))
-    probe["id"] = "l2vf-probe-unlabelled-ai-output"
+    probe["id"] = f"l2vf-probe-unlabelled-{'claimed' if keep_profile_claim else 'unclaimed'}"
     probe["meta"]["security"] = [s for s in probe["meta"]["security"] if s["code"] != "AIAST"]
+    if not keep_profile_claim:
+        probe["meta"].pop("profile")
+    return probe
+
+
+def test_unlabelled_ai_output_claiming_experimental_profile_is_rejected(published, built):
+    resp = client.put(_unlabelled_probe(built, keep_profile_claim=True))
+    assert resp.status == 422
+    assert any("AIAST" in i.get("diagnostics", "") for i in resp.issues())
+
+
+def test_unlabelled_ai_output_without_profile_claim_is_stored(published, built):
+    """The remaining loophole: nothing in the IG makes the label mandatory unless the profile is claimed."""
+    probe = _unlabelled_probe(built, keep_profile_claim=False)
     assert client.put(probe).ok
     assert (t.CS_OBSERVATION_VALUE, "AIAST") not in _labels(client.read("DocumentReference", probe["id"]).body)

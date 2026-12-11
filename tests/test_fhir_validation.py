@@ -21,7 +21,8 @@ pytestmark = [pytest.mark.slow, pytest.mark.docker,
 # case -> (official errors expected, gate failure expected, caught by L2)
 EXPECTED = {
     "valid": (False, False, False),
-    "missing_aiast": (False, True, True),               # ai-target-aiast has severity "warning" in the IG
+    "missing_aiast": (True, True, True),                # experimental profile: AIAST slice 1..1 (G-22)
+    "missing_aiast_and_profile_claim": (False, True, True),  # profile not claimed -> only the IG's warning (G-14)
     "missing_model_reference": (True, True, True),      # AIagent slice min=1
     "unresolvable_provenance_target": (False, False, True),  # invariant passes vacuously when target unresolved
     "incorrect_profile_url": (False, True, True),       # unknown profile reported as warning only

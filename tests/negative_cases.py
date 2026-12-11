@@ -29,6 +29,13 @@ def missing_model_reference(b):
     prov["agent"] = [a for a in prov["agent"] if "role" not in a]
 
 
+def missing_aiast_and_profile_claim(b):
+    """Loophole: a profile only binds when claimed; drop both the label and the claim."""
+    emb = _find(b, _type_text("Person embeddings (model output)"))
+    emb["meta"]["security"] = [s for s in emb["meta"]["security"] if s["code"] != "AIAST"]
+    emb["meta"].pop("profile", None)
+
+
 def unresolvable_provenance_target(b):
     _find(b, _ai_prov)["target"] = [{"reference": "DocumentReference/l2vf-does-not-exist"}]
 
@@ -68,6 +75,7 @@ def tampered_manifest_checksum(b):
 
 CASES = {
     "missing_aiast": missing_aiast,
+    "missing_aiast_and_profile_claim": missing_aiast_and_profile_claim,
     "missing_model_reference": missing_model_reference,
     "unresolvable_provenance_target": unresolvable_provenance_target,
     "incorrect_profile_url": incorrect_profile_url,

@@ -11,7 +11,7 @@
     ]
   },
   "type": "collection",
-  "timestamp": "2026-12-11T13:16:32.965852+00:00",
+  "timestamp": "2026-12-11T13:28:39.066913+00:00",
   "entry": [
     {
       "fullUrl": "http://localhost:8090/fhir/ResearchStudy/l2vf-ab6cfc2c-18f0-521d-a3cd-3f2b3f43c77f",
@@ -1015,6 +1015,9 @@
               "code": "HTEST",
               "display": "test health data"
             }
+          ],
+          "profile": [
+            "http://example.org/life2vec-fhir/StructureDefinition/L2VF-AI-Output-DocumentReference"
           ]
         },
         "text": {

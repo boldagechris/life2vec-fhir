@@ -16,6 +16,8 @@
       "<repo>/var/fhir-package-cache:/root/.fhir",
       "-v",
       "<tmp>:/work",
+      "-v",
+      "<repo>/infrastructure/packages:/pkgs:ro",
       "eclipse-temurin@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b",
       "java",
       "-jar",
@@ -29,11 +31,13 @@
       "n/a",
       "-allow-example-urls",
       "true",
+      "-ig",
+      "/pkgs/life2vec-fhir.experimental-0.1.0.tgz",
       "-output",
       "/work/out.json"
     ],
-    "started_at": "2026-12-11T13:16:33.350222+00:00",
-    "ended_at": "2026-12-11T13:16:42.955302+00:00",
+    "started_at": "2026-12-11T13:28:39.522942+00:00",
+    "ended_at": "2026-12-11T13:28:50.310022+00:00",
     "exit_code": 0,
     "issues": [
       {
@@ -118,6 +122,14 @@
       },
       {
         "file": "bundle.json",
+        "severity": "information",
+        "message": "This element does not match any known slice defined in the profile http://example.org/life2vec-fhir/StructureDefinition/L2VF-AI-Output-DocumentReference|0.1.0 (this may not be a problem, but you should check that it's not intended to match a slice)",
+        "expression": [
+          "Bundle.entry[16].resource/*DocumentReference/l2vf-9decf6b0-d492-5ae6-b755-61d536a946fe*/.meta.security[1]"
+        ]
+      },
+      {
+        "file": "bundle.json",
         "severity": "warning",
         "message": "None of the codings provided are in the value set 'PurposeOfUse' (http://terminology.hl7.org/ValueSet/v3-PurposeOfUse|3.1.0), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSystem/v3-ObservationValue#AIAST)",
         "expression": [
@@ -169,7 +181,7 @@
       "resourceType": "OperationOutcome",
       "text": {
         "status": "generated",
-        "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p class=\"res-header-id\"><b>OperationOutcome </b></p><table class=\"grid\"><tr><td><b>Severity</b></td><td><b>Location</b></td><td><b>Code</b></td><td><b>Details</b></td><td><b>Diagnostics</b></td><td><b>Source</b></td></tr><tr><td>Information</td><td>Bundle.entry[1].resource/*Group/l2vf-97ec9911-1cd6-5167-bdaf-d4580d5e1e34*/.characteristic[0].code</td><td>Invalid Code</td><td>Binding for path Bundle.entry[1].resource/*Group/l2vf-97ec9911-1cd6-5167-bdaf-d4580d5e1e34*/.characteristic[0].code in profile StructureDefinition[http://hl7.org/fhir/StructureDefinition/Group|4.0.1] has no source, so can't be checked</td><td/><td>InstanceValidator</td></tr><tr><td>Information</td><td>Bundle.entry[4].resource/*DocumentReference/l2vf-7c0b7065-f384-508f-bcf1-e58506e9a35f*/.content[0].attachment.contentType</td><td>Invalid Code</td><td>The value provided ('application/json') could not be validated in the absence of a terminology server</td><td/><td>TerminologyEngine</td></tr><tr><td>Information</td><td>Bundle.entry[5].resource/*DocumentReference/l2vf-4d28d359-4247-5d7d-b88a-1ae088289e20*/.content[0].attachment.contentType</td><td>Invalid Code</td><td>The value provided ('application/json') could not be validated in the absence of a terminology server</td><td/><td>TerminologyEngine</td></tr><tr><td>Information</td><td>Bundle.entry[7].resource/*DocumentReference/l2vf-4d5ddb40-aa3e-58a0-9c39-a4eab3aae76b*/.content[0].attachment.contentType</td><td>Invalid Code</td><td>The value provided ('application/json') could not be validated in the absence of a terminology server</td><td/><td>TerminologyEngine</td></tr><tr><td>Information</td><td>Bundle.entry[8].resource/*DocumentReference/l2vf-ff56c69b-6a88-5380-89b6-0382416a7a87*/.content[0].attachment.contentType</td><td>Invalid Code</td><td>The value provided ('application/json') could not be validated in the absence of a terminology server</td><td/><td>TerminologyEngine</td></tr><tr><td>Information</td><td>Bundle.entry[10].resource/*DocumentReference/l2vf-071a14cf-b128-5f23-8342-9b72e38f4edc*/.content[0].attachment.contentType</td><td>Invalid Code</td><td>The value provided ('application/json') could not be validated in the absence of a terminology server</td><td/><td>TerminologyEngine</td></tr><tr><td>Information</td><td>Bundle.entry[11].resource/*DocumentReference/l2vf-9971aa9c-5c17-505d-9f53-76b5d16197e7*/.content[0].attachment.contentType</td><td>Invalid Code</td><td>The value provided ('application/json') could not be validated in the absence of a terminology server</td><td/><td>TerminologyEngine</td></tr><tr><td>Information</td><td>Bundle.entry[12].resource/*DocumentReference/l2vf-c51e4ee8-8d7d-5375-80e9-b9dbdfcacff1*/.content[0].attachment.contentType</td><td>Invalid Code</td><td>The value provided ('text/markdown') could not be validated in the absence of a terminology server</td><td/><td>TerminologyEngine</td></tr><tr><td>Information</td><td>Bundle.entry[15].resource/*DocumentReference/l2vf-6d806282-76cd-5cee-9f79-c8f5c23e5981*/.content[0].attachment.contentType</td><td>Invalid Code</td><td>The value provided ('application/json') could not be validated in the absence of a terminology server</td><td/><td>TerminologyEngine</td></tr><tr><td>Information</td><td>Bundle.entry[16].resource/*DocumentReference/l2vf-9decf6b0-d492-5ae6-b755-61d536a946fe*/.content[0].attachment.contentType</td><td>Invalid Code</td><td>The value provided ('application/json') could not be validated in the absence of a terminology server</td><td/><td>TerminologyEngine</td></tr><tr><td>Warning</td><td>Bundle.entry[17].resource/*Provenance/l2vf-01aa4df0-3e41-5665-9216-411056b8d072*/.reason[0]</td><td>Invalid Code</td><td>None of the codings provided are in the value set 'PurposeOfUse' (http://terminology.hl7.org/ValueSet/v3-PurposeOfUse|3.1.0), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSystem/v3-ObservationValue#AIAST)</td><td/><td>TerminologyEngine</td></tr><tr><td>Information</td><td>Bundle.entry[17].resource/*Provenance/l2vf-01aa4df0-3e41-5665-9216-411056b8d072*/.reason[1]</td><td>Informational Note</td><td>This element does not match any known slice defined in the profile http://hl7.org/fhir/uv/aitransparency/StructureDefinition/AI-Provenance|1.0.0 (this may not be a problem, but you should check that it's not intended to match a slice)</td><td/><td>InstanceValidator</td></tr><tr><td>Information</td><td>Bundle.entry[17].resource/*Provenance/l2vf-01aa4df0-3e41-5665-9216-411056b8d072*/.agent[1]</td><td>Informational Note</td><td>This element does not match any known slice defined in the profile http://hl7.org/fhir/uv/aitransparency/StructureDefinition/AI-Provenance|1.0.0 (this may not be a problem, but you should check that it's not intended to match a slice)</td><td/><td>InstanceValidator</td></tr><tr><td>Information</td><td>Bundle.entry[17].resource/*Provenance/l2vf-01aa4df0-3e41-5665-9216-411056b8d072*/.entity[1]</td><td>Informational Note</td><td>This element does not match any known slice defined in the profile http://hl7.org/fhir/uv/aitransparency/StructureDefinition/AI-Provenance|1.0.0 (this may not be a problem, but you should check that it's not intended to match a slice)</td><td/><td>InstanceValidator</td></tr><tr><td>Information</td><td>Bundle.entry[17].resource/*Provenance/l2vf-01aa4df0-3e41-5665-9216-411056b8d072*/.entity[2]</td><td>Informational Note</td><td>This element does not match any known slice defined in the profile http://hl7.org/fhir/uv/aitransparency/StructureDefinition/AI-Provenance|1.0.0 (this may not be a problem, but you should check that it's not intended to match a slice)</td><td/><td>InstanceValidator</td></tr><tr><td>Information</td><td>Bundle.entry[17].resource/*Provenance/l2vf-01aa4df0-3e41-5665-9216-411056b8d072*/.entity[3]</td><td>Informational Note</td><td>This element does not match any known slice defined in the profile http://hl7.org/fhir/uv/aitransparency/StructureDefinition/AI-Provenance|1.0.0 (this may not be a problem, but you should check that it's not intended to match a slice)</td><td/><td>InstanceValidator</td></tr></table></div>"
+        "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p class=\"res-header-id\"><b>OperationOutcome </b></p><table class=\"grid\"><tr><td><b>Severity</b></td><td><b>Location</b></td><td><b>Code</b></td><td><b>Details</b></td><td><b>Diagnostics</b></td><td><b>Source</b></td></tr><tr><td>Information</td><td>Bundle.entry[1].resource/*Group/l2vf-97ec9911-1cd6-5167-bdaf-d4580d5e1e34*/.characteristic[0].code</td><td>Invalid Code</td><td>Binding for path Bundle.entry[1].resource/*Group/l2vf-97ec9911-1cd6-5167-bdaf-d4580d5e1e34*/.characteristic[0].code in profile StructureDefinition[http://hl7.org/fhir/StructureDefinition/Group|4.0.1] has no source, so can't be checked</td><td/><td>InstanceValidator</td></tr><tr><td>Information</td><td>Bundle.entry[4].resource/*DocumentReference/l2vf-7c0b7065-f384-508f-bcf1-e58506e9a35f*/.content[0].attachment.contentType</td><td>Invalid Code</td><td>The value provided ('application/json') could not be validated in the absence of a terminology server</td><td/><td>TerminologyEngine</td></tr><tr><td>Information</td><td>Bundle.entry[5].resource/*DocumentReference/l2vf-4d28d359-4247-5d7d-b88a-1ae088289e20*/.content[0].attachment.contentType</td><td>Invalid Code</td><td>The value provided ('application/json') could not be validated in the absence of a terminology server</td><td/><td>TerminologyEngine</td></tr><tr><td>Information</td><td>Bundle.entry[7].resource/*DocumentReference/l2vf-4d5ddb40-aa3e-58a0-9c39-a4eab3aae76b*/.content[0].attachment.contentType</td><td>Invalid Code</td><td>The value provided ('application/json') could not be validated in the absence of a terminology server</td><td/><td>TerminologyEngine</td></tr><tr><td>Information</td><td>Bundle.entry[8].resource/*DocumentReference/l2vf-ff56c69b-6a88-5380-89b6-0382416a7a87*/.content[0].attachment.contentType</td><td>Invalid Code</td><td>The value provided ('application/json') could not be validated in the absence of a terminology server</td><td/><td>TerminologyEngine</td></tr><tr><td>Information</td><td>Bundle.entry[10].resource/*DocumentReference/l2vf-071a14cf-b128-5f23-8342-9b72e38f4edc*/.content[0].attachment.contentType</td><td>Invalid Code</td><td>The value provided ('application/json') could not be validated in the absence of a terminology server</td><td/><td>TerminologyEngine</td></tr><tr><td>Information</td><td>Bundle.entry[11].resource/*DocumentReference/l2vf-9971aa9c-5c17-505d-9f53-76b5d16197e7*/.content[0].attachment.contentType</td><td>Invalid Code</td><td>The value provided ('application/json') could not be validated in the absence of a terminology server</td><td/><td>TerminologyEngine</td></tr><tr><td>Information</td><td>Bundle.entry[12].resource/*DocumentReference/l2vf-c51e4ee8-8d7d-5375-80e9-b9dbdfcacff1*/.content[0].attachment.contentType</td><td>Invalid Code</td><td>The value provided ('text/markdown') could not be validated in the absence of a terminology server</td><td/><td>TerminologyEngine</td></tr><tr><td>Information</td><td>Bundle.entry[15].resource/*DocumentReference/l2vf-6d806282-76cd-5cee-9f79-c8f5c23e5981*/.content[0].attachment.contentType</td><td>Invalid Code</td><td>The value provided ('application/json') could not be validated in the absence of a terminology server</td><td/><td>TerminologyEngine</td></tr><tr><td>Information</td><td>Bundle.entry[16].resource/*DocumentReference/l2vf-9decf6b0-d492-5ae6-b755-61d536a946fe*/.content[0].attachment.contentType</td><td>Invalid Code</td><td>The value provided ('application/json') could not be validated in the absence of a terminology server</td><td/><td>TerminologyEngine</td></tr><tr><td>Information</td><td>Bundle.entry[16].resource/*DocumentReference/l2vf-9decf6b0-d492-5ae6-b755-61d536a946fe*/.meta.security[1]</td><td>Informational Note</td><td>This element does not match any known slice defined in the profile http://example.org/life2vec-fhir/StructureDefinition/L2VF-AI-Output-DocumentReference|0.1.0 (this may not be a problem, but you should check that it's not intended to match a slice)</td><td/><td>InstanceValidator</td></tr><tr><td>Warning</td><td>Bundle.entry[17].resource/*Provenance/l2vf-01aa4df0-3e41-5665-9216-411056b8d072*/.reason[0]</td><td>Invalid Code</td><td>None of the codings provided are in the value set 'PurposeOfUse' (http://terminology.hl7.org/ValueSet/v3-PurposeOfUse|3.1.0), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSystem/v3-ObservationValue#AIAST)</td><td/><td>TerminologyEngine</td></tr><tr><td>Information</td><td>Bundle.entry[17].resource/*Provenance/l2vf-01aa4df0-3e41-5665-9216-411056b8d072*/.reason[1]</td><td>Informational Note</td><td>This element does not match any known slice defined in the profile http://hl7.org/fhir/uv/aitransparency/StructureDefinition/AI-Provenance|1.0.0 (this may not be a problem, but you should check that it's not intended to match a slice)</td><td/><td>InstanceValidator</td></tr><tr><td>Information</td><td>Bundle.entry[17].resource/*Provenance/l2vf-01aa4df0-3e41-5665-9216-411056b8d072*/.agent[1]</td><td>Informational Note</td><td>This element does not match any known slice defined in the profile http://hl7.org/fhir/uv/aitransparency/StructureDefinition/AI-Provenance|1.0.0 (this may not be a problem, but you should check that it's not intended to match a slice)</td><td/><td>InstanceValidator</td></tr><tr><td>Information</td><td>Bundle.entry[17].resource/*Provenance/l2vf-01aa4df0-3e41-5665-9216-411056b8d072*/.entity[1]</td><td>Informational Note</td><td>This element does not match any known slice defined in the profile http://hl7.org/fhir/uv/aitransparency/StructureDefinition/AI-Provenance|1.0.0 (this may not be a problem, but you should check that it's not intended to match a slice)</td><td/><td>InstanceValidator</td></tr><tr><td>Information</td><td>Bundle.entry[17].resource/*Provenance/l2vf-01aa4df0-3e41-5665-9216-411056b8d072*/.entity[2]</td><td>Informational Note</td><td>This element does not match any known slice defined in the profile http://hl7.org/fhir/uv/aitransparency/StructureDefinition/AI-Provenance|1.0.0 (this may not be a problem, but you should check that it's not intended to match a slice)</td><td/><td>InstanceValidator</td></tr><tr><td>Information</td><td>Bundle.entry[17].resource/*Provenance/l2vf-01aa4df0-3e41-5665-9216-411056b8d072*/.entity[3]</td><td>Informational Note</td><td>This element does not match any known slice defined in the profile http://hl7.org/fhir/uv/aitransparency/StructureDefinition/AI-Provenance|1.0.0 (this may not be a problem, but you should check that it's not intended to match a slice)</td><td/><td>InstanceValidator</td></tr></table></div>"
       },
       "extension": [
         {
@@ -474,7 +486,7 @@
           "extension": [
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-line",
-              "valueInteger": 1043
+              "valueInteger": 1046
             },
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-col",
@@ -506,7 +518,39 @@
           "extension": [
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-line",
-              "valueInteger": 1094
+              "valueInteger": 1013
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-col",
+              "valueInteger": 14
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-source",
+              "valueString": "InstanceValidator"
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+              "valueCode": "Details_for__matching_against_Profile_"
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-context",
+              "valueString": "http://example.org/life2vec-fhir/StructureDefinition/L2VF-AI-Output-DocumentReference|0.1.0"
+            }
+          ],
+          "severity": "information",
+          "code": "informational",
+          "details": {
+            "text": "This element does not match any known slice defined in the profile http://example.org/life2vec-fhir/StructureDefinition/L2VF-AI-Output-DocumentReference|0.1.0 (this may not be a problem, but you should check that it's not intended to match a slice)"
+          },
+          "expression": [
+            "Bundle.entry[16].resource/*DocumentReference/l2vf-9decf6b0-d492-5ae6-b755-61d536a946fe*/.meta.security[1]"
+          ]
+        },
+        {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-line",
+              "valueInteger": 1097
             },
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-col",
@@ -538,7 +582,7 @@
           "extension": [
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-line",
-              "valueInteger": 1103
+              "valueInteger": 1106
             },
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-col",
@@ -570,7 +614,7 @@
           "extension": [
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-line",
-              "valueInteger": 1147
+              "valueInteger": 1150
             },
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-col",
@@ -602,7 +646,7 @@
           "extension": [
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-line",
-              "valueInteger": 1168
+              "valueInteger": 1171
             },
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-col",
@@ -634,7 +678,7 @@
           "extension": [
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-line",
-              "valueInteger": 1174
+              "valueInteger": 1177
             },
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-col",
@@ -666,7 +710,7 @@
           "extension": [
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-line",
-              "valueInteger": 1180
+              "valueInteger": 1183
             },
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-col",
@@ -707,7 +751,8 @@
     "rules_checked": {
       "L2-TYPE": "Only expected resource types are present",
       "L2-REF": "Every reference resolves inside the bundle",
-      "L2-PROFILE": "Every declared profile is a known AI Transparency IG or core profile",
+      "L2-PROFILE": "Every declared profile is a known AI Transparency IG, experimental project or core profile",
+      "L2-AIAST-PROFILE": "Every AIAST-labelled resource claims the experimental AI-output profile, so L1 enforces the label",
       "L2-SYNTHETIC": "Every resource carries the HTEST (synthetic/test data) security label",
       "L2-AIAST-TARGET": "Every AI-Provenance target resolves and carries AIAST",
       "L2-AIAST-COVERED": "Every AIAST-labelled resource is the target of an AI-Provenance",

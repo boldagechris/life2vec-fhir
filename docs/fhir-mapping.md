@@ -121,7 +121,7 @@ Example output: `fhir/examples/demo-bundle.json`, which has 18 resources.
 | Execution manifests (data generation, preprocessing, training, evaluation, inference) | DocumentReference ×5. The attachment holds the exact immutable manifest bytes, and the identifier holds their SHA-256. | – | no |
 | Model card | DocumentReference | AI-ModelCard | no |
 | Model version | Device | AI-Device | no |
-| Person embeddings (summary; vectors stay outside FHIR) | DocumentReference | – | **yes** |
+| Person embeddings (summary; vectors stay outside FHIR) | DocumentReference | L2VF-AI-Output-DocumentReference (**experimental, not HL7**, see `docs/experimental-profiles.md`) | **yes** |
 | Source-data, preprocessing and training provenance | Provenance ×3 | – (base) | no |
 | Inference provenance | Provenance | AI-Provenance | no (its target carries it) |
 

@@ -10,6 +10,7 @@ import base64
 import hashlib
 
 from adapters.fhir import terminology as t
+from adapters.fhir.experimental_profiles import AI_OUTPUT_TYPES, profile_url
 
 from .graph import build_graph, key, manifest_payload, trace_back
 from .manifest import ManifestStore, parse
@@ -17,11 +18,13 @@ from .manifest import ManifestStore, parse
 EXPECTED_TYPES = {"Device", "DocumentReference", "Provenance", "Group", "ResearchStudy", "Observation",
                   "RiskAssessment"}
 CORE_PROFILE_PREFIX = "http://hl7.org/fhir/StructureDefinition/"
+EXPERIMENTAL_PROFILES = {profile_url(rt) for rt in AI_OUTPUT_TYPES}
 
 RULES = {
     "L2-TYPE": "Only expected resource types are present",
     "L2-REF": "Every reference resolves inside the bundle",
-    "L2-PROFILE": "Every declared profile is a known AI Transparency IG or core profile",
+    "L2-PROFILE": "Every declared profile is a known AI Transparency IG, experimental project or core profile",
+    "L2-AIAST-PROFILE": "Every AIAST-labelled resource claims the experimental AI-output profile, so L1 enforces the label",
     "L2-SYNTHETIC": "Every resource carries the HTEST (synthetic/test data) security label",
     "L2-AIAST-TARGET": "Every AI-Provenance target resolves and carries AIAST",
     "L2-AIAST-COVERED": "Every AIAST-labelled resource is the target of an AI-Provenance",
@@ -66,7 +69,8 @@ def check_bundle(bundle: dict, store: ManifestStore | None = None) -> dict:
             if reference not in resources:
                 fail("L2-REF", k, f"{path} -> {reference} does not resolve")
         for profile in r.get("meta", {}).get("profile", []):
-            if profile not in t.IG_PROFILES and not profile.startswith(CORE_PROFILE_PREFIX):
+            if (profile not in t.IG_PROFILES and profile not in EXPERIMENTAL_PROFILES
+                    and not profile.startswith(CORE_PROFILE_PREFIX)):
                 fail("L2-PROFILE", k, f"unknown profile {profile}")
         if not _security(r, "HTEST"):
             fail("L2-SYNTHETIC", k, "missing HTEST security label")
@@ -104,6 +108,9 @@ def check_bundle(bundle: dict, store: ManifestStore | None = None) -> dict:
     for k, r in resources.items():
         if _security(r, "AIAST") and k not in ai_targets:
             fail("L2-AIAST-COVERED", k, "AIAST-labelled resource is not the target of any AI-Provenance")
+        if (_security(r, "AIAST") or k in ai_targets) and r["resourceType"] in AI_OUTPUT_TYPES \
+                and profile_url(r["resourceType"]) not in r.get("meta", {}).get("profile", []):
+            fail("L2-AIAST-PROFILE", k, f"AI output does not claim {profile_url(r['resourceType'])}")
 
     for k, r in resources.items():
         try:

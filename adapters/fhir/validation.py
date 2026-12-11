@@ -22,6 +22,7 @@ VALIDATOR_URL = f"https://github.com/hapifhir/org.hl7.fhir.core/releases/downloa
 VALIDATOR_SHA256 = "f9beb1ebb8f625aee3296200ca7b47aec67385550225a4d8797acd6b8be9c797"
 JAVA_IMAGE = "eclipse-temurin@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b"  # 21-jre
 IG = "hl7.fhir.uv.aitransparency#1.0.0"
+PACKAGES = REPO_ROOT / "infrastructure" / "packages"
 FHIR_VERSION = "4.0.1"
 CACHE = REPO_ROOT / "fhir" / "validation" / ".cache"
 PACKAGE_CACHE = REPO_ROOT / "var" / "fhir-package-cache"
@@ -31,6 +32,8 @@ ARGS = [
     "-tx", "n/a",
     # Project identifiers use the confirmed example.org namespace (AD-9), which the validator rejects by default
     "-allow-example-urls", "true",
+    # EXPERIMENTAL project profiles (AIAST 1..1 Must Support, gap G-22); not an HL7 package
+    "-ig", "/pkgs/life2vec-fhir.experimental-0.1.0.tgz",
 ]
 
 
@@ -104,6 +107,9 @@ def _issues(outcome: dict, file: str) -> list[Issue]:
 def validate(files: list[Path]) -> ValidationReport:
     """Validate JSON resource/bundle files in a single validator invocation."""
     jar = ensure_validator()
+    from .experimental_profiles import build
+
+    build()  # deterministic; keeps the package in sync with its source
     PACKAGE_CACHE.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
@@ -113,6 +119,7 @@ def validate(files: list[Path]) -> ValidationReport:
             names.append(f.name)
         cmd = ["docker", "run", "--rm", "--network", "bridge",
                "-v", f"{jar.parent}:/v:ro", "-v", f"{PACKAGE_CACHE}:/root/.fhir", "-v", f"{work}:/work",
+               "-v", f"{PACKAGES}:/pkgs:ro",
                JAVA_IMAGE, "java", "-jar", f"/v/{jar.name}", *[f"/work/{n}" for n in names], *ARGS,
                "-output", "/work/out.json"]
         started = datetime.now(timezone.utc).isoformat()

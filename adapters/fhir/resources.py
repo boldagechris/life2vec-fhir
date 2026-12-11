@@ -25,6 +25,11 @@ def _base(resource_type: str, id_: str, summary: str, *, ai: bool, profile: str 
     security = [dict(t.AIAST)] if ai else []
     security.append(dict(t.HTEST))
     meta = {"security": security}
+    if ai and profile is None:
+        # Experimental project profile making AIAST 1..1 Must Support (gap G-22); not an HL7 profile
+        from .experimental_profiles import profile_url
+
+        profile = profile_url(resource_type)
     if profile:
         meta["profile"] = [profile]
     div = f"<div xmlns=\"http://www.w3.org/1999/xhtml\"><p><b>{html.escape(SYNTHETIC_NOTICE)}</b></p><p>{html.escape(summary)}</p></div>"

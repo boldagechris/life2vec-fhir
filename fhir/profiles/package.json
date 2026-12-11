@@ -1,0 +1,17 @@
+{
+  "name": "life2vec-fhir.experimental",
+  "version": "0.1.0",
+  "type": "IG",
+  "title": "life2vec-fhir experimental profiles",
+  "description": "EXPERIMENTAL life2vec-fhir research profile. NOT an HL7 artifact and not part of hl7.fhir.uv.aitransparency. Proposed to close gap G-22 (docs/fhir-gap-analysis.md).",
+  "canonical": "http://example.org/life2vec-fhir",
+  "fhirVersions": [
+    "4.0.1"
+  ],
+  "license": "MIT",
+  "author": "life2vec-fhir contributors",
+  "dependencies": {
+    "hl7.fhir.r4.core": "4.0.1",
+    "hl7.terminology.r4": "7.5.0"
+  }
+}

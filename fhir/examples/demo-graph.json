@@ -117,7 +117,7 @@
       "resourceType": "DocumentReference",
       "label": "Person embeddings (model output)",
       "ai_asserted": true,
-      "profile": null
+      "profile": "http://example.org/life2vec-fhir/StructureDefinition/L2VF-AI-Output-DocumentReference"
     },
     {
       "id": "Provenance/l2vf-01aa4df0-3e41-5665-9216-411056b8d072",

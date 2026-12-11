@@ -64,6 +64,24 @@ def test_model_card_is_markdown_with_required_sections(built):
         assert section in md, section
 
 
+def test_ai_outputs_claim_experimental_profile(built):
+    from adapters.fhir.experimental_profiles import profile_url
+
+    assert built.roles["embeddings_doc"]["meta"]["profile"] == [profile_url("DocumentReference")]
+    for role in ("dataset_doc", "training_manifest"):
+        assert "profile" not in built.roles[role]["meta"], role
+
+
+def test_experimental_profile_makes_aiast_mandatory_and_must_support():
+    from adapters.fhir.experimental_profiles import structure_definition
+
+    for rt in ("DocumentReference", "Observation", "RiskAssessment"):
+        sd = structure_definition(rt)
+        assert sd["experimental"] is True and sd["status"] == "draft" and "NOT an HL7" in sd["description"]
+        sl = next(e for e in sd["differential"]["element"] if e.get("sliceName") == "AIAST")
+        assert (sl["min"], sl["max"], sl["mustSupport"]) == (1, "1", True)
+
+
 def test_labels(built):
     for res in built.resources:
         assert HTEST in labels(res), key(res)
@@ -149,6 +167,7 @@ def test_transaction_bundle_uses_put_with_client_ids(built):
 
 EXPECTED_L2 = {
     "missing_aiast": {"L2-AIAST-TARGET"},
+    "missing_aiast_and_profile_claim": {"L2-AIAST-TARGET", "L2-AIAST-PROFILE"},
     "missing_model_reference": {"L2-AI-AGENT"},
     "unresolvable_provenance_target": {"L2-REF", "L2-AIAST-TARGET"},
     "incorrect_profile_url": {"L2-PROFILE"},
