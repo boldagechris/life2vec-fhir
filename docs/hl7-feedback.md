@@ -1,6 +1,6 @@
 # Feedback to HL7: AI Transparency on FHIR
 
-Findings of this project that concern the guide itself, prepared for HL7. Status (2026-12-11): **pull request opened**, https://github.com/HL7/aitransparency-ig/pull/32. Jira issues drafted, not yet filed.
+Findings of this project that concern the guide itself, prepared for HL7. Status (2026-12-11): **submitted**. Pull request https://github.com/HL7/aitransparency-ig/pull/32; Jira FHIR-60140 (all four points in one issue).
 
 Where to file:
 * **Jira:** jira.hl7.org, project "FHIR Specification Feedback", specification "AI Transparency on FHIR". The guide's own change log uses that project's FHIR-nnnnn numbers.
@@ -83,5 +83,6 @@ Several AI-Device Must Support elements also carry medical-device semantics that
 
 ## Outcome
 * 2026-12-11: PR #32 opened (G-29, G-14): https://github.com/HL7/aitransparency-ig/pull/32
-* Jira tickets: not yet filed.
+* 2026-12-11: Jira FHIR-60140 filed (Change Request, raised in 1.0.0; Related Artifact: AI Provenance; Related Page: Requirements). It holds all four points (G-29, G-14, G-24, G-32); the work group may split it.
+* 2026-12-11: PR #32 linked to FHIR-60140 in a comment.
 * Editors' decisions: pending.
