@@ -17,7 +17,7 @@ setup:
 	@[ -f .env ] || (printf 'POSTGRES_PASSWORD=%s\nL2VF_HAPI_PORT=8090\n' "$$(openssl rand -hex 24)" > .env && chmod 600 .env && echo "created .env")
 
 data:
-	uv run python -m data.synthetic --n-persons $(N) --seed $(SEED) --out var/datasets
+	uv run python -m data.synthetic --n-persons $(N) --seed $(SEED)
 
 train:
 	uv run python -m adapters.life2vec train --dataset $(DATASET) --config $(CONFIG)

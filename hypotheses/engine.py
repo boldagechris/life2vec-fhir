@@ -69,6 +69,24 @@ def _ground_truth(exposure: str, outcome: str) -> str:
     return GROUND_TRUTH.get((exposure, outcome), "no planted relationship: indirect, confounded or spurious")
 
 
+def _finite(obj):
+    """Strict-JSON copy: non-finite floats (e.g. a risk ratio with no events among the unexposed)
+    become None; FHIR decimals and JSON cannot represent them."""
+    if isinstance(obj, float):
+        return obj if np.isfinite(obj) else None
+    if isinstance(obj, (np.floating, np.integer)):
+        return _finite(obj.item())
+    if isinstance(obj, dict):
+        return {k: _finite(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_finite(v) for v in obj]
+    return obj
+
+
+def _fmt(x: float) -> str:
+    return f"{x:.2f}" if np.isfinite(x) else "undefined (no events in a comparison group)"
+
+
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -173,9 +191,9 @@ def run(store: ManifestStore, inference_run_id: str, cfg: AnalysisConfig = Analy
         hypotheses.append({
             "id": hid,
             "statement": (f"Persons with '{EXPOSURES[f].lower()}' may have a higher risk of "
-                          f"'{OUTCOMES[o].lower()}' (source-data RR {crude['rr']:.2f}, 95% CI "
-                          f"{crude['ci95'][0]:.2f}-{crude['ci95'][1]:.2f}). Suggested because embedding cluster "
-                          f"{co['cluster']} has elevated follow-up risk (RR {co['rr']:.2f}) and over-represents "
+                          f"'{OUTCOMES[o].lower()}' (source-data RR {_fmt(crude['rr'])}, 95% CI "
+                          f"{_fmt(crude['ci95'][0])}-{_fmt(crude['ci95'][1])}). Suggested because embedding cluster "
+                          f"{co['cluster']} has elevated follow-up risk (RR {_fmt(co['rr'])}) and over-represents "
                           f"this feature ({en['prevalence_in_cluster']:.0%} vs {en['prevalence_outside']:.0%})."),
             "type": "exploratory association hypothesis (not causal)",
             "population": f"All {len(ids)} synthetic persons in dataset {inference.dataset.dataset_id}; exposures "
@@ -227,8 +245,8 @@ def run(store: ManifestStore, inference_run_id: str, cfg: AnalysisConfig = Analy
                             "rest_observed": float(table[o].to_numpy()[np.argsort(probes[o]["embedding"]["scores"])[:-len(ids) // 5]].mean())}
                         for o in OUTCOMES if probes[o]["embedding"].get("auc") is not None},
     }
-    (out / "hypotheses.json").write_text(json.dumps(hypotheses, indent=2, default=float) + "\n")
-    (out / "evidence.json").write_text(json.dumps(evidence, indent=2, default=float) + "\n")
+    (out / "hypotheses.json").write_text(json.dumps(_finite(hypotheses), indent=2, allow_nan=False) + "\n")
+    (out / "evidence.json").write_text(json.dumps(_finite(evidence), indent=2, allow_nan=False) + "\n")
     manifest = ExecutionManifest(
         run_id=run_id, kind="analysis", status="succeeded", started_at=started, ended_at=_now(),
         task_definition="Exploratory hypothesis generation from person embeddings and synthetic source data "

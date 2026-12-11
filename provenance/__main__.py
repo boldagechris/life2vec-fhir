@@ -22,10 +22,12 @@ def main() -> None:
     parser.add_argument("command", choices=["list", "export", "validate", "publish", "fetch"])
     parser.add_argument("--inference-run")
     parser.add_argument("--bundle", type=Path)
-    parser.add_argument("--manifests", type=Path, default=Path("var/manifests"))
-    parser.add_argument("--out", type=Path, default=Path("var/fhir"))
+    parser.add_argument("--var", type=Path, default=Path("var"), help="workspace root (manifests, fhir)")
     args = parser.parse_args()
-    store = ManifestStore(args.manifests)
+    store = ManifestStore(args.var / "manifests")
+    if args.command in ("validate", "publish", "fetch") and args.bundle is None:
+        latest = store.find(kind="inference")[-1].run_id  # jobs run serially, so "latest" is unambiguous
+        args.bundle = args.var / "fhir" / latest / "bundle.json"
 
     if args.command == "list":
         for m in store.all():
@@ -33,7 +35,7 @@ def main() -> None:
     elif args.command == "export":
         run_id = args.inference_run or store.find(kind="inference")[-1].run_id
         built = build(resolve(store, run_id), store)
-        out = args.out / run_id
+        out = args.var / "fhir" / run_id
         out.mkdir(parents=True, exist_ok=True)
         (out / "bundle.json").write_text(json.dumps(collection(built.resources, run_id), indent=2))
         (out / "transaction.json").write_text(json.dumps(transaction(built.resources), indent=2))

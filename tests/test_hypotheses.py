@@ -105,6 +105,12 @@ def test_at_least_one_hypothesis_with_all_required_fields(hypotheses):
         assert h["supporting_evidence"]["source_data"]["crude"]["n"] == h["sample_size"]
 
 
+def test_outputs_are_strict_json(lineage_env):
+    for name in ("hypotheses.json", "evidence.json"):
+        json.loads((lineage_env["analysis_dir"] / name).read_text(),
+                   parse_constant=lambda c: pytest.fail(f"{name} contains non-standard JSON constant {c}"))
+
+
 def test_engine_is_deterministic(lineage_env, hypotheses, tmp_path):
     _, again = run(lineage_env["store"], lineage_env["inference_run_id"],
                    AnalysisConfig(n_boot=200, min_cluster_size=10), out_root=tmp_path)
