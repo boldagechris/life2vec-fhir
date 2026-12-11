@@ -66,9 +66,9 @@ Each hypothesis records:
 
 ## FHIR representation
 See `docs/fhir-mapping.md` §6.
-* Source-data statistics are **not** AIAST-labelled and have status `final`. AI-derived findings, hypotheses and the RiskAssessment are AIAST-labelled, have status `preliminary`, and claim the experimental AI-output profiles.
+* Source-data statistics are AIAST-labelled (since the Phase 6 IG review). Their values are computed without AI, but an AI-derived pattern chose the test, and the IG requires the label on every resource "influenced by AI in any way" (G-24). They keep status `final` and carry a note saying so. AI-derived findings, hypotheses and the RiskAssessment are AIAST-labelled, have status `preliminary`, and claim the experimental AI-output profile. AI-derived findings carry the IG's AI Confidence extension with their 95% CI.
 * Hypotheses cite both kinds of evidence through `derivedFrom`.
-* The analysis has two Provenances: a base Provenance for the source statistics and an AI-Provenance for the AI-influenced outputs.
+* The analysis has two AI-Provenances. For the source statistics, the foundation model and the analysis models are `informant` agents and the non-AI engine is the `performer`. For the AI-influenced outputs, both AI systems are `author` agents (the learned clustering and probes are their own AI-Device, G-10) and the engine is the `assembler`.
 
 ## Limitations
 * Exploratory only. Candidate pairs are selected post hoc, so reported q-values understate the true error rate.

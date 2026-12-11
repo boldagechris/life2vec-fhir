@@ -191,3 +191,22 @@ def test_unlabelled_ai_output_without_profile_claim_is_stored(published, built):
     probe = _unlabelled_probe(built, keep_profile_claim=False)
     assert client.put(probe).ok
     assert (t.CS_OBSERVATION_VALUE, "AIAST") not in _labels(client.read("DocumentReference", probe["id"]).body)
+
+
+def test_ig_discovery_query_by_reason_is_not_supported(published, built):
+    """G-29: the IG's example `Provenance?target=…&reason=AIAST` uses a search parameter that neither
+    R4 core nor the IG defines; HAPI rejects it. agent-role (R4 core) finds the same Provenance."""
+    out = key(built.roles["embeddings_doc"])
+    resp = client._request("GET", f"Provenance?target={out}&reason={t.CS_OBSERVATION_VALUE}|AIAST")
+    assert resp.status == 400 and "reason" in json.dumps(resp.issues())
+    found = client.search("Provenance", target=out, **{"agent-role": f"{t.CS_AI_DEVICE_TYPE}|Artificial-Intelligence"})
+    assert key(built.roles["prov_inference"]) in {key(p) for p in found}
+
+
+def test_model_discovery_use_case_3(published, built):
+    """IG use case 3: everything a model touched, from the model alone."""
+    model = key(built.roles["model"])
+    provs = {key(p) for p in client.search("Provenance", agent=model)}
+    assert {key(built.roles["prov_inference"]), key(built.roles["prov_analysis"])} <= provs
+    obs = {key(o) for o in client.search("Observation", device=model, _count=200)}
+    assert {key(o) for o in built.roles["hypotheses"]} <= obs

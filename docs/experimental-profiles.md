@@ -1,14 +1,15 @@
-# Experimental profiles: mandatory, Must Support AIAST label
+# Experimental profiles: enforcing the mandatory AIAST label
 
 > **EXPERIMENTAL.** These profiles are a research proposal of the life2vec-fhir project. They are **not** HL7 artifacts and **not** part of `hl7.fhir.uv.aitransparency`. They are published under the project's `example.org` namespace with `status: draft` and `experimental: true`.
 
 ## Why (gap G-22)
-AI Transparency IG 1.0.0 never constrains `meta.security` on AI-generated resources. The AIAST label is checked in only one place: the AI-Provenance invariant `ai-target-aiast`, which has severity *warning*. As a result:
-* the HL7 validator reports an AI output without AIAST as **conformant**, with a warning;
-* HAPI FHIR **stores** an AI output without AIAST;
-* no Must Support obligation tells receivers to keep or show the label.
+AI Transparency IG 1.0.0 **does** require the label. Its requirements page says: "Any Resource **SHALL** have the code `AIAST` in `.meta.security`", and the Transparency Creator "**SHALL** apply the label to every AI-influenced Resource". (An earlier version of this page said the IG never constrains the label. That was wrong: it was based on the StructureDefinitions alone.)
 
-Must Support on its own would not fix this, because it does not change cardinality (`0..*`). The proposal is to make the label both **required (1..1)** and **Must Support**.
+The gap is **enforcement**. The requirement applies to any resource type, so it is stated in narrative and in no profile. The only machine check is the AI-Provenance invariant `ai-target-aiast`, which has severity *warning*. As a result:
+* the HL7 validator reports an AI output without AIAST as **conformant**, with a warning;
+* HAPI FHIR **stores** an AI output without AIAST.
+
+These profiles make the IG's own SHALL checkable for the three resource types this project produces. Must Support on its own would not do that, because it does not change cardinality (`0..*`). The label is therefore both **required (1..1)** and **Must Support**.
 
 ## What
 Package `life2vec-fhir.experimental#0.1.0`. Source: `adapters/fhir/experimental_profiles.py`. Generated definitions: `fhir/profiles/`.
@@ -29,9 +30,9 @@ R4 cannot express obligations in a machine-readable way, so they are stated in t
 
 | Actor | Obligation | Verified by |
 |---|---|---|
-| Producer | SHALL populate AIAST on every resource an AI model produced or influenced | L1 (this profile), L2-AIAST-COVERED, L2-AIAST-TARGET, L2-AIAST-PROFILE |
+| Producer (the IG's Transparency Creator) | SHALL populate AIAST on every resource an AI model produced or influenced (the IG's own SHALL) | L1 (this profile), L2-AIAST-COVERED, L2-AIAST-TARGET, L2-AIAST-PROFILE |
 | Server | SHALL persist the label unchanged, and SHALL support `_security` search on it | `test_security_labels_survive_storage`, `test_security_search_returns_ai_outputs_only` |
-| Consumer | SHALL display the label wherever the resource is shown | Phase 5 research UI (pending) |
+| Consumer (the IG's Transparency Consumer) | SHALL recognise the label (IG). This project adds: SHALL display it wherever the resource is shown. | Phase 5 research UI (implemented; not yet checked visually) |
 
 ## Build and load
 * `python -m adapters.fhir.experimental_profiles` writes a **byte-reproducible** package to `infrastructure/packages/life2vec-fhir.experimental-0.1.0.tgz` (fixed tar and gzip metadata; SHA-256 `0755c50d…`). `make setup`, `make up` and every validator run rebuild it from source.

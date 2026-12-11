@@ -1,6 +1,6 @@
 {
   "export": {
-    "bundle": "var/fhir/3adaed33-d9a4-4e4a-a673-acf74696ac23/bundle.json",
+    "bundle": "var/fhir/d3c04bef-aefb-458a-b97b-242c3bc2a29f/bundle.json",
     "method": "Method. The ground truth is the manifest of the run that produced the output. Each \u00a77 field is flattened to leaf values. The resources reachable from the output through FHIR references (``graph.trace_back``, origin ``fhir`` only) are then searched for each value, and the leaf is classified by the best place it was found:",
     "summary": {
       "embeddings": {
@@ -42,6 +42,48 @@
           "Output references": "attachment",
           "Output checksum": "convention",
           "Evaluation metrics": "not recorded",
+          "Human involvement": "attachment",
+          "Known limitations": "attachment"
+        }
+      },
+      "source-data statistic (computed without AI; test selected by AI)": {
+        "n_outputs": 9,
+        "identical_across_outputs": true,
+        "chain_complete_via_fhir": true,
+        "fields_by_level": {
+          "structured": 4,
+          "convention": 4,
+          "free-text": 1,
+          "attachment": 14
+        },
+        "values_by_level": {
+          "structured": 0.036,
+          "convention": 0.043,
+          "free-text": 0.014,
+          "attachment": 0.907
+        },
+        "field_levels": {
+          "Run identifier": "convention",
+          "Execution start time": "structured",
+          "Execution end time": "structured",
+          "Model identifier": "structured",
+          "Model version": "structured",
+          "Model checkpoint checksum": "convention",
+          "Git commit": "convention",
+          "Dataset identifier": "free-text",
+          "Dataset version": "attachment",
+          "Dataset checksum": "convention",
+          "Preprocessing version": "attachment",
+          "Token vocabulary version": "attachment",
+          "Input references": "attachment",
+          "Task definition": "attachment",
+          "Model parameters": "attachment",
+          "Random seed": "attachment",
+          "Software dependencies": "attachment",
+          "Execution environment": "attachment",
+          "Output references": "attachment",
+          "Output checksum": "attachment",
+          "Evaluation metrics": "attachment",
           "Human involvement": "attachment",
           "Known limitations": "attachment"
         }
@@ -312,60 +354,70 @@
     },
     "example_output_per_category": {
       "embeddings": {
-        "output": "DocumentReference/l2vf-f6e2170c-2ce3-58b4-b07d-8d12d892f14b",
+        "output": "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912",
         "category": "embeddings",
-        "producing_run": "3adaed33-d9a4-4e4a-a673-acf74696ac23",
+        "producing_run": "d3c04bef-aefb-458a-b97b-242c3bc2a29f",
         "trace_size": 18,
         "unresolved_on_trace": [],
         "chain": [
           {
             "step": "Inference execution (manifest)",
-            "resource": "DocumentReference/l2vf-7b04ade3-3437-5bb4-8af4-10681969c63c",
+            "resource": "DocumentReference/l2vf-6fbacecf-96cd-53b7-96c6-7e7a061f00d8",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Inference Provenance",
-            "resource": "Provenance/l2vf-a6ad67be-618d-5920-980e-a311d239c7a7",
+            "resource": "Provenance/l2vf-fe5a148b-cdb0-5f11-b76d-eb7b6d0635b1",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Model (AI-Device, identifies the checkpoint by SHA-256)",
             "resource": "Device/l2vf-f0eebe54-80d3-5205-b528-800a5495b1f3",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Model card",
             "resource": "DocumentReference/l2vf-c51e4ee8-8d7d-5375-80e9-b9dbdfcacff1",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Training execution (manifest)",
-            "resource": "DocumentReference/l2vf-182d772b-34b2-5170-9ad1-28a90b317c57",
+            "resource": "DocumentReference/l2vf-32bd387a-ad3d-54a5-937d-7a406fad035d",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Training Provenance",
-            "resource": "Provenance/l2vf-f032acd5-9423-56b7-927d-7896bf1b90d0",
+            "resource": "Provenance/l2vf-2afe9821-9bac-5f7b-bb49-5530d052e07f",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Training dataset (dataset manifest)",
-            "resource": "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1",
+            "resource": "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Source data documentation (data-generation manifest)",
-            "resource": "DocumentReference/l2vf-ff080a19-4e9d-5d3d-badd-bb1a715d1993",
+            "resource": "DocumentReference/l2vf-647dc91e-f9f2-50e7-9559-95177a0e0680",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Preprocessing and tokenisation specification",
-            "resource": "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92",
+            "resource": "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Preprocessing execution (manifest)",
-            "resource": "DocumentReference/l2vf-c50ca567-e651-5307-bf99-b7b0716f8c98",
+            "resource": "DocumentReference/l2vf-99b809cd-54be-5cb2-a9b0-a16aea7a0c81",
+            "applicable": true,
             "reachable_via_fhir": true
           }
         ],
@@ -384,8 +436,8 @@
               "run_id": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-7b04ade3-3437-5bb4-8af4-10681969c63c.identifier[0].value",
-                  "DocumentReference/l2vf-f6e2170c-2ce3-58b4-b07d-8d12d892f14b.identifier[0].value"
+                  "DocumentReference/l2vf-6fbacecf-96cd-53b7-96c6-7e7a061f00d8.identifier[0].value",
+                  "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912.identifier[0].value"
                 ]
               }
             }
@@ -404,7 +456,7 @@
               "started_at": {
                 "level": "structured",
                 "where": [
-                  "Provenance/l2vf-a6ad67be-618d-5920-980e-a311d239c7a7.occurredPeriod.start"
+                  "Provenance/l2vf-fe5a148b-cdb0-5f11-b76d-eb7b6d0635b1.occurredPeriod.start"
                 ]
               }
             }
@@ -423,9 +475,9 @@
               "ended_at": {
                 "level": "structured",
                 "where": [
-                  "DocumentReference/l2vf-7b04ade3-3437-5bb4-8af4-10681969c63c.date",
-                  "DocumentReference/l2vf-f6e2170c-2ce3-58b4-b07d-8d12d892f14b.date",
-                  "Provenance/l2vf-a6ad67be-618d-5920-980e-a311d239c7a7.occurredPeriod.end"
+                  "DocumentReference/l2vf-6fbacecf-96cd-53b7-96c6-7e7a061f00d8.date",
+                  "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912.date",
+                  "Provenance/l2vf-fe5a148b-cdb0-5f11-b76d-eb7b6d0635b1.occurredPeriod.end"
                 ]
               }
             }
@@ -503,7 +555,7 @@
               "code.git_commit": {
                 "level": "structured",
                 "where": [
-                  "Device/l2vf-189963aa-2dde-5949-97a5-7ba476534ddf.version[0].value"
+                  "Device/l2vf-e437d8e2-8523-5406-935b-29c6af0837e6.version[0].value"
                 ]
               },
               "code.upstream.commit": {
@@ -528,8 +580,8 @@
               "dataset.dataset_id": {
                 "level": "free-text",
                 "where": [
-                  "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1.description",
-                  "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1.text.div",
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.description",
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.text.div",
                   "ResearchStudy/l2vf-ab6cfc2c-18f0-521d-a3cd-3f2b3f43c77f.text.div"
                 ]
               }
@@ -561,7 +613,7 @@
               "dataset.checksum_sha256": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1.identifier[0].value"
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.identifier[0].value"
                 ]
               }
             }
@@ -594,14 +646,14 @@
               "token_vocabulary.preprocessing_id": {
                 "level": "free-text",
                 "where": [
-                  "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92.description",
-                  "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92.text.div"
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.description",
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.text.div"
                 ]
               },
               "token_vocabulary.sha256": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92.identifier[0].value"
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.identifier[0].value"
                 ]
               }
             }
@@ -621,7 +673,7 @@
               "inputs.preprocessing_run_id": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-c50ca567-e651-5307-bf99-b7b0716f8c98.identifier[0].value"
+                  "DocumentReference/l2vf-99b809cd-54be-5cb2-a9b0-a16aea7a0c81.identifier[0].value"
                 ]
               }
             }
@@ -701,7 +753,7 @@
               "outputs.embeddings.sha256": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-f6e2170c-2ce3-58b4-b07d-8d12d892f14b.identifier[1].value"
+                  "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912.identifier[1].value"
                 ]
               }
             }
@@ -720,7 +772,7 @@
               "output_checksums.embeddings.npz": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-f6e2170c-2ce3-58b4-b07d-8d12d892f14b.identifier[1].value"
+                  "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912.identifier[1].value"
                 ]
               }
             }
@@ -863,66 +915,77 @@
           }
         }
       },
-      "AI-derived finding": {
-        "output": "Observation/l2vf-feca999c-5ec9-5370-b442-717ece58117e",
-        "category": "AI-derived finding",
-        "producing_run": "7ad4b8db-5673-457c-a014-462975167cb1",
-        "trace_size": 22,
+      "source-data statistic (computed without AI; test selected by AI)": {
+        "output": "Observation/l2vf-0ed77271-cf53-526e-956c-39f13e4947d1",
+        "category": "source-data statistic (computed without AI; test selected by AI)",
+        "producing_run": "00cef2a2-3216-4579-af3c-1b6c73e54a30",
+        "trace_size": 19,
         "unresolved_on_trace": [],
         "chain": [
           {
             "step": "Analysis execution (manifest)",
-            "resource": "DocumentReference/l2vf-02a024d6-8cd2-5b6c-95cd-14dcc93c3461",
+            "resource": "DocumentReference/l2vf-a2b792e0-75a9-54d1-92a8-845aa8b5f1c9",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Inference execution (manifest)",
-            "resource": "DocumentReference/l2vf-7b04ade3-3437-5bb4-8af4-10681969c63c",
-            "reachable_via_fhir": true
+            "resource": "DocumentReference/l2vf-6fbacecf-96cd-53b7-96c6-7e7a061f00d8",
+            "applicable": false,
+            "reachable_via_fhir": false
           },
           {
             "step": "Inference Provenance",
-            "resource": "Provenance/l2vf-a6ad67be-618d-5920-980e-a311d239c7a7",
-            "reachable_via_fhir": true
+            "resource": "Provenance/l2vf-fe5a148b-cdb0-5f11-b76d-eb7b6d0635b1",
+            "applicable": false,
+            "reachable_via_fhir": false
           },
           {
             "step": "Model (AI-Device, identifies the checkpoint by SHA-256)",
             "resource": "Device/l2vf-f0eebe54-80d3-5205-b528-800a5495b1f3",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Model card",
             "resource": "DocumentReference/l2vf-c51e4ee8-8d7d-5375-80e9-b9dbdfcacff1",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Training execution (manifest)",
-            "resource": "DocumentReference/l2vf-182d772b-34b2-5170-9ad1-28a90b317c57",
+            "resource": "DocumentReference/l2vf-32bd387a-ad3d-54a5-937d-7a406fad035d",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Training Provenance",
-            "resource": "Provenance/l2vf-f032acd5-9423-56b7-927d-7896bf1b90d0",
+            "resource": "Provenance/l2vf-2afe9821-9bac-5f7b-bb49-5530d052e07f",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Training dataset (dataset manifest)",
-            "resource": "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1",
+            "resource": "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Source data documentation (data-generation manifest)",
-            "resource": "DocumentReference/l2vf-ff080a19-4e9d-5d3d-badd-bb1a715d1993",
+            "resource": "DocumentReference/l2vf-647dc91e-f9f2-50e7-9559-95177a0e0680",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Preprocessing and tokenisation specification",
-            "resource": "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92",
+            "resource": "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Preprocessing execution (manifest)",
-            "resource": "DocumentReference/l2vf-c50ca567-e651-5307-bf99-b7b0716f8c98",
+            "resource": "DocumentReference/l2vf-99b809cd-54be-5cb2-a9b0-a16aea7a0c81",
+            "applicable": true,
             "reachable_via_fhir": true
           }
         ],
@@ -941,7 +1004,7 @@
               "run_id": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-02a024d6-8cd2-5b6c-95cd-14dcc93c3461.identifier[0].value"
+                  "DocumentReference/l2vf-a2b792e0-75a9-54d1-92a8-845aa8b5f1c9.identifier[0].value"
                 ]
               }
             }
@@ -960,7 +1023,7 @@
               "started_at": {
                 "level": "structured",
                 "where": [
-                  "Provenance/l2vf-dc0a8cf8-3bbc-5c48-82fd-e76c78f18c04.occurredPeriod.start"
+                  "Provenance/l2vf-c33dc40e-7d96-52fa-9317-1e1bc2964f83.occurredPeriod.start"
                 ]
               }
             }
@@ -979,9 +1042,9 @@
               "ended_at": {
                 "level": "structured",
                 "where": [
-                  "DocumentReference/l2vf-02a024d6-8cd2-5b6c-95cd-14dcc93c3461.date",
-                  "Provenance/l2vf-dc0a8cf8-3bbc-5c48-82fd-e76c78f18c04.occurredPeriod.end",
-                  "Provenance/l2vf-dc0a8cf8-3bbc-5c48-82fd-e76c78f18c04.recorded"
+                  "DocumentReference/l2vf-a2b792e0-75a9-54d1-92a8-845aa8b5f1c9.date",
+                  "Provenance/l2vf-c33dc40e-7d96-52fa-9317-1e1bc2964f83.occurredPeriod.end",
+                  "Provenance/l2vf-c33dc40e-7d96-52fa-9317-1e1bc2964f83.recorded"
                 ]
               }
             }
@@ -1059,7 +1122,7 @@
               "code.git_commit": {
                 "level": "structured",
                 "where": [
-                  "Device/l2vf-189963aa-2dde-5949-97a5-7ba476534ddf.version[0].value"
+                  "Device/l2vf-e437d8e2-8523-5406-935b-29c6af0837e6.version[0].value"
                 ]
               },
               "code.upstream.commit": {
@@ -1084,9 +1147,8 @@
               "dataset.dataset_id": {
                 "level": "free-text",
                 "where": [
-                  "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1.description",
-                  "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1.text.div",
-                  "ResearchStudy/l2vf-ab6cfc2c-18f0-521d-a3cd-3f2b3f43c77f.text.div"
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.description",
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.text.div"
                 ]
               }
             }
@@ -1117,7 +1179,7 @@
               "dataset.checksum_sha256": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1.identifier[0].value"
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.identifier[0].value"
                 ]
               }
             }
@@ -1150,14 +1212,568 @@
               "token_vocabulary.preprocessing_id": {
                 "level": "free-text",
                 "where": [
-                  "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92.description",
-                  "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92.text.div"
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.description",
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.text.div"
                 ]
               },
               "token_vocabulary.sha256": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92.identifier[0].value"
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.identifier[0].value"
+                ]
+              }
+            }
+          },
+          {
+            "field": "Input references",
+            "manifest_keys": [
+              "inputs"
+            ],
+            "n_values": 4,
+            "level": "attachment",
+            "counts": {
+              "convention": 1,
+              "attachment": 3
+            },
+            "values": {
+              "inputs.preprocessing_run_id": {
+                "level": "convention",
+                "where": [
+                  "DocumentReference/l2vf-99b809cd-54be-5cb2-a9b0-a16aea7a0c81.identifier[0].value"
+                ]
+              }
+            }
+          },
+          {
+            "field": "Task definition",
+            "manifest_keys": [
+              "task_definition"
+            ],
+            "n_values": 1,
+            "level": "attachment",
+            "counts": {
+              "attachment": 1
+            },
+            "values": {}
+          },
+          {
+            "field": "Model parameters",
+            "manifest_keys": [
+              "parameters"
+            ],
+            "n_values": 10,
+            "level": "attachment",
+            "counts": {
+              "attachment": 10
+            },
+            "values": {}
+          },
+          {
+            "field": "Random seed",
+            "manifest_keys": [
+              "random_seed"
+            ],
+            "n_values": 1,
+            "level": "attachment",
+            "counts": {
+              "attachment": 1
+            },
+            "values": {}
+          },
+          {
+            "field": "Software dependencies",
+            "manifest_keys": [
+              "dependencies"
+            ],
+            "n_values": 82,
+            "level": "attachment",
+            "counts": {
+              "attachment": 82
+            },
+            "values": {}
+          },
+          {
+            "field": "Execution environment",
+            "manifest_keys": [
+              "environment"
+            ],
+            "n_values": 8,
+            "level": "attachment",
+            "counts": {
+              "attachment": 8
+            },
+            "values": {}
+          },
+          {
+            "field": "Output references",
+            "manifest_keys": [
+              "outputs"
+            ],
+            "n_values": 3,
+            "level": "attachment",
+            "counts": {
+              "attachment": 3
+            },
+            "values": {}
+          },
+          {
+            "field": "Output checksum",
+            "manifest_keys": [
+              "output_checksums"
+            ],
+            "n_values": 2,
+            "level": "attachment",
+            "counts": {
+              "attachment": 2
+            },
+            "values": {}
+          },
+          {
+            "field": "Evaluation metrics",
+            "manifest_keys": [
+              "metrics"
+            ],
+            "n_values": 9,
+            "level": "attachment",
+            "counts": {
+              "attachment": 9
+            },
+            "values": {}
+          },
+          {
+            "field": "Human involvement",
+            "manifest_keys": [
+              "human_involvement"
+            ],
+            "n_values": 1,
+            "level": "attachment",
+            "counts": {
+              "attachment": 1
+            },
+            "values": {}
+          },
+          {
+            "field": "Known limitations",
+            "manifest_keys": [
+              "limitations"
+            ],
+            "n_values": 4,
+            "level": "attachment",
+            "counts": {
+              "attachment": 4
+            },
+            "values": {}
+          }
+        ],
+        "lineage": {
+          "training": {
+            "Run identifier": "convention",
+            "Execution start time": "structured",
+            "Execution end time": "structured",
+            "Model identifier": "structured",
+            "Model version": "structured",
+            "Model checkpoint checksum": "convention",
+            "Git commit": "convention",
+            "Dataset identifier": "free-text",
+            "Dataset version": "attachment",
+            "Dataset checksum": "convention",
+            "Preprocessing version": "attachment",
+            "Token vocabulary version": "attachment",
+            "Input references": "attachment",
+            "Task definition": "attachment",
+            "Model parameters": "attachment",
+            "Random seed": "attachment",
+            "Software dependencies": "attachment",
+            "Execution environment": "attachment",
+            "Output references": "attachment",
+            "Output checksum": "convention",
+            "Evaluation metrics": "attachment",
+            "Human involvement": "attachment",
+            "Known limitations": "attachment"
+          },
+          "preprocessing": {
+            "Run identifier": "convention",
+            "Execution start time": "structured",
+            "Execution end time": "structured",
+            "Model identifier": "not recorded",
+            "Model version": "not recorded",
+            "Model checkpoint checksum": "not recorded",
+            "Git commit": "convention",
+            "Dataset identifier": "free-text",
+            "Dataset version": "attachment",
+            "Dataset checksum": "convention",
+            "Preprocessing version": "attachment",
+            "Token vocabulary version": "attachment",
+            "Input references": "convention",
+            "Task definition": "attachment",
+            "Model parameters": "attachment",
+            "Random seed": "attachment",
+            "Software dependencies": "attachment",
+            "Execution environment": "attachment",
+            "Output references": "attachment",
+            "Output checksum": "convention",
+            "Evaluation metrics": "not recorded",
+            "Human involvement": "attachment",
+            "Known limitations": "not recorded"
+          },
+          "data-generation": {
+            "Run identifier": "convention",
+            "Execution start time": "structured",
+            "Execution end time": "structured",
+            "Model identifier": "not recorded",
+            "Model version": "not recorded",
+            "Model checkpoint checksum": "not recorded",
+            "Git commit": "convention",
+            "Dataset identifier": "free-text",
+            "Dataset version": "attachment",
+            "Dataset checksum": "convention",
+            "Preprocessing version": "not recorded",
+            "Token vocabulary version": "not recorded",
+            "Input references": "not recorded",
+            "Task definition": "attachment",
+            "Model parameters": "attachment",
+            "Random seed": "attachment",
+            "Software dependencies": "attachment",
+            "Execution environment": "attachment",
+            "Output references": "attachment",
+            "Output checksum": "attachment",
+            "Evaluation metrics": "not recorded",
+            "Human involvement": "attachment",
+            "Known limitations": "attachment"
+          },
+          "evaluation": {
+            "Run identifier": "convention",
+            "Execution start time": "attachment",
+            "Execution end time": "structured",
+            "Model identifier": "structured",
+            "Model version": "structured",
+            "Model checkpoint checksum": "convention",
+            "Git commit": "convention",
+            "Dataset identifier": "free-text",
+            "Dataset version": "attachment",
+            "Dataset checksum": "convention",
+            "Preprocessing version": "attachment",
+            "Token vocabulary version": "attachment",
+            "Input references": "convention",
+            "Task definition": "attachment",
+            "Model parameters": "attachment",
+            "Random seed": "attachment",
+            "Software dependencies": "attachment",
+            "Execution environment": "attachment",
+            "Output references": "not recorded",
+            "Output checksum": "not recorded",
+            "Evaluation metrics": "attachment",
+            "Human involvement": "attachment",
+            "Known limitations": "attachment"
+          }
+        }
+      },
+      "AI-derived finding": {
+        "output": "Observation/l2vf-a6a11ac6-702e-5823-8eba-8fbe13074944",
+        "category": "AI-derived finding",
+        "producing_run": "00cef2a2-3216-4579-af3c-1b6c73e54a30",
+        "trace_size": 23,
+        "unresolved_on_trace": [],
+        "chain": [
+          {
+            "step": "Analysis execution (manifest)",
+            "resource": "DocumentReference/l2vf-a2b792e0-75a9-54d1-92a8-845aa8b5f1c9",
+            "applicable": true,
+            "reachable_via_fhir": true
+          },
+          {
+            "step": "Inference execution (manifest)",
+            "resource": "DocumentReference/l2vf-6fbacecf-96cd-53b7-96c6-7e7a061f00d8",
+            "applicable": true,
+            "reachable_via_fhir": true
+          },
+          {
+            "step": "Inference Provenance",
+            "resource": "Provenance/l2vf-fe5a148b-cdb0-5f11-b76d-eb7b6d0635b1",
+            "applicable": true,
+            "reachable_via_fhir": true
+          },
+          {
+            "step": "Model (AI-Device, identifies the checkpoint by SHA-256)",
+            "resource": "Device/l2vf-f0eebe54-80d3-5205-b528-800a5495b1f3",
+            "applicable": true,
+            "reachable_via_fhir": true
+          },
+          {
+            "step": "Model card",
+            "resource": "DocumentReference/l2vf-c51e4ee8-8d7d-5375-80e9-b9dbdfcacff1",
+            "applicable": true,
+            "reachable_via_fhir": true
+          },
+          {
+            "step": "Training execution (manifest)",
+            "resource": "DocumentReference/l2vf-32bd387a-ad3d-54a5-937d-7a406fad035d",
+            "applicable": true,
+            "reachable_via_fhir": true
+          },
+          {
+            "step": "Training Provenance",
+            "resource": "Provenance/l2vf-2afe9821-9bac-5f7b-bb49-5530d052e07f",
+            "applicable": true,
+            "reachable_via_fhir": true
+          },
+          {
+            "step": "Training dataset (dataset manifest)",
+            "resource": "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896",
+            "applicable": true,
+            "reachable_via_fhir": true
+          },
+          {
+            "step": "Source data documentation (data-generation manifest)",
+            "resource": "DocumentReference/l2vf-647dc91e-f9f2-50e7-9559-95177a0e0680",
+            "applicable": true,
+            "reachable_via_fhir": true
+          },
+          {
+            "step": "Preprocessing and tokenisation specification",
+            "resource": "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385",
+            "applicable": true,
+            "reachable_via_fhir": true
+          },
+          {
+            "step": "Preprocessing execution (manifest)",
+            "resource": "DocumentReference/l2vf-99b809cd-54be-5cb2-a9b0-a16aea7a0c81",
+            "applicable": true,
+            "reachable_via_fhir": true
+          }
+        ],
+        "fields": [
+          {
+            "field": "Run identifier",
+            "manifest_keys": [
+              "run_id"
+            ],
+            "n_values": 1,
+            "level": "convention",
+            "counts": {
+              "convention": 1
+            },
+            "values": {
+              "run_id": {
+                "level": "convention",
+                "where": [
+                  "DocumentReference/l2vf-a2b792e0-75a9-54d1-92a8-845aa8b5f1c9.identifier[0].value"
+                ]
+              }
+            }
+          },
+          {
+            "field": "Execution start time",
+            "manifest_keys": [
+              "started_at"
+            ],
+            "n_values": 1,
+            "level": "structured",
+            "counts": {
+              "structured": 1
+            },
+            "values": {
+              "started_at": {
+                "level": "structured",
+                "where": [
+                  "Provenance/l2vf-12a031cc-3ecc-5c4d-887f-cb4312911036.occurredPeriod.start"
+                ]
+              }
+            }
+          },
+          {
+            "field": "Execution end time",
+            "manifest_keys": [
+              "ended_at"
+            ],
+            "n_values": 1,
+            "level": "structured",
+            "counts": {
+              "structured": 1
+            },
+            "values": {
+              "ended_at": {
+                "level": "structured",
+                "where": [
+                  "DocumentReference/l2vf-a2b792e0-75a9-54d1-92a8-845aa8b5f1c9.date",
+                  "Provenance/l2vf-12a031cc-3ecc-5c4d-887f-cb4312911036.occurredPeriod.end",
+                  "Provenance/l2vf-12a031cc-3ecc-5c4d-887f-cb4312911036.recorded"
+                ]
+              }
+            }
+          },
+          {
+            "field": "Model identifier",
+            "manifest_keys": [
+              "model.model_id"
+            ],
+            "n_values": 1,
+            "level": "structured",
+            "counts": {
+              "structured": 1
+            },
+            "values": {
+              "model.model_id": {
+                "level": "structured",
+                "where": [
+                  "Device/l2vf-f0eebe54-80d3-5205-b528-800a5495b1f3.deviceName[0].name"
+                ]
+              }
+            }
+          },
+          {
+            "field": "Model version",
+            "manifest_keys": [
+              "model.version"
+            ],
+            "n_values": 1,
+            "level": "structured",
+            "counts": {
+              "structured": 1
+            },
+            "values": {
+              "model.version": {
+                "level": "structured",
+                "where": [
+                  "Device/l2vf-f0eebe54-80d3-5205-b528-800a5495b1f3.deviceName[1].name"
+                ]
+              }
+            }
+          },
+          {
+            "field": "Model checkpoint checksum",
+            "manifest_keys": [
+              "model.checkpoint_sha256"
+            ],
+            "n_values": 1,
+            "level": "convention",
+            "counts": {
+              "convention": 1
+            },
+            "values": {
+              "model.checkpoint_sha256": {
+                "level": "convention",
+                "where": [
+                  "Device/l2vf-f0eebe54-80d3-5205-b528-800a5495b1f3.identifier[1].value"
+                ]
+              }
+            }
+          },
+          {
+            "field": "Git commit",
+            "manifest_keys": [
+              "code.git_commit",
+              "code.upstream.commit"
+            ],
+            "n_values": 2,
+            "level": "convention",
+            "counts": {
+              "structured": 1,
+              "convention": 1
+            },
+            "values": {
+              "code.git_commit": {
+                "level": "structured",
+                "where": [
+                  "Device/l2vf-e437d8e2-8523-5406-935b-29c6af0837e6.version[0].value"
+                ]
+              },
+              "code.upstream.commit": {
+                "level": "convention",
+                "where": [
+                  "Device/l2vf-f0eebe54-80d3-5205-b528-800a5495b1f3.version[1].value"
+                ]
+              }
+            }
+          },
+          {
+            "field": "Dataset identifier",
+            "manifest_keys": [
+              "dataset.dataset_id"
+            ],
+            "n_values": 1,
+            "level": "free-text",
+            "counts": {
+              "free-text": 1
+            },
+            "values": {
+              "dataset.dataset_id": {
+                "level": "free-text",
+                "where": [
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.description",
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.text.div",
+                  "ResearchStudy/l2vf-ab6cfc2c-18f0-521d-a3cd-3f2b3f43c77f.text.div"
+                ]
+              }
+            }
+          },
+          {
+            "field": "Dataset version",
+            "manifest_keys": [
+              "dataset.version"
+            ],
+            "n_values": 1,
+            "level": "attachment",
+            "counts": {
+              "attachment": 1
+            },
+            "values": {}
+          },
+          {
+            "field": "Dataset checksum",
+            "manifest_keys": [
+              "dataset.checksum_sha256"
+            ],
+            "n_values": 1,
+            "level": "convention",
+            "counts": {
+              "convention": 1
+            },
+            "values": {
+              "dataset.checksum_sha256": {
+                "level": "convention",
+                "where": [
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.identifier[0].value"
+                ]
+              }
+            }
+          },
+          {
+            "field": "Preprocessing version",
+            "manifest_keys": [
+              "preprocessing_version"
+            ],
+            "n_values": 1,
+            "level": "attachment",
+            "counts": {
+              "attachment": 1
+            },
+            "values": {}
+          },
+          {
+            "field": "Token vocabulary version",
+            "manifest_keys": [
+              "token_vocabulary"
+            ],
+            "n_values": 3,
+            "level": "attachment",
+            "counts": {
+              "convention": 1,
+              "free-text": 1,
+              "attachment": 1
+            },
+            "values": {
+              "token_vocabulary.preprocessing_id": {
+                "level": "free-text",
+                "where": [
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.description",
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.text.div"
+                ]
+              },
+              "token_vocabulary.sha256": {
+                "level": "convention",
+                "where": [
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.identifier[0].value"
                 ]
               }
             }
@@ -1177,20 +1793,20 @@
               "inputs.embeddings.sha256": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-f6e2170c-2ce3-58b4-b07d-8d12d892f14b.identifier[1].value"
+                  "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912.identifier[1].value"
                 ]
               },
               "inputs.inference_run_id": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-7b04ade3-3437-5bb4-8af4-10681969c63c.identifier[0].value",
-                  "DocumentReference/l2vf-f6e2170c-2ce3-58b4-b07d-8d12d892f14b.identifier[0].value"
+                  "DocumentReference/l2vf-6fbacecf-96cd-53b7-96c6-7e7a061f00d8.identifier[0].value",
+                  "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912.identifier[0].value"
                 ]
               },
               "inputs.preprocessing_run_id": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-c50ca567-e651-5307-bf99-b7b0716f8c98.identifier[0].value"
+                  "DocumentReference/l2vf-99b809cd-54be-5cb2-a9b0-a16aea7a0c81.identifier[0].value"
                 ]
               }
             }
@@ -1420,65 +2036,76 @@
         }
       },
       "candidate research hypothesis (exploratory, not validated)": {
-        "output": "Observation/l2vf-5326a7a2-48ad-59d5-a9b0-32bb097a2368",
+        "output": "Observation/l2vf-44b96a8c-69a9-5729-96ea-6acea08b1b95",
         "category": "candidate research hypothesis (exploratory, not validated)",
-        "producing_run": "7ad4b8db-5673-457c-a014-462975167cb1",
-        "trace_size": 25,
+        "producing_run": "00cef2a2-3216-4579-af3c-1b6c73e54a30",
+        "trace_size": 26,
         "unresolved_on_trace": [],
         "chain": [
           {
             "step": "Analysis execution (manifest)",
-            "resource": "DocumentReference/l2vf-02a024d6-8cd2-5b6c-95cd-14dcc93c3461",
+            "resource": "DocumentReference/l2vf-a2b792e0-75a9-54d1-92a8-845aa8b5f1c9",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Inference execution (manifest)",
-            "resource": "DocumentReference/l2vf-7b04ade3-3437-5bb4-8af4-10681969c63c",
+            "resource": "DocumentReference/l2vf-6fbacecf-96cd-53b7-96c6-7e7a061f00d8",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Inference Provenance",
-            "resource": "Provenance/l2vf-a6ad67be-618d-5920-980e-a311d239c7a7",
+            "resource": "Provenance/l2vf-fe5a148b-cdb0-5f11-b76d-eb7b6d0635b1",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Model (AI-Device, identifies the checkpoint by SHA-256)",
             "resource": "Device/l2vf-f0eebe54-80d3-5205-b528-800a5495b1f3",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Model card",
             "resource": "DocumentReference/l2vf-c51e4ee8-8d7d-5375-80e9-b9dbdfcacff1",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Training execution (manifest)",
-            "resource": "DocumentReference/l2vf-182d772b-34b2-5170-9ad1-28a90b317c57",
+            "resource": "DocumentReference/l2vf-32bd387a-ad3d-54a5-937d-7a406fad035d",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Training Provenance",
-            "resource": "Provenance/l2vf-f032acd5-9423-56b7-927d-7896bf1b90d0",
+            "resource": "Provenance/l2vf-2afe9821-9bac-5f7b-bb49-5530d052e07f",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Training dataset (dataset manifest)",
-            "resource": "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1",
+            "resource": "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Source data documentation (data-generation manifest)",
-            "resource": "DocumentReference/l2vf-ff080a19-4e9d-5d3d-badd-bb1a715d1993",
+            "resource": "DocumentReference/l2vf-647dc91e-f9f2-50e7-9559-95177a0e0680",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Preprocessing and tokenisation specification",
-            "resource": "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92",
+            "resource": "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Preprocessing execution (manifest)",
-            "resource": "DocumentReference/l2vf-c50ca567-e651-5307-bf99-b7b0716f8c98",
+            "resource": "DocumentReference/l2vf-99b809cd-54be-5cb2-a9b0-a16aea7a0c81",
+            "applicable": true,
             "reachable_via_fhir": true
           }
         ],
@@ -1497,7 +2124,7 @@
               "run_id": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-02a024d6-8cd2-5b6c-95cd-14dcc93c3461.identifier[0].value"
+                  "DocumentReference/l2vf-a2b792e0-75a9-54d1-92a8-845aa8b5f1c9.identifier[0].value"
                 ]
               }
             }
@@ -1516,8 +2143,8 @@
               "started_at": {
                 "level": "structured",
                 "where": [
-                  "Provenance/l2vf-dc0a8cf8-3bbc-5c48-82fd-e76c78f18c04.occurredPeriod.start",
-                  "Provenance/l2vf-ff685e94-811e-5c12-b570-f2a4f387c4f0.occurredPeriod.start"
+                  "Provenance/l2vf-12a031cc-3ecc-5c4d-887f-cb4312911036.occurredPeriod.start",
+                  "Provenance/l2vf-c33dc40e-7d96-52fa-9317-1e1bc2964f83.occurredPeriod.start"
                 ]
               }
             }
@@ -1536,9 +2163,9 @@
               "ended_at": {
                 "level": "structured",
                 "where": [
-                  "DocumentReference/l2vf-02a024d6-8cd2-5b6c-95cd-14dcc93c3461.date",
-                  "Provenance/l2vf-dc0a8cf8-3bbc-5c48-82fd-e76c78f18c04.occurredPeriod.end",
-                  "Provenance/l2vf-dc0a8cf8-3bbc-5c48-82fd-e76c78f18c04.recorded"
+                  "DocumentReference/l2vf-a2b792e0-75a9-54d1-92a8-845aa8b5f1c9.date",
+                  "Provenance/l2vf-12a031cc-3ecc-5c4d-887f-cb4312911036.occurredPeriod.end",
+                  "Provenance/l2vf-12a031cc-3ecc-5c4d-887f-cb4312911036.recorded"
                 ]
               }
             }
@@ -1616,7 +2243,7 @@
               "code.git_commit": {
                 "level": "structured",
                 "where": [
-                  "Device/l2vf-189963aa-2dde-5949-97a5-7ba476534ddf.version[0].value"
+                  "Device/l2vf-e437d8e2-8523-5406-935b-29c6af0837e6.version[0].value"
                 ]
               },
               "code.upstream.commit": {
@@ -1641,8 +2268,8 @@
               "dataset.dataset_id": {
                 "level": "free-text",
                 "where": [
-                  "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1.description",
-                  "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1.text.div",
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.description",
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.text.div",
                   "ResearchStudy/l2vf-ab6cfc2c-18f0-521d-a3cd-3f2b3f43c77f.text.div"
                 ]
               }
@@ -1674,7 +2301,7 @@
               "dataset.checksum_sha256": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1.identifier[0].value"
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.identifier[0].value"
                 ]
               }
             }
@@ -1707,14 +2334,14 @@
               "token_vocabulary.preprocessing_id": {
                 "level": "free-text",
                 "where": [
-                  "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92.description",
-                  "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92.text.div"
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.description",
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.text.div"
                 ]
               },
               "token_vocabulary.sha256": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92.identifier[0].value"
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.identifier[0].value"
                 ]
               }
             }
@@ -1734,20 +2361,20 @@
               "inputs.embeddings.sha256": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-f6e2170c-2ce3-58b4-b07d-8d12d892f14b.identifier[1].value"
+                  "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912.identifier[1].value"
                 ]
               },
               "inputs.inference_run_id": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-7b04ade3-3437-5bb4-8af4-10681969c63c.identifier[0].value",
-                  "DocumentReference/l2vf-f6e2170c-2ce3-58b4-b07d-8d12d892f14b.identifier[0].value"
+                  "DocumentReference/l2vf-6fbacecf-96cd-53b7-96c6-7e7a061f00d8.identifier[0].value",
+                  "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912.identifier[0].value"
                 ]
               },
               "inputs.preprocessing_run_id": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-c50ca567-e651-5307-bf99-b7b0716f8c98.identifier[0].value"
+                  "DocumentReference/l2vf-99b809cd-54be-5cb2-a9b0-a16aea7a0c81.identifier[0].value"
                 ]
               }
             }
@@ -1977,65 +2604,76 @@
         }
       },
       "RiskAssessment": {
-        "output": "RiskAssessment/l2vf-97cc2066-b0ea-5a92-97b2-aaf42f433650",
+        "output": "RiskAssessment/l2vf-9095ab5f-fe87-5fad-beea-591a3fbde48b",
         "category": "RiskAssessment",
-        "producing_run": "7ad4b8db-5673-457c-a014-462975167cb1",
-        "trace_size": 23,
+        "producing_run": "00cef2a2-3216-4579-af3c-1b6c73e54a30",
+        "trace_size": 24,
         "unresolved_on_trace": [],
         "chain": [
           {
             "step": "Analysis execution (manifest)",
-            "resource": "DocumentReference/l2vf-02a024d6-8cd2-5b6c-95cd-14dcc93c3461",
+            "resource": "DocumentReference/l2vf-a2b792e0-75a9-54d1-92a8-845aa8b5f1c9",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Inference execution (manifest)",
-            "resource": "DocumentReference/l2vf-7b04ade3-3437-5bb4-8af4-10681969c63c",
+            "resource": "DocumentReference/l2vf-6fbacecf-96cd-53b7-96c6-7e7a061f00d8",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Inference Provenance",
-            "resource": "Provenance/l2vf-a6ad67be-618d-5920-980e-a311d239c7a7",
+            "resource": "Provenance/l2vf-fe5a148b-cdb0-5f11-b76d-eb7b6d0635b1",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Model (AI-Device, identifies the checkpoint by SHA-256)",
             "resource": "Device/l2vf-f0eebe54-80d3-5205-b528-800a5495b1f3",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Model card",
             "resource": "DocumentReference/l2vf-c51e4ee8-8d7d-5375-80e9-b9dbdfcacff1",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Training execution (manifest)",
-            "resource": "DocumentReference/l2vf-182d772b-34b2-5170-9ad1-28a90b317c57",
+            "resource": "DocumentReference/l2vf-32bd387a-ad3d-54a5-937d-7a406fad035d",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Training Provenance",
-            "resource": "Provenance/l2vf-f032acd5-9423-56b7-927d-7896bf1b90d0",
+            "resource": "Provenance/l2vf-2afe9821-9bac-5f7b-bb49-5530d052e07f",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Training dataset (dataset manifest)",
-            "resource": "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1",
+            "resource": "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Source data documentation (data-generation manifest)",
-            "resource": "DocumentReference/l2vf-ff080a19-4e9d-5d3d-badd-bb1a715d1993",
+            "resource": "DocumentReference/l2vf-647dc91e-f9f2-50e7-9559-95177a0e0680",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Preprocessing and tokenisation specification",
-            "resource": "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92",
+            "resource": "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Preprocessing execution (manifest)",
-            "resource": "DocumentReference/l2vf-c50ca567-e651-5307-bf99-b7b0716f8c98",
+            "resource": "DocumentReference/l2vf-99b809cd-54be-5cb2-a9b0-a16aea7a0c81",
+            "applicable": true,
             "reachable_via_fhir": true
           }
         ],
@@ -2054,7 +2692,7 @@
               "run_id": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-02a024d6-8cd2-5b6c-95cd-14dcc93c3461.identifier[0].value"
+                  "DocumentReference/l2vf-a2b792e0-75a9-54d1-92a8-845aa8b5f1c9.identifier[0].value"
                 ]
               }
             }
@@ -2073,7 +2711,7 @@
               "started_at": {
                 "level": "structured",
                 "where": [
-                  "Provenance/l2vf-dc0a8cf8-3bbc-5c48-82fd-e76c78f18c04.occurredPeriod.start"
+                  "Provenance/l2vf-12a031cc-3ecc-5c4d-887f-cb4312911036.occurredPeriod.start"
                 ]
               }
             }
@@ -2092,9 +2730,9 @@
               "ended_at": {
                 "level": "structured",
                 "where": [
-                  "DocumentReference/l2vf-02a024d6-8cd2-5b6c-95cd-14dcc93c3461.date",
-                  "Provenance/l2vf-dc0a8cf8-3bbc-5c48-82fd-e76c78f18c04.occurredPeriod.end",
-                  "Provenance/l2vf-dc0a8cf8-3bbc-5c48-82fd-e76c78f18c04.recorded"
+                  "DocumentReference/l2vf-a2b792e0-75a9-54d1-92a8-845aa8b5f1c9.date",
+                  "Provenance/l2vf-12a031cc-3ecc-5c4d-887f-cb4312911036.occurredPeriod.end",
+                  "Provenance/l2vf-12a031cc-3ecc-5c4d-887f-cb4312911036.recorded"
                 ]
               }
             }
@@ -2172,7 +2810,7 @@
               "code.git_commit": {
                 "level": "structured",
                 "where": [
-                  "Device/l2vf-189963aa-2dde-5949-97a5-7ba476534ddf.version[0].value"
+                  "Device/l2vf-e437d8e2-8523-5406-935b-29c6af0837e6.version[0].value"
                 ]
               },
               "code.upstream.commit": {
@@ -2197,8 +2835,8 @@
               "dataset.dataset_id": {
                 "level": "free-text",
                 "where": [
-                  "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1.description",
-                  "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1.text.div",
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.description",
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.text.div",
                   "ResearchStudy/l2vf-ab6cfc2c-18f0-521d-a3cd-3f2b3f43c77f.text.div"
                 ]
               }
@@ -2230,7 +2868,7 @@
               "dataset.checksum_sha256": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1.identifier[0].value"
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.identifier[0].value"
                 ]
               }
             }
@@ -2263,14 +2901,14 @@
               "token_vocabulary.preprocessing_id": {
                 "level": "free-text",
                 "where": [
-                  "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92.description",
-                  "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92.text.div"
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.description",
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.text.div"
                 ]
               },
               "token_vocabulary.sha256": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92.identifier[0].value"
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.identifier[0].value"
                 ]
               }
             }
@@ -2290,20 +2928,20 @@
               "inputs.embeddings.sha256": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-f6e2170c-2ce3-58b4-b07d-8d12d892f14b.identifier[1].value"
+                  "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912.identifier[1].value"
                 ]
               },
               "inputs.inference_run_id": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-7b04ade3-3437-5bb4-8af4-10681969c63c.identifier[0].value",
-                  "DocumentReference/l2vf-f6e2170c-2ce3-58b4-b07d-8d12d892f14b.identifier[0].value"
+                  "DocumentReference/l2vf-6fbacecf-96cd-53b7-96c6-7e7a061f00d8.identifier[0].value",
+                  "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912.identifier[0].value"
                 ]
               },
               "inputs.preprocessing_run_id": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-c50ca567-e651-5307-bf99-b7b0716f8c98.identifier[0].value"
+                  "DocumentReference/l2vf-99b809cd-54be-5cb2-a9b0-a16aea7a0c81.identifier[0].value"
                 ]
               }
             }
@@ -2535,7 +3173,7 @@
     }
   },
   "server": {
-    "bundle": "var/fhir/3adaed33-d9a4-4e4a-a673-acf74696ac23/server-bundle.json",
+    "bundle": "var/fhir/d3c04bef-aefb-458a-b97b-242c3bc2a29f/server-bundle.json",
     "method": "Method. The ground truth is the manifest of the run that produced the output. Each \u00a77 field is flattened to leaf values. The resources reachable from the output through FHIR references (``graph.trace_back``, origin ``fhir`` only) are then searched for each value, and the leaf is classified by the best place it was found:",
     "summary": {
       "embeddings": {
@@ -2577,6 +3215,48 @@
           "Output references": "attachment",
           "Output checksum": "convention",
           "Evaluation metrics": "not recorded",
+          "Human involvement": "attachment",
+          "Known limitations": "attachment"
+        }
+      },
+      "source-data statistic (computed without AI; test selected by AI)": {
+        "n_outputs": 9,
+        "identical_across_outputs": true,
+        "chain_complete_via_fhir": true,
+        "fields_by_level": {
+          "structured": 4,
+          "convention": 4,
+          "free-text": 1,
+          "attachment": 14
+        },
+        "values_by_level": {
+          "structured": 0.036,
+          "convention": 0.043,
+          "free-text": 0.014,
+          "attachment": 0.907
+        },
+        "field_levels": {
+          "Run identifier": "convention",
+          "Execution start time": "structured",
+          "Execution end time": "structured",
+          "Model identifier": "structured",
+          "Model version": "structured",
+          "Model checkpoint checksum": "convention",
+          "Git commit": "convention",
+          "Dataset identifier": "free-text",
+          "Dataset version": "attachment",
+          "Dataset checksum": "convention",
+          "Preprocessing version": "attachment",
+          "Token vocabulary version": "attachment",
+          "Input references": "attachment",
+          "Task definition": "attachment",
+          "Model parameters": "attachment",
+          "Random seed": "attachment",
+          "Software dependencies": "attachment",
+          "Execution environment": "attachment",
+          "Output references": "attachment",
+          "Output checksum": "attachment",
+          "Evaluation metrics": "attachment",
           "Human involvement": "attachment",
           "Known limitations": "attachment"
         }
@@ -2847,60 +3527,70 @@
     },
     "example_output_per_category": {
       "embeddings": {
-        "output": "DocumentReference/l2vf-f6e2170c-2ce3-58b4-b07d-8d12d892f14b",
+        "output": "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912",
         "category": "embeddings",
-        "producing_run": "3adaed33-d9a4-4e4a-a673-acf74696ac23",
+        "producing_run": "d3c04bef-aefb-458a-b97b-242c3bc2a29f",
         "trace_size": 18,
         "unresolved_on_trace": [],
         "chain": [
           {
             "step": "Inference execution (manifest)",
-            "resource": "DocumentReference/l2vf-7b04ade3-3437-5bb4-8af4-10681969c63c",
+            "resource": "DocumentReference/l2vf-6fbacecf-96cd-53b7-96c6-7e7a061f00d8",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Inference Provenance",
-            "resource": "Provenance/l2vf-a6ad67be-618d-5920-980e-a311d239c7a7",
+            "resource": "Provenance/l2vf-fe5a148b-cdb0-5f11-b76d-eb7b6d0635b1",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Model (AI-Device, identifies the checkpoint by SHA-256)",
             "resource": "Device/l2vf-f0eebe54-80d3-5205-b528-800a5495b1f3",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Model card",
             "resource": "DocumentReference/l2vf-c51e4ee8-8d7d-5375-80e9-b9dbdfcacff1",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Training execution (manifest)",
-            "resource": "DocumentReference/l2vf-182d772b-34b2-5170-9ad1-28a90b317c57",
+            "resource": "DocumentReference/l2vf-32bd387a-ad3d-54a5-937d-7a406fad035d",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Training Provenance",
-            "resource": "Provenance/l2vf-f032acd5-9423-56b7-927d-7896bf1b90d0",
+            "resource": "Provenance/l2vf-2afe9821-9bac-5f7b-bb49-5530d052e07f",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Training dataset (dataset manifest)",
-            "resource": "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1",
+            "resource": "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Source data documentation (data-generation manifest)",
-            "resource": "DocumentReference/l2vf-ff080a19-4e9d-5d3d-badd-bb1a715d1993",
+            "resource": "DocumentReference/l2vf-647dc91e-f9f2-50e7-9559-95177a0e0680",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Preprocessing and tokenisation specification",
-            "resource": "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92",
+            "resource": "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Preprocessing execution (manifest)",
-            "resource": "DocumentReference/l2vf-c50ca567-e651-5307-bf99-b7b0716f8c98",
+            "resource": "DocumentReference/l2vf-99b809cd-54be-5cb2-a9b0-a16aea7a0c81",
+            "applicable": true,
             "reachable_via_fhir": true
           }
         ],
@@ -2919,8 +3609,8 @@
               "run_id": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-7b04ade3-3437-5bb4-8af4-10681969c63c.identifier[0].value",
-                  "DocumentReference/l2vf-f6e2170c-2ce3-58b4-b07d-8d12d892f14b.identifier[0].value"
+                  "DocumentReference/l2vf-6fbacecf-96cd-53b7-96c6-7e7a061f00d8.identifier[0].value",
+                  "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912.identifier[0].value"
                 ]
               }
             }
@@ -2939,7 +3629,7 @@
               "started_at": {
                 "level": "structured",
                 "where": [
-                  "Provenance/l2vf-a6ad67be-618d-5920-980e-a311d239c7a7.occurredPeriod.start"
+                  "Provenance/l2vf-fe5a148b-cdb0-5f11-b76d-eb7b6d0635b1.occurredPeriod.start"
                 ]
               }
             }
@@ -2958,9 +3648,9 @@
               "ended_at": {
                 "level": "structured",
                 "where": [
-                  "DocumentReference/l2vf-7b04ade3-3437-5bb4-8af4-10681969c63c.date",
-                  "DocumentReference/l2vf-f6e2170c-2ce3-58b4-b07d-8d12d892f14b.date",
-                  "Provenance/l2vf-a6ad67be-618d-5920-980e-a311d239c7a7.occurredPeriod.end"
+                  "DocumentReference/l2vf-6fbacecf-96cd-53b7-96c6-7e7a061f00d8.date",
+                  "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912.date",
+                  "Provenance/l2vf-fe5a148b-cdb0-5f11-b76d-eb7b6d0635b1.occurredPeriod.end"
                 ]
               }
             }
@@ -3038,7 +3728,7 @@
               "code.git_commit": {
                 "level": "structured",
                 "where": [
-                  "Device/l2vf-189963aa-2dde-5949-97a5-7ba476534ddf.version[0].value"
+                  "Device/l2vf-e437d8e2-8523-5406-935b-29c6af0837e6.version[0].value"
                 ]
               },
               "code.upstream.commit": {
@@ -3063,8 +3753,8 @@
               "dataset.dataset_id": {
                 "level": "free-text",
                 "where": [
-                  "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1.description",
-                  "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1.text.div",
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.description",
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.text.div",
                   "ResearchStudy/l2vf-ab6cfc2c-18f0-521d-a3cd-3f2b3f43c77f.text.div"
                 ]
               }
@@ -3096,7 +3786,7 @@
               "dataset.checksum_sha256": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1.identifier[0].value"
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.identifier[0].value"
                 ]
               }
             }
@@ -3129,14 +3819,14 @@
               "token_vocabulary.preprocessing_id": {
                 "level": "free-text",
                 "where": [
-                  "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92.description",
-                  "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92.text.div"
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.description",
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.text.div"
                 ]
               },
               "token_vocabulary.sha256": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92.identifier[0].value"
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.identifier[0].value"
                 ]
               }
             }
@@ -3156,7 +3846,7 @@
               "inputs.preprocessing_run_id": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-c50ca567-e651-5307-bf99-b7b0716f8c98.identifier[0].value"
+                  "DocumentReference/l2vf-99b809cd-54be-5cb2-a9b0-a16aea7a0c81.identifier[0].value"
                 ]
               }
             }
@@ -3236,7 +3926,7 @@
               "outputs.embeddings.sha256": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-f6e2170c-2ce3-58b4-b07d-8d12d892f14b.identifier[1].value"
+                  "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912.identifier[1].value"
                 ]
               }
             }
@@ -3255,7 +3945,7 @@
               "output_checksums.embeddings.npz": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-f6e2170c-2ce3-58b4-b07d-8d12d892f14b.identifier[1].value"
+                  "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912.identifier[1].value"
                 ]
               }
             }
@@ -3398,66 +4088,77 @@
           }
         }
       },
-      "AI-derived finding": {
-        "output": "Observation/l2vf-feca999c-5ec9-5370-b442-717ece58117e",
-        "category": "AI-derived finding",
-        "producing_run": "7ad4b8db-5673-457c-a014-462975167cb1",
-        "trace_size": 22,
+      "source-data statistic (computed without AI; test selected by AI)": {
+        "output": "Observation/l2vf-0ed77271-cf53-526e-956c-39f13e4947d1",
+        "category": "source-data statistic (computed without AI; test selected by AI)",
+        "producing_run": "00cef2a2-3216-4579-af3c-1b6c73e54a30",
+        "trace_size": 19,
         "unresolved_on_trace": [],
         "chain": [
           {
             "step": "Analysis execution (manifest)",
-            "resource": "DocumentReference/l2vf-02a024d6-8cd2-5b6c-95cd-14dcc93c3461",
+            "resource": "DocumentReference/l2vf-a2b792e0-75a9-54d1-92a8-845aa8b5f1c9",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Inference execution (manifest)",
-            "resource": "DocumentReference/l2vf-7b04ade3-3437-5bb4-8af4-10681969c63c",
-            "reachable_via_fhir": true
+            "resource": "DocumentReference/l2vf-6fbacecf-96cd-53b7-96c6-7e7a061f00d8",
+            "applicable": false,
+            "reachable_via_fhir": false
           },
           {
             "step": "Inference Provenance",
-            "resource": "Provenance/l2vf-a6ad67be-618d-5920-980e-a311d239c7a7",
-            "reachable_via_fhir": true
+            "resource": "Provenance/l2vf-fe5a148b-cdb0-5f11-b76d-eb7b6d0635b1",
+            "applicable": false,
+            "reachable_via_fhir": false
           },
           {
             "step": "Model (AI-Device, identifies the checkpoint by SHA-256)",
             "resource": "Device/l2vf-f0eebe54-80d3-5205-b528-800a5495b1f3",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Model card",
             "resource": "DocumentReference/l2vf-c51e4ee8-8d7d-5375-80e9-b9dbdfcacff1",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Training execution (manifest)",
-            "resource": "DocumentReference/l2vf-182d772b-34b2-5170-9ad1-28a90b317c57",
+            "resource": "DocumentReference/l2vf-32bd387a-ad3d-54a5-937d-7a406fad035d",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Training Provenance",
-            "resource": "Provenance/l2vf-f032acd5-9423-56b7-927d-7896bf1b90d0",
+            "resource": "Provenance/l2vf-2afe9821-9bac-5f7b-bb49-5530d052e07f",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Training dataset (dataset manifest)",
-            "resource": "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1",
+            "resource": "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Source data documentation (data-generation manifest)",
-            "resource": "DocumentReference/l2vf-ff080a19-4e9d-5d3d-badd-bb1a715d1993",
+            "resource": "DocumentReference/l2vf-647dc91e-f9f2-50e7-9559-95177a0e0680",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Preprocessing and tokenisation specification",
-            "resource": "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92",
+            "resource": "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Preprocessing execution (manifest)",
-            "resource": "DocumentReference/l2vf-c50ca567-e651-5307-bf99-b7b0716f8c98",
+            "resource": "DocumentReference/l2vf-99b809cd-54be-5cb2-a9b0-a16aea7a0c81",
+            "applicable": true,
             "reachable_via_fhir": true
           }
         ],
@@ -3476,7 +4177,7 @@
               "run_id": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-02a024d6-8cd2-5b6c-95cd-14dcc93c3461.identifier[0].value"
+                  "DocumentReference/l2vf-a2b792e0-75a9-54d1-92a8-845aa8b5f1c9.identifier[0].value"
                 ]
               }
             }
@@ -3495,7 +4196,7 @@
               "started_at": {
                 "level": "structured",
                 "where": [
-                  "Provenance/l2vf-dc0a8cf8-3bbc-5c48-82fd-e76c78f18c04.occurredPeriod.start"
+                  "Provenance/l2vf-c33dc40e-7d96-52fa-9317-1e1bc2964f83.occurredPeriod.start"
                 ]
               }
             }
@@ -3514,9 +4215,9 @@
               "ended_at": {
                 "level": "structured",
                 "where": [
-                  "DocumentReference/l2vf-02a024d6-8cd2-5b6c-95cd-14dcc93c3461.date",
-                  "Provenance/l2vf-dc0a8cf8-3bbc-5c48-82fd-e76c78f18c04.occurredPeriod.end",
-                  "Provenance/l2vf-dc0a8cf8-3bbc-5c48-82fd-e76c78f18c04.recorded"
+                  "DocumentReference/l2vf-a2b792e0-75a9-54d1-92a8-845aa8b5f1c9.date",
+                  "Provenance/l2vf-c33dc40e-7d96-52fa-9317-1e1bc2964f83.occurredPeriod.end",
+                  "Provenance/l2vf-c33dc40e-7d96-52fa-9317-1e1bc2964f83.recorded"
                 ]
               }
             }
@@ -3594,7 +4295,7 @@
               "code.git_commit": {
                 "level": "structured",
                 "where": [
-                  "Device/l2vf-189963aa-2dde-5949-97a5-7ba476534ddf.version[0].value"
+                  "Device/l2vf-e437d8e2-8523-5406-935b-29c6af0837e6.version[0].value"
                 ]
               },
               "code.upstream.commit": {
@@ -3619,9 +4320,8 @@
               "dataset.dataset_id": {
                 "level": "free-text",
                 "where": [
-                  "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1.description",
-                  "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1.text.div",
-                  "ResearchStudy/l2vf-ab6cfc2c-18f0-521d-a3cd-3f2b3f43c77f.text.div"
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.description",
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.text.div"
                 ]
               }
             }
@@ -3652,7 +4352,7 @@
               "dataset.checksum_sha256": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1.identifier[0].value"
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.identifier[0].value"
                 ]
               }
             }
@@ -3685,14 +4385,568 @@
               "token_vocabulary.preprocessing_id": {
                 "level": "free-text",
                 "where": [
-                  "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92.description",
-                  "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92.text.div"
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.description",
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.text.div"
                 ]
               },
               "token_vocabulary.sha256": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92.identifier[0].value"
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.identifier[0].value"
+                ]
+              }
+            }
+          },
+          {
+            "field": "Input references",
+            "manifest_keys": [
+              "inputs"
+            ],
+            "n_values": 4,
+            "level": "attachment",
+            "counts": {
+              "convention": 1,
+              "attachment": 3
+            },
+            "values": {
+              "inputs.preprocessing_run_id": {
+                "level": "convention",
+                "where": [
+                  "DocumentReference/l2vf-99b809cd-54be-5cb2-a9b0-a16aea7a0c81.identifier[0].value"
+                ]
+              }
+            }
+          },
+          {
+            "field": "Task definition",
+            "manifest_keys": [
+              "task_definition"
+            ],
+            "n_values": 1,
+            "level": "attachment",
+            "counts": {
+              "attachment": 1
+            },
+            "values": {}
+          },
+          {
+            "field": "Model parameters",
+            "manifest_keys": [
+              "parameters"
+            ],
+            "n_values": 10,
+            "level": "attachment",
+            "counts": {
+              "attachment": 10
+            },
+            "values": {}
+          },
+          {
+            "field": "Random seed",
+            "manifest_keys": [
+              "random_seed"
+            ],
+            "n_values": 1,
+            "level": "attachment",
+            "counts": {
+              "attachment": 1
+            },
+            "values": {}
+          },
+          {
+            "field": "Software dependencies",
+            "manifest_keys": [
+              "dependencies"
+            ],
+            "n_values": 82,
+            "level": "attachment",
+            "counts": {
+              "attachment": 82
+            },
+            "values": {}
+          },
+          {
+            "field": "Execution environment",
+            "manifest_keys": [
+              "environment"
+            ],
+            "n_values": 8,
+            "level": "attachment",
+            "counts": {
+              "attachment": 8
+            },
+            "values": {}
+          },
+          {
+            "field": "Output references",
+            "manifest_keys": [
+              "outputs"
+            ],
+            "n_values": 3,
+            "level": "attachment",
+            "counts": {
+              "attachment": 3
+            },
+            "values": {}
+          },
+          {
+            "field": "Output checksum",
+            "manifest_keys": [
+              "output_checksums"
+            ],
+            "n_values": 2,
+            "level": "attachment",
+            "counts": {
+              "attachment": 2
+            },
+            "values": {}
+          },
+          {
+            "field": "Evaluation metrics",
+            "manifest_keys": [
+              "metrics"
+            ],
+            "n_values": 9,
+            "level": "attachment",
+            "counts": {
+              "attachment": 9
+            },
+            "values": {}
+          },
+          {
+            "field": "Human involvement",
+            "manifest_keys": [
+              "human_involvement"
+            ],
+            "n_values": 1,
+            "level": "attachment",
+            "counts": {
+              "attachment": 1
+            },
+            "values": {}
+          },
+          {
+            "field": "Known limitations",
+            "manifest_keys": [
+              "limitations"
+            ],
+            "n_values": 4,
+            "level": "attachment",
+            "counts": {
+              "attachment": 4
+            },
+            "values": {}
+          }
+        ],
+        "lineage": {
+          "training": {
+            "Run identifier": "convention",
+            "Execution start time": "structured",
+            "Execution end time": "structured",
+            "Model identifier": "structured",
+            "Model version": "structured",
+            "Model checkpoint checksum": "convention",
+            "Git commit": "convention",
+            "Dataset identifier": "free-text",
+            "Dataset version": "attachment",
+            "Dataset checksum": "convention",
+            "Preprocessing version": "attachment",
+            "Token vocabulary version": "attachment",
+            "Input references": "attachment",
+            "Task definition": "attachment",
+            "Model parameters": "attachment",
+            "Random seed": "attachment",
+            "Software dependencies": "attachment",
+            "Execution environment": "attachment",
+            "Output references": "attachment",
+            "Output checksum": "convention",
+            "Evaluation metrics": "attachment",
+            "Human involvement": "attachment",
+            "Known limitations": "attachment"
+          },
+          "preprocessing": {
+            "Run identifier": "convention",
+            "Execution start time": "structured",
+            "Execution end time": "structured",
+            "Model identifier": "not recorded",
+            "Model version": "not recorded",
+            "Model checkpoint checksum": "not recorded",
+            "Git commit": "convention",
+            "Dataset identifier": "free-text",
+            "Dataset version": "attachment",
+            "Dataset checksum": "convention",
+            "Preprocessing version": "attachment",
+            "Token vocabulary version": "attachment",
+            "Input references": "convention",
+            "Task definition": "attachment",
+            "Model parameters": "attachment",
+            "Random seed": "attachment",
+            "Software dependencies": "attachment",
+            "Execution environment": "attachment",
+            "Output references": "attachment",
+            "Output checksum": "convention",
+            "Evaluation metrics": "not recorded",
+            "Human involvement": "attachment",
+            "Known limitations": "not recorded"
+          },
+          "data-generation": {
+            "Run identifier": "convention",
+            "Execution start time": "structured",
+            "Execution end time": "structured",
+            "Model identifier": "not recorded",
+            "Model version": "not recorded",
+            "Model checkpoint checksum": "not recorded",
+            "Git commit": "convention",
+            "Dataset identifier": "free-text",
+            "Dataset version": "attachment",
+            "Dataset checksum": "convention",
+            "Preprocessing version": "not recorded",
+            "Token vocabulary version": "not recorded",
+            "Input references": "not recorded",
+            "Task definition": "attachment",
+            "Model parameters": "attachment",
+            "Random seed": "attachment",
+            "Software dependencies": "attachment",
+            "Execution environment": "attachment",
+            "Output references": "attachment",
+            "Output checksum": "attachment",
+            "Evaluation metrics": "not recorded",
+            "Human involvement": "attachment",
+            "Known limitations": "attachment"
+          },
+          "evaluation": {
+            "Run identifier": "convention",
+            "Execution start time": "attachment",
+            "Execution end time": "structured",
+            "Model identifier": "structured",
+            "Model version": "structured",
+            "Model checkpoint checksum": "convention",
+            "Git commit": "convention",
+            "Dataset identifier": "free-text",
+            "Dataset version": "attachment",
+            "Dataset checksum": "convention",
+            "Preprocessing version": "attachment",
+            "Token vocabulary version": "attachment",
+            "Input references": "convention",
+            "Task definition": "attachment",
+            "Model parameters": "attachment",
+            "Random seed": "attachment",
+            "Software dependencies": "attachment",
+            "Execution environment": "attachment",
+            "Output references": "not recorded",
+            "Output checksum": "not recorded",
+            "Evaluation metrics": "attachment",
+            "Human involvement": "attachment",
+            "Known limitations": "attachment"
+          }
+        }
+      },
+      "AI-derived finding": {
+        "output": "Observation/l2vf-a6a11ac6-702e-5823-8eba-8fbe13074944",
+        "category": "AI-derived finding",
+        "producing_run": "00cef2a2-3216-4579-af3c-1b6c73e54a30",
+        "trace_size": 23,
+        "unresolved_on_trace": [],
+        "chain": [
+          {
+            "step": "Analysis execution (manifest)",
+            "resource": "DocumentReference/l2vf-a2b792e0-75a9-54d1-92a8-845aa8b5f1c9",
+            "applicable": true,
+            "reachable_via_fhir": true
+          },
+          {
+            "step": "Inference execution (manifest)",
+            "resource": "DocumentReference/l2vf-6fbacecf-96cd-53b7-96c6-7e7a061f00d8",
+            "applicable": true,
+            "reachable_via_fhir": true
+          },
+          {
+            "step": "Inference Provenance",
+            "resource": "Provenance/l2vf-fe5a148b-cdb0-5f11-b76d-eb7b6d0635b1",
+            "applicable": true,
+            "reachable_via_fhir": true
+          },
+          {
+            "step": "Model (AI-Device, identifies the checkpoint by SHA-256)",
+            "resource": "Device/l2vf-f0eebe54-80d3-5205-b528-800a5495b1f3",
+            "applicable": true,
+            "reachable_via_fhir": true
+          },
+          {
+            "step": "Model card",
+            "resource": "DocumentReference/l2vf-c51e4ee8-8d7d-5375-80e9-b9dbdfcacff1",
+            "applicable": true,
+            "reachable_via_fhir": true
+          },
+          {
+            "step": "Training execution (manifest)",
+            "resource": "DocumentReference/l2vf-32bd387a-ad3d-54a5-937d-7a406fad035d",
+            "applicable": true,
+            "reachable_via_fhir": true
+          },
+          {
+            "step": "Training Provenance",
+            "resource": "Provenance/l2vf-2afe9821-9bac-5f7b-bb49-5530d052e07f",
+            "applicable": true,
+            "reachable_via_fhir": true
+          },
+          {
+            "step": "Training dataset (dataset manifest)",
+            "resource": "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896",
+            "applicable": true,
+            "reachable_via_fhir": true
+          },
+          {
+            "step": "Source data documentation (data-generation manifest)",
+            "resource": "DocumentReference/l2vf-647dc91e-f9f2-50e7-9559-95177a0e0680",
+            "applicable": true,
+            "reachable_via_fhir": true
+          },
+          {
+            "step": "Preprocessing and tokenisation specification",
+            "resource": "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385",
+            "applicable": true,
+            "reachable_via_fhir": true
+          },
+          {
+            "step": "Preprocessing execution (manifest)",
+            "resource": "DocumentReference/l2vf-99b809cd-54be-5cb2-a9b0-a16aea7a0c81",
+            "applicable": true,
+            "reachable_via_fhir": true
+          }
+        ],
+        "fields": [
+          {
+            "field": "Run identifier",
+            "manifest_keys": [
+              "run_id"
+            ],
+            "n_values": 1,
+            "level": "convention",
+            "counts": {
+              "convention": 1
+            },
+            "values": {
+              "run_id": {
+                "level": "convention",
+                "where": [
+                  "DocumentReference/l2vf-a2b792e0-75a9-54d1-92a8-845aa8b5f1c9.identifier[0].value"
+                ]
+              }
+            }
+          },
+          {
+            "field": "Execution start time",
+            "manifest_keys": [
+              "started_at"
+            ],
+            "n_values": 1,
+            "level": "structured",
+            "counts": {
+              "structured": 1
+            },
+            "values": {
+              "started_at": {
+                "level": "structured",
+                "where": [
+                  "Provenance/l2vf-12a031cc-3ecc-5c4d-887f-cb4312911036.occurredPeriod.start"
+                ]
+              }
+            }
+          },
+          {
+            "field": "Execution end time",
+            "manifest_keys": [
+              "ended_at"
+            ],
+            "n_values": 1,
+            "level": "structured",
+            "counts": {
+              "structured": 1
+            },
+            "values": {
+              "ended_at": {
+                "level": "structured",
+                "where": [
+                  "DocumentReference/l2vf-a2b792e0-75a9-54d1-92a8-845aa8b5f1c9.date",
+                  "Provenance/l2vf-12a031cc-3ecc-5c4d-887f-cb4312911036.occurredPeriod.end",
+                  "Provenance/l2vf-12a031cc-3ecc-5c4d-887f-cb4312911036.recorded"
+                ]
+              }
+            }
+          },
+          {
+            "field": "Model identifier",
+            "manifest_keys": [
+              "model.model_id"
+            ],
+            "n_values": 1,
+            "level": "structured",
+            "counts": {
+              "structured": 1
+            },
+            "values": {
+              "model.model_id": {
+                "level": "structured",
+                "where": [
+                  "Device/l2vf-f0eebe54-80d3-5205-b528-800a5495b1f3.deviceName[0].name"
+                ]
+              }
+            }
+          },
+          {
+            "field": "Model version",
+            "manifest_keys": [
+              "model.version"
+            ],
+            "n_values": 1,
+            "level": "structured",
+            "counts": {
+              "structured": 1
+            },
+            "values": {
+              "model.version": {
+                "level": "structured",
+                "where": [
+                  "Device/l2vf-f0eebe54-80d3-5205-b528-800a5495b1f3.deviceName[1].name"
+                ]
+              }
+            }
+          },
+          {
+            "field": "Model checkpoint checksum",
+            "manifest_keys": [
+              "model.checkpoint_sha256"
+            ],
+            "n_values": 1,
+            "level": "convention",
+            "counts": {
+              "convention": 1
+            },
+            "values": {
+              "model.checkpoint_sha256": {
+                "level": "convention",
+                "where": [
+                  "Device/l2vf-f0eebe54-80d3-5205-b528-800a5495b1f3.identifier[1].value"
+                ]
+              }
+            }
+          },
+          {
+            "field": "Git commit",
+            "manifest_keys": [
+              "code.git_commit",
+              "code.upstream.commit"
+            ],
+            "n_values": 2,
+            "level": "convention",
+            "counts": {
+              "structured": 1,
+              "convention": 1
+            },
+            "values": {
+              "code.git_commit": {
+                "level": "structured",
+                "where": [
+                  "Device/l2vf-e437d8e2-8523-5406-935b-29c6af0837e6.version[0].value"
+                ]
+              },
+              "code.upstream.commit": {
+                "level": "convention",
+                "where": [
+                  "Device/l2vf-f0eebe54-80d3-5205-b528-800a5495b1f3.version[1].value"
+                ]
+              }
+            }
+          },
+          {
+            "field": "Dataset identifier",
+            "manifest_keys": [
+              "dataset.dataset_id"
+            ],
+            "n_values": 1,
+            "level": "free-text",
+            "counts": {
+              "free-text": 1
+            },
+            "values": {
+              "dataset.dataset_id": {
+                "level": "free-text",
+                "where": [
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.description",
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.text.div",
+                  "ResearchStudy/l2vf-ab6cfc2c-18f0-521d-a3cd-3f2b3f43c77f.text.div"
+                ]
+              }
+            }
+          },
+          {
+            "field": "Dataset version",
+            "manifest_keys": [
+              "dataset.version"
+            ],
+            "n_values": 1,
+            "level": "attachment",
+            "counts": {
+              "attachment": 1
+            },
+            "values": {}
+          },
+          {
+            "field": "Dataset checksum",
+            "manifest_keys": [
+              "dataset.checksum_sha256"
+            ],
+            "n_values": 1,
+            "level": "convention",
+            "counts": {
+              "convention": 1
+            },
+            "values": {
+              "dataset.checksum_sha256": {
+                "level": "convention",
+                "where": [
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.identifier[0].value"
+                ]
+              }
+            }
+          },
+          {
+            "field": "Preprocessing version",
+            "manifest_keys": [
+              "preprocessing_version"
+            ],
+            "n_values": 1,
+            "level": "attachment",
+            "counts": {
+              "attachment": 1
+            },
+            "values": {}
+          },
+          {
+            "field": "Token vocabulary version",
+            "manifest_keys": [
+              "token_vocabulary"
+            ],
+            "n_values": 3,
+            "level": "attachment",
+            "counts": {
+              "convention": 1,
+              "free-text": 1,
+              "attachment": 1
+            },
+            "values": {
+              "token_vocabulary.preprocessing_id": {
+                "level": "free-text",
+                "where": [
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.description",
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.text.div"
+                ]
+              },
+              "token_vocabulary.sha256": {
+                "level": "convention",
+                "where": [
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.identifier[0].value"
                 ]
               }
             }
@@ -3712,20 +4966,20 @@
               "inputs.embeddings.sha256": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-f6e2170c-2ce3-58b4-b07d-8d12d892f14b.identifier[1].value"
+                  "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912.identifier[1].value"
                 ]
               },
               "inputs.inference_run_id": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-7b04ade3-3437-5bb4-8af4-10681969c63c.identifier[0].value",
-                  "DocumentReference/l2vf-f6e2170c-2ce3-58b4-b07d-8d12d892f14b.identifier[0].value"
+                  "DocumentReference/l2vf-6fbacecf-96cd-53b7-96c6-7e7a061f00d8.identifier[0].value",
+                  "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912.identifier[0].value"
                 ]
               },
               "inputs.preprocessing_run_id": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-c50ca567-e651-5307-bf99-b7b0716f8c98.identifier[0].value"
+                  "DocumentReference/l2vf-99b809cd-54be-5cb2-a9b0-a16aea7a0c81.identifier[0].value"
                 ]
               }
             }
@@ -3955,65 +5209,76 @@
         }
       },
       "candidate research hypothesis (exploratory, not validated)": {
-        "output": "Observation/l2vf-5326a7a2-48ad-59d5-a9b0-32bb097a2368",
+        "output": "Observation/l2vf-44b96a8c-69a9-5729-96ea-6acea08b1b95",
         "category": "candidate research hypothesis (exploratory, not validated)",
-        "producing_run": "7ad4b8db-5673-457c-a014-462975167cb1",
-        "trace_size": 25,
+        "producing_run": "00cef2a2-3216-4579-af3c-1b6c73e54a30",
+        "trace_size": 26,
         "unresolved_on_trace": [],
         "chain": [
           {
             "step": "Analysis execution (manifest)",
-            "resource": "DocumentReference/l2vf-02a024d6-8cd2-5b6c-95cd-14dcc93c3461",
+            "resource": "DocumentReference/l2vf-a2b792e0-75a9-54d1-92a8-845aa8b5f1c9",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Inference execution (manifest)",
-            "resource": "DocumentReference/l2vf-7b04ade3-3437-5bb4-8af4-10681969c63c",
+            "resource": "DocumentReference/l2vf-6fbacecf-96cd-53b7-96c6-7e7a061f00d8",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Inference Provenance",
-            "resource": "Provenance/l2vf-a6ad67be-618d-5920-980e-a311d239c7a7",
+            "resource": "Provenance/l2vf-fe5a148b-cdb0-5f11-b76d-eb7b6d0635b1",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Model (AI-Device, identifies the checkpoint by SHA-256)",
             "resource": "Device/l2vf-f0eebe54-80d3-5205-b528-800a5495b1f3",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Model card",
             "resource": "DocumentReference/l2vf-c51e4ee8-8d7d-5375-80e9-b9dbdfcacff1",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Training execution (manifest)",
-            "resource": "DocumentReference/l2vf-182d772b-34b2-5170-9ad1-28a90b317c57",
+            "resource": "DocumentReference/l2vf-32bd387a-ad3d-54a5-937d-7a406fad035d",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Training Provenance",
-            "resource": "Provenance/l2vf-f032acd5-9423-56b7-927d-7896bf1b90d0",
+            "resource": "Provenance/l2vf-2afe9821-9bac-5f7b-bb49-5530d052e07f",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Training dataset (dataset manifest)",
-            "resource": "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1",
+            "resource": "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Source data documentation (data-generation manifest)",
-            "resource": "DocumentReference/l2vf-ff080a19-4e9d-5d3d-badd-bb1a715d1993",
+            "resource": "DocumentReference/l2vf-647dc91e-f9f2-50e7-9559-95177a0e0680",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Preprocessing and tokenisation specification",
-            "resource": "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92",
+            "resource": "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Preprocessing execution (manifest)",
-            "resource": "DocumentReference/l2vf-c50ca567-e651-5307-bf99-b7b0716f8c98",
+            "resource": "DocumentReference/l2vf-99b809cd-54be-5cb2-a9b0-a16aea7a0c81",
+            "applicable": true,
             "reachable_via_fhir": true
           }
         ],
@@ -4032,7 +5297,7 @@
               "run_id": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-02a024d6-8cd2-5b6c-95cd-14dcc93c3461.identifier[0].value"
+                  "DocumentReference/l2vf-a2b792e0-75a9-54d1-92a8-845aa8b5f1c9.identifier[0].value"
                 ]
               }
             }
@@ -4051,8 +5316,8 @@
               "started_at": {
                 "level": "structured",
                 "where": [
-                  "Provenance/l2vf-dc0a8cf8-3bbc-5c48-82fd-e76c78f18c04.occurredPeriod.start",
-                  "Provenance/l2vf-ff685e94-811e-5c12-b570-f2a4f387c4f0.occurredPeriod.start"
+                  "Provenance/l2vf-12a031cc-3ecc-5c4d-887f-cb4312911036.occurredPeriod.start",
+                  "Provenance/l2vf-c33dc40e-7d96-52fa-9317-1e1bc2964f83.occurredPeriod.start"
                 ]
               }
             }
@@ -4071,9 +5336,9 @@
               "ended_at": {
                 "level": "structured",
                 "where": [
-                  "DocumentReference/l2vf-02a024d6-8cd2-5b6c-95cd-14dcc93c3461.date",
-                  "Provenance/l2vf-dc0a8cf8-3bbc-5c48-82fd-e76c78f18c04.occurredPeriod.end",
-                  "Provenance/l2vf-dc0a8cf8-3bbc-5c48-82fd-e76c78f18c04.recorded"
+                  "DocumentReference/l2vf-a2b792e0-75a9-54d1-92a8-845aa8b5f1c9.date",
+                  "Provenance/l2vf-12a031cc-3ecc-5c4d-887f-cb4312911036.occurredPeriod.end",
+                  "Provenance/l2vf-12a031cc-3ecc-5c4d-887f-cb4312911036.recorded"
                 ]
               }
             }
@@ -4151,7 +5416,7 @@
               "code.git_commit": {
                 "level": "structured",
                 "where": [
-                  "Device/l2vf-189963aa-2dde-5949-97a5-7ba476534ddf.version[0].value"
+                  "Device/l2vf-e437d8e2-8523-5406-935b-29c6af0837e6.version[0].value"
                 ]
               },
               "code.upstream.commit": {
@@ -4176,8 +5441,8 @@
               "dataset.dataset_id": {
                 "level": "free-text",
                 "where": [
-                  "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1.description",
-                  "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1.text.div",
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.description",
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.text.div",
                   "ResearchStudy/l2vf-ab6cfc2c-18f0-521d-a3cd-3f2b3f43c77f.text.div"
                 ]
               }
@@ -4209,7 +5474,7 @@
               "dataset.checksum_sha256": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1.identifier[0].value"
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.identifier[0].value"
                 ]
               }
             }
@@ -4242,14 +5507,14 @@
               "token_vocabulary.preprocessing_id": {
                 "level": "free-text",
                 "where": [
-                  "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92.description",
-                  "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92.text.div"
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.description",
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.text.div"
                 ]
               },
               "token_vocabulary.sha256": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92.identifier[0].value"
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.identifier[0].value"
                 ]
               }
             }
@@ -4269,20 +5534,20 @@
               "inputs.embeddings.sha256": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-f6e2170c-2ce3-58b4-b07d-8d12d892f14b.identifier[1].value"
+                  "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912.identifier[1].value"
                 ]
               },
               "inputs.inference_run_id": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-7b04ade3-3437-5bb4-8af4-10681969c63c.identifier[0].value",
-                  "DocumentReference/l2vf-f6e2170c-2ce3-58b4-b07d-8d12d892f14b.identifier[0].value"
+                  "DocumentReference/l2vf-6fbacecf-96cd-53b7-96c6-7e7a061f00d8.identifier[0].value",
+                  "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912.identifier[0].value"
                 ]
               },
               "inputs.preprocessing_run_id": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-c50ca567-e651-5307-bf99-b7b0716f8c98.identifier[0].value"
+                  "DocumentReference/l2vf-99b809cd-54be-5cb2-a9b0-a16aea7a0c81.identifier[0].value"
                 ]
               }
             }
@@ -4512,65 +5777,76 @@
         }
       },
       "RiskAssessment": {
-        "output": "RiskAssessment/l2vf-97cc2066-b0ea-5a92-97b2-aaf42f433650",
+        "output": "RiskAssessment/l2vf-9095ab5f-fe87-5fad-beea-591a3fbde48b",
         "category": "RiskAssessment",
-        "producing_run": "7ad4b8db-5673-457c-a014-462975167cb1",
-        "trace_size": 23,
+        "producing_run": "00cef2a2-3216-4579-af3c-1b6c73e54a30",
+        "trace_size": 24,
         "unresolved_on_trace": [],
         "chain": [
           {
             "step": "Analysis execution (manifest)",
-            "resource": "DocumentReference/l2vf-02a024d6-8cd2-5b6c-95cd-14dcc93c3461",
+            "resource": "DocumentReference/l2vf-a2b792e0-75a9-54d1-92a8-845aa8b5f1c9",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Inference execution (manifest)",
-            "resource": "DocumentReference/l2vf-7b04ade3-3437-5bb4-8af4-10681969c63c",
+            "resource": "DocumentReference/l2vf-6fbacecf-96cd-53b7-96c6-7e7a061f00d8",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Inference Provenance",
-            "resource": "Provenance/l2vf-a6ad67be-618d-5920-980e-a311d239c7a7",
+            "resource": "Provenance/l2vf-fe5a148b-cdb0-5f11-b76d-eb7b6d0635b1",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Model (AI-Device, identifies the checkpoint by SHA-256)",
             "resource": "Device/l2vf-f0eebe54-80d3-5205-b528-800a5495b1f3",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Model card",
             "resource": "DocumentReference/l2vf-c51e4ee8-8d7d-5375-80e9-b9dbdfcacff1",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Training execution (manifest)",
-            "resource": "DocumentReference/l2vf-182d772b-34b2-5170-9ad1-28a90b317c57",
+            "resource": "DocumentReference/l2vf-32bd387a-ad3d-54a5-937d-7a406fad035d",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Training Provenance",
-            "resource": "Provenance/l2vf-f032acd5-9423-56b7-927d-7896bf1b90d0",
+            "resource": "Provenance/l2vf-2afe9821-9bac-5f7b-bb49-5530d052e07f",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Training dataset (dataset manifest)",
-            "resource": "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1",
+            "resource": "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Source data documentation (data-generation manifest)",
-            "resource": "DocumentReference/l2vf-ff080a19-4e9d-5d3d-badd-bb1a715d1993",
+            "resource": "DocumentReference/l2vf-647dc91e-f9f2-50e7-9559-95177a0e0680",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Preprocessing and tokenisation specification",
-            "resource": "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92",
+            "resource": "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385",
+            "applicable": true,
             "reachable_via_fhir": true
           },
           {
             "step": "Preprocessing execution (manifest)",
-            "resource": "DocumentReference/l2vf-c50ca567-e651-5307-bf99-b7b0716f8c98",
+            "resource": "DocumentReference/l2vf-99b809cd-54be-5cb2-a9b0-a16aea7a0c81",
+            "applicable": true,
             "reachable_via_fhir": true
           }
         ],
@@ -4589,7 +5865,7 @@
               "run_id": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-02a024d6-8cd2-5b6c-95cd-14dcc93c3461.identifier[0].value"
+                  "DocumentReference/l2vf-a2b792e0-75a9-54d1-92a8-845aa8b5f1c9.identifier[0].value"
                 ]
               }
             }
@@ -4608,7 +5884,7 @@
               "started_at": {
                 "level": "structured",
                 "where": [
-                  "Provenance/l2vf-dc0a8cf8-3bbc-5c48-82fd-e76c78f18c04.occurredPeriod.start"
+                  "Provenance/l2vf-12a031cc-3ecc-5c4d-887f-cb4312911036.occurredPeriod.start"
                 ]
               }
             }
@@ -4627,9 +5903,9 @@
               "ended_at": {
                 "level": "structured",
                 "where": [
-                  "DocumentReference/l2vf-02a024d6-8cd2-5b6c-95cd-14dcc93c3461.date",
-                  "Provenance/l2vf-dc0a8cf8-3bbc-5c48-82fd-e76c78f18c04.occurredPeriod.end",
-                  "Provenance/l2vf-dc0a8cf8-3bbc-5c48-82fd-e76c78f18c04.recorded"
+                  "DocumentReference/l2vf-a2b792e0-75a9-54d1-92a8-845aa8b5f1c9.date",
+                  "Provenance/l2vf-12a031cc-3ecc-5c4d-887f-cb4312911036.occurredPeriod.end",
+                  "Provenance/l2vf-12a031cc-3ecc-5c4d-887f-cb4312911036.recorded"
                 ]
               }
             }
@@ -4707,7 +5983,7 @@
               "code.git_commit": {
                 "level": "structured",
                 "where": [
-                  "Device/l2vf-189963aa-2dde-5949-97a5-7ba476534ddf.version[0].value"
+                  "Device/l2vf-e437d8e2-8523-5406-935b-29c6af0837e6.version[0].value"
                 ]
               },
               "code.upstream.commit": {
@@ -4732,8 +6008,8 @@
               "dataset.dataset_id": {
                 "level": "free-text",
                 "where": [
-                  "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1.description",
-                  "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1.text.div",
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.description",
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.text.div",
                   "ResearchStudy/l2vf-ab6cfc2c-18f0-521d-a3cd-3f2b3f43c77f.text.div"
                 ]
               }
@@ -4765,7 +6041,7 @@
               "dataset.checksum_sha256": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-5215525b-419b-525e-8e54-4a077c22aff1.identifier[0].value"
+                  "DocumentReference/l2vf-683ea9c6-4049-5732-a533-4d5088c99896.identifier[0].value"
                 ]
               }
             }
@@ -4798,14 +6074,14 @@
               "token_vocabulary.preprocessing_id": {
                 "level": "free-text",
                 "where": [
-                  "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92.description",
-                  "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92.text.div"
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.description",
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.text.div"
                 ]
               },
               "token_vocabulary.sha256": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-5fc9b6cc-f925-5c21-a72e-66ef89311a92.identifier[0].value"
+                  "DocumentReference/l2vf-ee5f6acf-b37c-592a-8fd7-3b8d86282385.identifier[0].value"
                 ]
               }
             }
@@ -4825,20 +6101,20 @@
               "inputs.embeddings.sha256": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-f6e2170c-2ce3-58b4-b07d-8d12d892f14b.identifier[1].value"
+                  "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912.identifier[1].value"
                 ]
               },
               "inputs.inference_run_id": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-7b04ade3-3437-5bb4-8af4-10681969c63c.identifier[0].value",
-                  "DocumentReference/l2vf-f6e2170c-2ce3-58b4-b07d-8d12d892f14b.identifier[0].value"
+                  "DocumentReference/l2vf-6fbacecf-96cd-53b7-96c6-7e7a061f00d8.identifier[0].value",
+                  "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912.identifier[0].value"
                 ]
               },
               "inputs.preprocessing_run_id": {
                 "level": "convention",
                 "where": [
-                  "DocumentReference/l2vf-c50ca567-e651-5307-bf99-b7b0716f8c98.identifier[0].value"
+                  "DocumentReference/l2vf-99b809cd-54be-5cb2-a9b0-a16aea7a0c81.identifier[0].value"
                 ]
               }
             }

@@ -73,7 +73,7 @@ Last updated: 2026-12-11 (end of Phase 6)
   - No LLM. Hypothesis text is templated, every hypothesis is labelled `exploratory - not validated`, and a test rejects causal wording.
   - An `analysis` execution manifest. `make hypotheses`, and `make demo` for the whole workflow from a clean state.
   - FHIR outputs:
-    - source-data statistics as Observations (`final`, not AIAST, base Provenance);
+    - source-data statistics as Observations (`final`; not AIAST until the Phase 6 IG review, now AIAST with an informant AI-Provenance, AD-39);
     - AI-derived findings and hypotheses as Observations (`preliminary`, AIAST, experimental profile, AI-Provenance), with hypotheses citing both kinds of evidence through `derivedFrom`;
     - a group-level RiskAssessment (`preliminary`, AIAST).
   - `docs/hypothesis-engine.md` covers method, results and interpretation. Demo outputs are in `docs/results/`.
@@ -149,14 +149,24 @@ Phase 3 demo, from empty Docker volumes (`docker compose down -v && make up`):
 * `make fetch`: server copy passes L2 (0 violations).
 
 Phase 6 evaluation (`make evaluation`, 2026-12-11, on the `make demo` lineage):
-* **Completeness:** 17/17 AI outputs reach every spec §9 step through FHIR references, on the export and on the HAPI copy. Of the 23 spec §7 fields, 4 reach FHIR in elements with HL7-defined meaning, and 4–5 in elements given meaning by project convention. 1 is in free text only, and 12–14 are only inside attached manifests. By value: 88–89 % attachment only.
-* **Reproducibility:** two replicates (35–42 s each) gave identical dataset, vocabulary, checkpoint (`5aa23fb5…`), embeddings (`f06fac1e…`), metrics and evidence. `hypotheses.json` differs only in `analysis_run_id`. FHIR: 41 of 48 ids are run-scoped. The 7 shared ids have identical content, after the G-26 fix (before it, 7 of 12 differed).
+* **Completeness:** 26/26 AI-influenced outputs reach every applicable spec §9 step through FHIR references, on the export and on the HAPI copy. Of the 23 spec §7 fields, 4 reach FHIR in elements with HL7-defined meaning, and 4–5 in elements given meaning by project convention. 1 is in free text only, and 12–14 are only inside attached manifests. By value: 88–89 % attachment only.
+* **Reproducibility:** two replicates (35–42 s each) gave identical dataset, vocabulary, checkpoint (`5aa23fb5…`), embeddings (`f06fac1e…`), metrics and evidence. `hypotheses.json` differs only in `analysis_run_id`. FHIR: 41 of 49 ids are run-scoped. The 8 shared ids have identical content, after the G-26 fix (before it, 7 of 12 differed).
 * **Interoperability:**
-  * L1 0 errors and 143 warnings on both the export and the HAPI copy.
-  * Round trip 48/48 identical.
-  * `Provenance?target=` 17/17, `_security` 17/17, and checkpoint-identifier lookup exact.
+  * L1 0 errors and 132 warnings on both the export and the HAPI copy: 129 UCUM not checkable offline, 3 G-16.
+  * Round trip 49/49 identical.
+  * Provenance by target (`agent-role`) 26/26, `_security` 26/26, use case 3 (`Provenance?agent=`, `Observation?device=`) complete, and checkpoint-identifier lookup exact.
+  * The IG's own `Provenance?…&reason=AIAST` query is rejected with 400; the parameter does not exist (G-29).
   * HAPI `$validate` rejects the stored, unmodified AI-Provenance that its own request validation accepted on write (G-27).
 * **G-12:** sponsor, onBehalfOf + policy, R + RESCOMPT + NOREUSE + NORDSCLCD labels, DS4P label-basis extensions, and a Contract entity all validate, with no new issues against the control. The semantic gaps are listed in G-12. No code exists for non-consent GDPR legal bases (G-28).
+
+**IG narrative review (Phase 6, after the user asked for a reread of hl7.org/fhir/uv/aitransparency):** the mapping had been built mainly from the package's StructureDefinitions. Reading requirements, guidance, use cases, futures and the examples led to these changes:
+* G-22 corrected: the IG mandates the label in narrative; no profile enforces it.
+* Source statistics labelled AIAST, with an informant AI-Provenance (G-24, AD-39).
+* An AI-Device for the learned analysis components (G-10, AD-40).
+* AI as `Observation.performer` through alternate-reference (G-25 resolved, AD-41).
+* The AI Confidence extension on AI-derived findings (AD-41).
+* L2 rules adapted: AI components fitted within a run need no model card; informant-only outputs need no inference manifest on their trace.
+* G-29 (the `reason` search parameter does not exist) and G-30 (no way to state "no human review") added.
 
 ## Remaining work
 All six phases are implemented. Open items:
@@ -206,7 +216,7 @@ Phase 6 follow-ups (findings, not implemented):
 | AD-26 | EXPERIMENTAL project profiles `L2VF-AI-Output-{DocumentReference,Observation,RiskAssessment}` make AIAST 1..1 Must Support. AI outputs claim them, and the validator and HAPI load them. | Gap G-22, requested by the project owner. Marked draft/experimental and explicitly not HL7 (`docs/experimental-profiles.md`). |
 | AD-27 | L2-AIAST-PROFILE requires every AI output to claim the experimental profile | A profile binds only when claimed |
 | AD-28 | Hypotheses are produced only when the model-derived pattern **and** a direct source-data test are both reported, each with its own significance flag | A model pattern alone is not evidence (H-02) |
-| AD-29 | Source-data statistics are not AIAST-labelled, even when AI suggested which pair to test | Their values are computed without AI. The AI influence is recorded on the hypothesis (G-24). |
+| AD-29 | **Superseded by AD-39.** Source-data statistics are not AIAST-labelled, even when AI suggested which pair to test | Their values are computed without AI. The AI influence is recorded on the hypothesis (G-24). |
 | AD-30 | Probe AUCs use 5-fold cross-validation over all persons | The model saw only events before the threshold, never follow-up outcomes, so outcome labels are not leaked into the embeddings |
 | AD-31 | The RiskAssessment is group-level (top quintile), with subject the cohort Group | There are no per-person Patient resources (AD-7) |
 | AD-32 | API jobs run project CLIs as serial subprocesses, never in-process | Upstream changes the working directory (U1). Process isolation, observable logs. |
@@ -216,6 +226,9 @@ Phase 6 follow-ups (findings, not implemented):
 | AD-36 | The model version is `{model_name}-{checkpoint_sha256[:8]}` | Same id and same version for the same bytes. Previously keyed by training run id (found by the Phase 6 reproducibility run). |
 | AD-37 | G-12 is evaluated with clearly marked placeholders (organisation, authorisation, legal-basis code), never real bodies or approvals. R4 `Consent` is not used for registry research. | Do not fabricate institutions or authorisations. `Consent` is defined as a healthcare consumer's choices. |
 | AD-38 | Identity rule: a resource keyed by content (checkpoint, dataset id, software version) carries content facts only. Facts about an execution go on resources keyed by that execution. | G-26: a reproduction must add records, never rewrite the ones earlier Provenance points at. Version-specific references, the R4 remedy, are stripped by HAPI 9.0.0. |
+| AD-39 | Source-data statistics are AIAST-labelled. Their AI-Provenance names the AI systems as `informant` and the non-AI engine as `performer`, and a note says the value is computed without AI. | IG requirements: "influenced by AI in any way SHALL carry the appropriate label"; recorded Provenance "SHALL conform to the AI Provenance profile" (G-24) |
+| AD-40 | The learned analysis components (k-means, logistic probes) are an AI-Device and a second AI agent; the statistics code stays a non-AI Device | The IG's broad definition of AI and the `Machine-Learning-Models` code (G-10) |
+| AD-41 | AI Observations name their producer in `performer` through `alternate-reference` and keep `device` → foundation model. AI-derived findings carry `AIconfidence.valueRange` (95% CI). | The IG's own examples (`Observation-glasgow`, `Observation-f206`) and use case 3 (`Observation?device=`) |
 
 ## Technical blockers
 | ID | Blocker | Needed for | Status |
@@ -225,7 +238,11 @@ Phase 6 follow-ups (findings, not implemented):
 | B-3 | The Docker daemon is not running | Phases 2–3 | **Resolved:** Docker Desktop (already installed) started. Engine 29.9.2, arm64, 10 CPUs, 7.7 GiB for containers. `hello-world` ran. |
 
 ## Test results
-`uv run pytest -q`, 2026-12-11, end of Phase 6 incl. the G-26 fix (HAPI running): **122 passed**, 0 failed, 0 skipped, in about 230 s.
+`uv run pytest -q`, 2026-12-11, end of Phase 6 incl. the G-26 fix and the IG review (HAPI running): **125 passed**, 0 failed, 0 skipped, in about 165 s.
+
+- IG review tests:
+  * `test_hypotheses.py`: source statistics labelled with an informant AI-Provenance; AI findings carry confidence and an AI performer.
+  * `test_hapi.py`: the IG's `reason` discovery query is rejected (G-29), while `agent-role` works; use case 3 model discovery.
 
 - `tests/test_evaluation.py` (10: one Docker, one running two full tiny replicates for G-26):
   - the model version is derived from the checkpoint;
@@ -257,7 +274,7 @@ Earlier phases (unchanged, 112):
   - exposures use only events before the threshold;
   - every required hypothesis field is present, with no causal wording;
   - the engine is deterministic and rejects tampered embeddings;
-  - FHIR: source statistics are not AI-labelled; AI outputs are AIAST, preliminary and profiled; hypotheses cite AI and source evidence; Provenance is separate per kind; a hypothesis traces back to data generation.
+  - FHIR: source statistics were then not AI-labelled (changed in Phase 6, AD-39); AI outputs are AIAST, preliminary and profiled; hypotheses cite AI and source evidence; Provenance is separate per kind; a hypothesis traces back to data generation.
 
 Earlier suites (now covering the analysis resources as well):
 

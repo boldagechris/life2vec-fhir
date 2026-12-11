@@ -6,7 +6,10 @@ a FHIR client navigate it with standard searches?
 * Round trip: every exported resource is read back from HAPI and compared with what was sent,
   ignoring server-managed ``meta`` fields and the order of security labels (HAPI reorders them).
 * Navigation: standard FHIR searches a third-party client could issue without this project's
-  code: ``Provenance?target=``, ``_security`` and ``Device?identifier=``.
+  code, including the IG's own discovery queries: ``Provenance?target=…&reason=AIAST``
+  (requirements page; its HTTP status is recorded, see gap G-29, and ``agent-role`` is used
+  instead), ``Provenance?agent=Device/…`` and ``Observation?device=Device/…`` (use case 3, output
+  of a problematic model), plus ``_security`` and ``Device?identifier=``.
 """
 
 from __future__ import annotations
@@ -76,9 +79,12 @@ def navigation(local: dict, client: HapiClient) -> dict:
     ai_outputs = [key(r) for r in resources if _is_ai(r)]
     keys = {key(r) for r in resources}
 
+    # The IG's discovery query uses ``reason``, which neither R4 core nor the IG package defines as a
+    # search parameter (gap G-29): record what the server answers, then use agent-role, which R4 has
+    ig_query = client._request("GET", f"Provenance?target={ai_outputs[0]}&reason={t.CS_OBSERVATION_VALUE}|AIAST")
     by_target = {}
     for out in ai_outputs:
-        found = client.search("Provenance", target=out)
+        found = client.search("Provenance", target=out, **{"agent-role": f"{t.CS_AI_DEVICE_TYPE}|Artificial-Intelligence"})
         by_target[out] = {"provenance": len(found),
                           "ai_provenance": sum(t.PROFILE_AI_PROVENANCE in p.get("meta", {}).get("profile", []) for p in found)}
     labelled = {key(r) for rt in sorted({k.split("/")[0] for k in ai_outputs})
@@ -87,8 +93,30 @@ def navigation(local: dict, client: HapiClient) -> dict:
     model = next(r for r in resources if t.PROFILE_AI_DEVICE in r.get("meta", {}).get("profile", []))
     sha = next(i["value"] for i in model["identifier"] if i["system"] == t.SYS_SHA256)
     devices = client.search("Device", identifier=f"{t.SYS_SHA256}|{sha}")
+    # Use case 3: everything a given model touched, found from the model alone
+    ai_provs = [r for r in resources if t.PROFILE_AI_PROVENANCE in r.get("meta", {}).get("profile", [])]
+    expected_by_agent = {key(p) for p in ai_provs if any(a["who"]["reference"] == key(model) for a in p["agent"])}
+    found_by_agent = {key(p) for p in client.search("Provenance", agent=key(model))}
+    expected_obs = {key(r) for r in resources if r["resourceType"] == "Observation"
+                    and r.get("device", {}).get("reference") == key(model)}
+    found_obs = {key(o) for o in client.search("Observation", device=key(model), _count=200)}
     return {
+        "use_case_3_model_discovery": {
+            "provenance_by_agent": {"expected_in_export": len(expected_by_agent),
+                                    "found": len(found_by_agent & keys),
+                                    "missing": sorted(expected_by_agent - found_by_agent)},
+            "observation_by_device": {"expected_in_export": len(expected_obs), "found": len(found_obs & keys),
+                                      "missing": sorted(expected_obs - found_obs)},
+            "note": "Server-wide counts may be higher: other exports of the same model share its Device id (one "
+                    "Device per model, AD-38), which is what this use case needs.",
+        },
+        "ig_discovery_query": {
+            "query": "Provenance?target=<output>&reason=v3-ObservationValue|AIAST (requirements page)",
+            "http_status": ig_query.status,
+            "server_message": next((i.get("diagnostics", "")[:200] for i in ig_query.issues()), None),
+        },
         "provenance_by_target": {
+            "query": "Provenance?target=<output>&agent-role=AIdeviceTypeCS|Artificial-Intelligence",
             "outputs": len(ai_outputs),
             "with_ai_provenance": sum(v["ai_provenance"] > 0 for v in by_target.values()),
             "detail": by_target,

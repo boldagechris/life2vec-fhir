@@ -95,6 +95,10 @@ def main() -> None:
                           f"gate={v.get('project_gate_passed')}")
             if "roundtrip" in report:
                 rt, nav = report["roundtrip"], report["navigation"]
+                uc3 = nav["use_case_3_model_discovery"]
+                print(f"use case 3: Provenance?agent= {uc3['provenance_by_agent']['found']}/"
+                      f"{uc3['provenance_by_agent']['expected_in_export']}, Observation?device= "
+                      f"{uc3['observation_by_device']['found']}/{uc3['observation_by_device']['expected_in_export']}")
                 print(f"round trip: {rt['identical_after_normalisation']}/{rt['resources']} identical; "
                       f"Provenance?target=: {nav['provenance_by_target']['with_ai_provenance']}/"
                       f"{nav['provenance_by_target']['outputs']}; _security: "

@@ -157,6 +157,25 @@ def ai_device(model_info: dict, card: dict, *, developer: str, deterministic: bo
     return d
 
 
+def ai_component_device(key: str, name: str, version: str, description: str, kinds: list[tuple[str, str]],
+                        developer: str) -> dict:
+    """AI-Device for learned components fitted within a run (clustering, outcome probes). The IG
+    counts "any computer-based logic that touches health data in a way that might impact the
+    confidence in the data" as AI. No model card: the fitted parameters live in the run's manifest."""
+    d = _base("Device", rid("device", key, version), f"AI component: {name} {version}. {description}", ai=False,
+              profile=t.PROFILE_AI_DEVICE)
+    d["extension"] = [{"url": t.EXT_AI_KIND, "valueCodeableConcept": {"coding": [t.ai_kind(c)], "text": txt}}
+                      for c, txt in kinds]
+    d.update({
+        "status": "active",
+        "manufacturer": developer,
+        "deviceName": [{"name": name, "type": "model-name"}],
+        "type": {"coding": [dict(t.AI_ROLE)]},
+        "version": [{"value": version}],
+    })
+    return d
+
+
 def group(dataset_id: str, n: int) -> dict:
     g = _base("Group", rid("group", dataset_id), f"Synthetic population {dataset_id} ({n} persons)", ai=False)
     g.update({"identifier": [{"system": t.SYS_DATASET_ID, "value": dataset_id}], "type": "person", "actual": False,
@@ -194,8 +213,16 @@ def provenance(key: str, *, targets: list[dict], occurred: tuple[str, str], reco
     return p
 
 
-def ai_agent(model_device: dict) -> dict:
-    return {"type": t.participant("author"), "role": [{"coding": [dict(t.AI_ROLE)]}], "who": ref(model_device)}
+def ai_agent(model_device: dict, code: str = "author") -> dict:
+    """``informant`` when the AI shaped what was done (e.g. which test to run) without producing the
+    recorded values; ``author`` when it produced them."""
+    return {"type": t.participant(code), "role": [{"coding": [dict(t.AI_ROLE)]}], "who": ref(model_device)}
+
+
+def performer_device(device: dict, display: str) -> dict:
+    """R4 Observation.performer cannot reference a Device. The IG's own example (Observation-glasgow)
+    uses the alternate-reference extension, with a display (gap G-25)."""
+    return {"extension": [{"url": t.EXT_ALTERNATE_REFERENCE, "valueReference": ref(device)}], "display": display}
 
 
 def software_agent(device: dict, code: str = "performer") -> dict:
@@ -231,7 +258,8 @@ def observation(key: str, *, kind: str, code_text: str, status: str, subject: di
                 period: tuple[str, str] | None = None, value: float | None = None, value_string: str | None = None,
                 components: list[tuple[str, float | None]] = (), method: str | None = None,
                 derived_from: list[dict] = (), device: dict | None = None, study: dict | None = None,
-                notes: list[str] = ()) -> dict:
+                notes: list[str] = (), performer: dict | None = None,
+                confidence_interval: tuple[float | None, float | None] | None = None) -> dict:
     """Research Observation. ``kind`` (category text) separates source-data statistics, AI-derived
     findings and candidate hypotheses; AI-influenced kinds carry AIAST and status preliminary."""
     o = _base("Observation", rid("obs", key), f"{kind}: {code_text}", ai=ai)
@@ -250,8 +278,17 @@ def observation(key: str, *, kind: str, code_text: str, status: str, subject: di
         o["derivedFrom"] = list(derived_from)
     if device:
         o["device"] = device
+    if performer:
+        o["performer"] = [performer]
+    extensions = []
+    if confidence_interval and None not in confidence_interval \
+            and (lo := ratio_quantity(confidence_interval[0])) and (hi := ratio_quantity(confidence_interval[1])):
+        # AI Confidence (IG 1.0.0): "the confidence interval for the result, expressed as a range"
+        extensions.append({"url": t.EXT_AI_CONFIDENCE, "valueRange": {"low": lo, "high": hi}})
     if study:
-        o["extension"] = [{"url": t.EXT_RESEARCH_STUDY, "valueReference": study}]
+        extensions.append({"url": t.EXT_RESEARCH_STUDY, "valueReference": study})
+    if extensions:
+        o["extension"] = extensions
     if notes:
         o["note"] = [{"text": n} for n in notes]
     return o

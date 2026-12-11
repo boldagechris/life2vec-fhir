@@ -2,7 +2,24 @@
 
 Status: Phase 6, 2026-12-11. All numbers below come from `make evaluation` run on the `make demo` lineage (1,000 synthetic persons, seed 42). The raw results are in `docs/results/evaluation-*.json`. The code is in `evaluation/`, and its methods are tested in `tests/test_evaluation.py`.
 
+**Revised after a review against the IG's narrative pages** (requirements, guidance, use cases, futures and examples on hl7.org, 1.0.0 STU1). That review changed the mapping in five places and added two gaps; see §0.
+
 Everything here is about a **synthetic** dataset and a toy-scale model. The results describe what the FHIR representation and the tooling can and cannot carry. They say nothing about life2vec's scientific validity or about any real population.
+
+## 0. Alignment with the IG's narrative (review)
+The first version of this evaluation followed the package's StructureDefinitions and missed normative text and patterns that only the IG's pages carry:
+
+| IG text or example | Before | Now |
+|---|---|---|
+| "every AI-influenced Resource **SHALL** be labeled"; Creator SHALL label, Consumer SHALL recognise (requirements page) | G-22 said the IG does not require the label | The IG requires it; what is missing is a profile that enforces it. The experimental profiles enforce the IG's own rule. |
+| "influenced by AI **in any way** SHALL carry" the label; recorded Provenance "SHALL conform to the AI Provenance profile" | Source statistics whose test an AI chose were unlabelled, with base Provenance | AIAST, plus an AI-Provenance where the AI systems are `informant` and a non-AI engine is `performer` (G-24) |
+| AI is "any computer-based logic that touches health data in a way that might impact the confidence in the data downstream"; the `Machine-Learning-Models` code | k-means and logistic probes modelled as a non-AI `assembler` | Their own AI-Device and a second AI agent (G-10) |
+| `Observation-glasgow` example: AI as `performer` through `alternate-reference` | `Observation.device` only, with 24 validator warnings | `performer` via alternate-reference, plus `device` (G-25 resolved; 0 such warnings) |
+| AI Confidence extension (active in 1.0.0) | Not used | `valueRange` = 95% CI on the AI-derived findings |
+| Discovery queries: `Provenance?target=…&reason=AIAST`; use case 3 `Provenance?agent=Device/…`, `Observation?device=…` | Not tested | Tested on HAPI. The `reason` query fails with 400, because the parameter does not exist in R4 or the IG (G-29). The use-case-3 queries find everything. |
+| Observability factor "Oversight" (human review); Input-Prompt SHOULD | Not discussed | G-30: FHIR cannot state that *no* human reviewed. An encoder has no prompt; its inputs are `Provenance.entity`, which the IG allows. |
+
+The G-26 identity rule is consistent with the IG. Use case 3 needs exactly one Device per model, and the IG's Device examples carry no `manufactureDate`.
 
 ## 1. Provenance completeness
 
@@ -29,11 +46,18 @@ Everything here is about a **synthetic** dataset and a toy-scale model. The resu
 * **Limitation.** A match shows that a value is *reachable*, not that the element describes that run. For example, a git commit shared by two runs matches either one.
 * A field's level is the level of its *least* reachable value.
 
-**Results.** The 17 AI outputs are 1 embeddings DocumentReference, 6 AI-derived findings, 9 candidate hypotheses and 1 RiskAssessment. Results are identical for the exported bundle and the copy read back from HAPI, and identical within each output category.
+**Results.** The 26 AI-influenced outputs are:
+* 1 embeddings DocumentReference;
+* 6 AI-derived findings;
+* 9 candidate hypotheses;
+* 1 RiskAssessment;
+* 9 source-data statistics. These are AI-influenced only because an AI chose the test; for them the inference steps of the chain do not apply, and the evaluation marks those steps "not applicable".
 
-| | Embeddings | Analysis outputs (16) |
+Results are identical for the exported bundle and the copy read back from HAPI, and identical within each output category.
+
+| | Embeddings | AI-derived analysis outputs (16) |
 |---|---|---|
-| Spec §9 chain fully reachable through FHIR references | 17/17 outputs | |
+| Spec §9 chain fully reachable through FHIR references (applicable steps) | 26/26 outputs | |
 | §7 fields at *structured* level | 4 / 23 | 4 / 23 |
 | … at *convention* level | 5 | 4 |
 | … free-text only | 1 (dataset identifier) | 1 |
@@ -41,6 +65,8 @@ Everything here is about a **synthetic** dataset and a toy-scale model. The resu
 | … absent | 0 | 0 |
 | … not recorded by the run | 1 (evaluation metrics) | 0 |
 | Share of all §7 *values* at structured / convention / free-text / attachment | 4.0 % / 6.3 % / 1.6 % / 88.1 % | 3.6 % / 5.7 % / 1.4 % / 89.3 % |
+
+The source-data statistics have the same field levels as the other analysis outputs. Their value shares are 3.6 / 4.3 / 1.4 / 90.7 %.
 
 Where each field lands (analysis outputs):
 * **Structured (HL7 semantics):**
@@ -69,7 +95,9 @@ Upstream runs, measured from the same outputs (fields at structured / convention
 
 For training, 5 of the 38 parameter values reach FHIR elements: `n_encoders`, `hidden_size`, `n_heads`, `max_length` and `vocab_size`, as labelled `Device.property` entries. The other 33 are in the attachment.
 
-A negative test (`test_completeness_detects_a_broken_chain`) shows the measure is sensitive. Removing the training Provenance breaks exactly that step. The training manifest stays reachable through a second path, the model-card Provenance, and the step breaks only once that is also removed.
+A negative test (`test_completeness_detects_a_broken_chain`) shows the measure is sensitive:
+* Removing the training Provenance breaks exactly that step for model outputs. For the source statistics it also cuts preprocessing, which they reach only through training.
+* The training manifest stays reachable through a second path, the model-card Provenance, and the step breaks only once that is also removed.
 
 **Interpretation.**
 * The *chain* from an output to its data is fully navigable with FHIR references (RQ2).
@@ -93,12 +121,12 @@ A negative test (`test_completeness_detects_a_broken_chain`) shows the measure i
 | `evidence.json` | yes |
 | `hypotheses.json` | **no**. Of 918 values, only `analysis_run_id` differs: all statistics, statements, flags and model versions are identical. |
 
-The manifests differ only in execution identity (run id, start and end, output directory and training seconds). The preprocessing run id is deterministic and is identical.
+The manifests differ only in execution identity (run id, start and end, output directory and training seconds). Since the G-26 fix, preprocessing run ids are per execution too.
 
 **FHIR export (after the G-26 fix).**
-* Each replicate exports 48 resources.
+* Each replicate exports 49 resources.
 * 41 have run-scoped ids, so each execution adds its own records.
-* The 7 resources with the same id in both exports are **all identical**: the AI-Device, the model card, the 3 software Devices, the Group and the ResearchStudy.
+* The 8 resources with the same id in both exports are **all identical**: the foundation-model AI-Device, the analysis-models AI-Device, the model card, the 3 software Devices, the Group and the ResearchStudy.
 * Publishing the second replicate therefore changes nothing that the first replicate's Provenance points at. HAPI treats an identical `PUT` as a no-op: no new version (`tests/test_hapi.py::test_republishing_is_idempotent`).
 * This is tested end to end by `test_reproduction_never_rewrites_a_shared_resource`, which runs two complete tiny replicates.
 
@@ -115,7 +143,7 @@ The manifests differ only in execution identity (run id, start and end, output d
 * Resources that describe an execution are keyed by that execution:
   * the dataset DocumentReference by its data-generation run, and the embeddings DocumentReference by its inference run;
   * the preprocessing run id is created once per preprocessing cache instead of being derived from content.
-* Completeness is unchanged: the same 4 / 4–5 / 1 / 12–14 field split, and all 17 chains complete.
+* Completeness is unchanged: the same 4 / 4–5 / 1 / 12–14 field split, and every chain complete.
 
 **Defect found and fixed.**
 * Before Phase 6, the model *version* was derived from the training run id, while the Device *id* came from the checkpoint hash.
@@ -131,23 +159,25 @@ The manifests differ only in execution identity (run id, start and end, output d
 **Method** (`evaluation/interoperability.py`):
 * The official HL7 validator 7.0.7 with `hl7.fhir.uv.aitransparency#1.0.0` (and the experimental project package) runs on the export and, separately, on the copy read back from HAPI 9.0.0.
 * Each resource is compared after the round trip, ignoring `meta.versionId`, `lastUpdated`, `source` and the order of security labels.
-* Three searches are run that any FHIR client could issue without this project's code.
+* Searches are run that any FHIR client could issue without this project's code, including the IG's own discovery queries.
 
 | Check | Result |
 |---|---|
-| L1 on the export: validator executed / errors / warnings | yes / **0** / 143 |
-| L1 on the HAPI copy | yes / **0** / 143, the same issue groups |
-| L1 warning groups | 117 × "unable to validate code … without terminology services" (all UCUM, `http://unitsofmeasure.org`); 24 × "all observations should have a performer" (G-25); 2 × AIAST not in PurposeOfUse (G-16) |
+| L1 on the export: validator executed / errors / warnings | yes / **0** / 132 |
+| L1 on the HAPI copy | yes / **0** / 132, the same issue groups |
+| L1 warning groups | 129 × "unable to validate code … without terminology services" (all UCUM, `http://unitsofmeasure.org`, including the 12 confidence-interval bounds); 3 × AIAST not in PurposeOfUse (G-16). The 24 "all observations should have a performer" warnings are gone since the IG's alternate-reference pattern was adopted (G-25). |
 | Project gate (escalated `ai-*` and unknown-profile warnings) | pass |
-| Round trip | 48/48 resources identical after normalisation |
-| `Provenance?target=<output>` returns an AI-Provenance | 17/17 outputs |
-| `_security=v3-ObservationValue\|AIAST` | finds all 17 AI outputs, and no non-AI resource of this export |
+| Round trip | 49/49 resources identical after normalisation |
+| IG discovery query `Provenance?target=<output>&reason=AIAST` (requirements page) | **HTTP 400**: "Unknown search parameter reason". Neither R4 core nor the IG defines it (G-29). |
+| `Provenance?target=<output>&agent-role=AIdeviceTypeCS\|Artificial-Intelligence` | an AI-Provenance for 26/26 outputs |
+| IG use case 3: `Provenance?agent=Device/<model>`; `Observation?device=Device/<model>` | 3/3 AI-Provenances and 15/15 Observations of this export found |
+| `_security=v3-ObservationValue\|AIAST` | finds all 26 AI-influenced outputs, and no other resource of this export |
 | `Device?identifier=<sha256 system>\|<checkpoint>` | exactly the exported AI-Device |
 | HAPI `$validate` on the stored, unmodified inference AI-Provenance | **422**: "Slice `Provenance.agent:AIagent` … required, but not found". The same resource passed HAPI's request validation when it was written in the transaction. See **G-27**. |
 
 **Limit of the L1 evidence.**
 * The validator runs with `-tx n/a` (no terminology server, by design, AD-16).
-* All 117 such warnings concern UCUM units (the dimensionless unit `1` on every ratio). Those units are therefore not checked.
+* All 129 such warnings concern UCUM units (the dimensionless unit `1` on every ratio). Those units are therefore not checked.
 * The HL7 and THO codes (AIAST, HTEST, AIdeviceTypeCS and others) produced no such warning. Their code systems are in the loaded packages. Whether every one of those codes was checked for existence was not tested separately.
 * "0 errors" therefore covers structure, profiles and the packaged code systems, but not UCUM.
 
@@ -181,20 +211,22 @@ The manifests differ only in execution identity (run id, start and end, output d
 
 * **RQ1, representation.**
   * The IG can represent *that* an output was produced by a named model version, when, from which inputs, under which study, and that it is AI-asserted.
-  * All of these validate against 1.0.0, survive a server round trip, and can be queried with standard searches.
+  * All of these validate against 1.0.0, survive a server round trip, and can be queried with standard searches. The IG's model-discovery queries (use case 3) work; its `reason` query does not (G-29).
   * It represents a *population foundation model* only through the generic `Foundation-Models` code (G-01), and non-health registry inputs not at all (G-02).
 * **RQ2, traceability.**
-  * Yes, for navigation: 17/17 outputs reach every step of the §9 chain through FHIR references.
+  * Yes, for navigation: 26/26 AI-influenced outputs reach every applicable step of the §9 chain through FHIR references.
   * No, for content: about 89 % of the §7 values reach a generic FHIR client only as attachment bytes.
   * Across *re-executions*, traceability needed an identity rule (G-26). Version-specific references, the standard remedy, did not survive HAPI 9.0.0.
 * **RQ3, shortfalls with non-health data.** Covered by G-02 (no data-domain code, HTEST defined for *health* data), G-07 (no element for the tokenisation that turns registry tables into events), and G-28 (no legal-basis codes for registry research).
 * **RQ4, standards as accountability mechanism.**
   * Partly. The standard gives stable, queryable hooks: AIAST, Provenance, identifiers and `_security`.
-  * The obligations that make them accountable come from elsewhere:
-    * a profile has to be claimed (G-22);
+  * Its central obligation exists: every AI-influenced resource SHALL be labelled, and consumers SHALL NOT read missing Provenance as "no AI".
+  * But tools cannot check that obligation, and other rules are weak:
+    * the label requirement is narrative, so only a profile the producer chooses to claim enforces it (G-22);
     * `ai-target-aiast` is a warning (G-14);
     * an unresolved target passes vacuously (G-15);
-    * the same resource gets different verdicts from different tools and from different operations of the same server (G-21, G-27).
+    * the same resource gets different verdicts from different tools and from different operations of the same server (G-21, G-27);
+    * whether *no* human reviewed an output cannot be stated (G-30).
   * In this prototype, accountability rests on the combination of IG, experimental profile, L2 rules and immutable manifests, not on FHIR conformance alone.
 * **RQ5, what is needed to reproduce and assess model-generated knowledge.**
   * Reproduction needed everything in the §7 manifest: seed, parameters, pinned dependencies, platform, and code and upstream commits.
@@ -208,6 +240,7 @@ The manifests differ only in execution identity (run id, start and end, output d
 ## 6. Threats to validity
 * One synthetic dataset, one model size, one platform. The reproducibility result does not generalise beyond them.
 * Completeness classifies *where* a value is found, not whether a consumer would interpret it correctly. The levels are this project's own scale.
+* The first version of this evaluation was built from the IG's StructureDefinitions and missed normative narrative (§0). It was revised after the narrative pages were read, which shows how much of the IG's meaning lives outside its computable artefacts.
 * The gap analysis is written by the same team that built the mapping. A different mapping (e.g. more `Device.property` entries) would move some fields from attachment to convention. It would not change the structured count, which is set by what R4 and the IG define.
 * L1 runs without terminology services (§3).
 * The governance variants use placeholders. Whether a real authorisation fits `Contract` depends on its actual content, which this project does not have and did not seek.

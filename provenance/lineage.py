@@ -200,7 +200,17 @@ def _analysis_resources(L: Lineage, analysis: ExecutionManifest, roles: dict, st
     analysis_doc = roles["analysis_manifest"] = manifest_doc(analysis, "Analysis")
     engine = roles["analysis_software"] = r.software_device(
         "hypothesis-engine", "life2vec-fhir hypothesis engine", ENGINE_VERSION,
-        "Clustering, cohort comparison, outcome probes, baselines and source-data tests (hypotheses/engine.py).")
+        "Statistical tests on source data, multiple-testing correction and hypothesis assembly (hypotheses/engine.py).")
+    # The learned parts of the engine are AI in the IG's sense, so they get their own AI-Device (cascaded
+    # models, which the IG does not address: gap G-10). Fitted per run; parameters in the analysis manifest.
+    learner = roles["analysis_ai"] = r.ai_component_device(
+        "hypothesis-engine-models", "life2vec-fhir analysis models (k-means clustering, logistic outcome probes)",
+        ENGINE_VERSION, "Fitted within each analysis run on the foundation model's person embeddings.",
+        [("Machine-Learning-Models", "k-means clustering and L2-regularised logistic regression"),
+         ("Deterministic-AI", "Seeded; identical outputs verified across repeated runs on one platform"),
+         ("Population-Health-and-Operations", "Population-level research use")], developer="life2vec-fhir contributors")
+    by_engine = r.performer_device(engine, "life2vec-fhir hypothesis engine (statistical tests, not AI)")
+    by_learner = r.performer_device(learner, "AI: life2vec-fhir analysis models")
 
     source_obs, ai_obs, hyp_obs = {}, {}, []
     for h in hyps:
@@ -208,17 +218,19 @@ def _analysis_resources(L: Lineage, analysis: ExecutionManifest, roles: dict, st
         src = h["supporting_evidence"]["source_data"]
         if (f, o) not in source_obs:
             c, a = src["crude"], src["adjusted"]
+            # AIAST although the value is computed without AI: the IG requires the label on every resource
+            # "influenced by AI in any way", and an AI-derived pattern chose this test (gap G-24)
             source_obs[(f, o)] = r.observation(
-                f"{analysis.run_id}/source/{f}/{o}", kind="source-data statistic (computed without AI)",
+                f"{analysis.run_id}/source/{f}/{o}", kind="source-data statistic (computed without AI; test selected by AI)",
                 code_text=f"Risk ratio of '{OUTCOMES[o]}' by '{EXPOSURES[f]}'", status="final", subject=r.ref(cohort),
-                ai=False, period=period, value=c["rr"],
+                ai=True, period=period, value=c["rr"], performer=by_engine,
                 components=[("95% CI lower", c["ci95"][0]), ("95% CI upper", c["ci95"][1]), ("p (Fisher exact)", c["p"]),
                             ("q (Benjamini-Hochberg)", c.get("q_bh")), ("Mantel-Haenszel RR (age band x sex)", a["rr"]),
                             ("sample size", c["n"]), ("events exposed", c["events_exposed"]),
                             ("events unexposed", c["events_unexposed"])],
                 method=c["method"], derived_from=[r.ref(dataset_doc)],
-                notes=["Value computed directly from the synthetic source data. Which pair to test was suggested "
-                       "by an AI-derived pattern (see the linked hypothesis)."])
+                notes=["Value computed directly from the synthetic source data, without AI. It is labelled AIAST "
+                       "because an AI-derived pattern selected which pair to test (see the linked hypothesis)."])
         co = h["supporting_evidence"]["model_derived"]["cluster_outcome"]
         if (co["cluster"], o) not in ai_obs:
             ai_obs[(co["cluster"], o)] = r.observation(
@@ -229,14 +241,15 @@ def _analysis_resources(L: Lineage, analysis: ExecutionManifest, roles: dict, st
                             ("q (Benjamini-Hochberg)", co["q_bh"]), ("cluster size", co["cluster_size"])],
                 method=f"k-means (k={evidence['clustering']['k_selected']}, silhouette) on standardised "
                        f"{evidence['embedding_pooling']}-pooled person embeddings; risk ratio with Fisher exact test",
-                derived_from=[r.ref(emb)], device=r.ref(model), study=r.ref(study))
+                derived_from=[r.ref(emb)], device=r.ref(model), study=r.ref(study), performer=by_learner,
+                confidence_interval=(co["ci95"][0], co["ci95"][1]))
         hyp_obs.append(r.observation(
             f"{analysis.run_id}/{h['id']}", kind="candidate research hypothesis (exploratory, not validated)",
             code_text=f"{h['id']}: {EXPOSURES[f]} -> {OUTCOMES[o]}", status="preliminary", subject=r.ref(cohort),
             ai=True, period=period, value_string=h["statement"],
             method=h["statistical_method"],
             derived_from=[r.ref(ai_obs[(co["cluster"], o)]), r.ref(source_obs[(f, o)])],
-            device=r.ref(model), study=r.ref(study),
+            device=r.ref(model), study=r.ref(study), performer=by_learner,
             notes=[f"Validation status: {h['validation_status']}. Observational association; no causal claim.",
                    f"Known confounders: {', '.join(h['known_confounders'])}.",
                    f"Multiple testing: {h['multiple_testing']}.",
@@ -258,7 +271,8 @@ def _analysis_resources(L: Lineage, analysis: ExecutionManifest, roles: dict, st
                         ("baseline AUC: age and sex", p["age_sex"].get("auc")), ("positive cases", e["n_positive"])],
             method="L2-regularised logistic regression, stratified 5-fold cross-validation; AUC with bootstrap CI; "
                    "same procedure on baseline representations",
-            derived_from=[r.ref(emb)], device=r.ref(model), study=r.ref(study))
+            derived_from=[r.ref(emb)], device=r.ref(model), study=r.ref(study), performer=by_learner,
+            confidence_interval=(e["ci95"][0], e["ci95"][1]))
 
     risk = []
     scored = {o: v for o, v in evidence["risk_scores"].items() if o in probe_obs}
@@ -274,24 +288,26 @@ def _analysis_resources(L: Lineage, analysis: ExecutionManifest, roles: dict, st
             rationale=(f"Mean predicted risk in the top quintile {v['top_quintile_mean']:.3f}; observed incidence "
                        f"{v['top_quintile_observed']:.3f} vs {v['rest_observed']:.3f} in the rest. Discrimination "
                        f"AUC {auc['auc']:.2f} (95% CI {auc['ci95'][0]:.2f}-{auc['ci95'][1]:.2f})."),
-            basis=[r.ref(probe_obs[o])], device=r.ref(model), study=r.ref(study)))
+            basis=[r.ref(probe_obs[o])], device=r.ref(learner), study=r.ref(study)))
         roles["risk_assessment"] = risk[0]
 
     sources = list(source_obs.values())
     ai_outputs = [*ai_obs.values(), *probe_obs.values(), *hyp_obs, *risk]
     roles.update({"source_statistics": sources, "ai_findings": list(ai_obs.values()) + list(probe_obs.values()),
                   "hypotheses": hyp_obs})
+    # AI-Provenance, as the IG requires for Provenance of AI-influenced resources. The AI systems are
+    # informants (they chose the tests); the non-AI engine performed them.
     prov_src = roles["prov_source_statistics"] = r.provenance(
         f"analysis-source/{analysis.run_id}", targets=[r.ref(x) for x in sources],
         occurred=(analysis.started_at, analysis.ended_at), recorded=analysis.ended_at,
-        activity_text="statistical analysis of source data (no AI in the computed values)",
-        agents=[r.software_agent(engine)],
-        entities=[("source", r.ref(dataset_doc)), ("derivation", r.ref(analysis_doc))], ai=False)
+        activity_text="statistical analysis of source data (no AI in the computed values; AI selected the tests)",
+        agents=[r.software_agent(engine), r.ai_agent(model, "informant"), r.ai_agent(learner, "informant")],
+        entities=[("source", r.ref(dataset_doc)), ("derivation", r.ref(analysis_doc))], ai=True)
     prov_ai = roles["prov_analysis"] = r.provenance(
         f"analysis/{analysis.run_id}", targets=[r.ref(x) for x in ai_outputs],
         occurred=(analysis.started_at, analysis.ended_at), recorded=analysis.ended_at,
         activity_text="AI-assisted analysis: embedding clustering, outcome probes and hypothesis generation",
-        agents=[r.ai_agent(model), r.software_agent(engine, "assembler")],
+        agents=[r.ai_agent(model), r.ai_agent(learner), r.software_agent(engine, "assembler")],
         entities=[("derivation", r.ref(roles["model_card"])), ("source", r.ref(emb)), ("source", r.ref(dataset_doc)),
                   ("derivation", r.ref(analysis_doc))], ai=True)
-    return [analysis_doc, engine, *sources, *ai_outputs, prov_src, prov_ai]
+    return [analysis_doc, engine, learner, *sources, *ai_outputs, prov_src, prov_ai]

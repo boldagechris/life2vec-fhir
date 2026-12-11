@@ -149,11 +149,14 @@ def _labels(r):
     return {s["code"] for s in r["meta"]["security"]}
 
 
-def test_source_statistics_are_not_ai_labelled(built):
+def test_source_statistics_are_labelled_because_ai_selected_them(built):
+    """IG requirements: a resource "influenced by AI in any way SHALL carry" AIAST. The values are
+    computed without AI, but an AI-derived pattern chose the test (G-24)."""
     assert built.roles["source_statistics"]
     for o in built.roles["source_statistics"]:
-        assert "AIAST" not in _labels(o) and o["status"] == "final"
-        assert "profile" not in o["meta"]
+        assert "AIAST" in _labels(o) and o["status"] == "final"
+        assert o["meta"]["profile"] == [profile_url("Observation")]
+        assert "without AI" in o["note"][0]["text"]
 
 
 def test_ai_outputs_are_labelled_preliminary_and_profiled(built):
@@ -175,10 +178,31 @@ def test_hypotheses_cite_both_ai_and_source_evidence(built):
 
 
 def test_separate_provenance_for_source_statistics_and_ai_analysis(built):
+    """Both are AI-Provenance (the IG requires it for AI-influenced resources), but in the source
+    statistics the AI systems are informants and a non-AI engine performed the computation."""
     src, ai = built.roles["prov_source_statistics"], built.roles["prov_analysis"]
-    assert "profile" not in src["meta"]
-    assert ai["meta"]["profile"] == [t.PROFILE_AI_PROVENANCE]
+    assert src["meta"]["profile"] == ai["meta"]["profile"] == [t.PROFILE_AI_PROVENANCE]
     assert {x["reference"] for x in src["target"]} == {key(o) for o in built.roles["source_statistics"]}
+
+    def types(p, ai_role):
+        return {a["type"]["coding"][0]["code"] for a in p["agent"] if ("role" in a) == ai_role}
+    assert types(src, True) == {"informant"} and types(src, False) == {"performer"}
+    assert types(ai, True) == {"author"} and types(ai, False) == {"assembler"}
+    assert {a["who"]["reference"] for a in ai["agent"] if "role" in a} == \
+        {key(built.roles["model"]), key(built.roles["analysis_ai"])}
+
+
+def test_ai_findings_carry_confidence_and_ai_performer(built):
+    """AI Confidence (IG 1.0.0) holds the 95% CI; performer names the AI via alternate-reference (G-25)."""
+    for o in built.roles["ai_findings"]:
+        conf = [e for e in o.get("extension", []) if e["url"] == t.EXT_AI_CONFIDENCE]
+        if conf:
+            rng = conf[0]["valueRange"]
+            assert rng["low"]["value"] <= rng["high"]["value"]
+        alt = o["performer"][0]["extension"][0]
+        assert alt["url"] == t.EXT_ALTERNATE_REFERENCE
+        assert alt["valueReference"]["reference"] == key(built.roles["analysis_ai"])
+    assert any(e["url"] == t.EXT_AI_CONFIDENCE for o in built.roles["ai_findings"] for e in o.get("extension", []))
 
 
 def test_hypothesis_traces_back_to_data_generation(built, bundle):

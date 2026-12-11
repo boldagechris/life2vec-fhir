@@ -38,7 +38,7 @@ make test       # full test suite (validator tests need Docker; HAPI tests need 
 - [Scientific evaluation](docs/evaluation.md) (completeness, reproducibility, interoperability, governance, answers to RQ1–RQ5)
 - [Hypothesis engine and demo results](docs/hypothesis-engine.md)
 - [Security assumptions and Statistics Denmark deployment requirements](docs/security.md)
-- [Experimental profiles](docs/experimental-profiles.md) (mandatory Must Support AIAST label; **not** HL7)
+- [Experimental profiles](docs/experimental-profiles.md) (enforcing the IG's mandatory AIAST label; **not** HL7)
 
 ## Attribution
 life2vec and life2vec-light are © Germans Savcisens et al., under the MIT licence. Cite Savcisens et al., *Using sequences of life-events to predict human lives*, Nature Computational Science 4, 43–56 (2024), doi:10.1038/s43588-023-00573-5. The AI Transparency IG is © HL7 International, CC0-1.0.

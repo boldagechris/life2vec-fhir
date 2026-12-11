@@ -1,116 +1,166 @@
 {
-  "method": "* L1: the official HL7 validator on the exported bundle and on the copy read back from HAPI.   Issues are grouped by message pattern so the 100+ explained warnings stay countable. * Round trip: every exported resource is read back from HAPI and compared with what was sent,   ignoring server-managed ``meta`` fields and the order of security labels (HAPI reorders them). * Navigation: standard FHIR searches a third-party client could issue without this project's   code: ``Provenance?target=``, ``_security`` and ``Device?identifier=``. ",
-  "bundle": "var/fhir/3adaed33-d9a4-4e4a-a673-acf74696ac23/bundle.json",
+  "method": "* L1: the official HL7 validator on the exported bundle and on the copy read back from HAPI.   Issues are grouped by message pattern so the 100+ explained warnings stay countable. * Round trip: every exported resource is read back from HAPI and compared with what was sent,   ignoring server-managed ``meta`` fields and the order of security labels (HAPI reorders them). * Navigation: standard FHIR searches a third-party client could issue without this project's   code, including the IG's own discovery queries: ``Provenance?target=\u2026&reason=AIAST``   (requirements page; its HTTP status is recorded, see gap G-29, and ``agent-role`` is used   instead), ``Provenance?agent=Device/\u2026`` and ``Observation?device=Device/\u2026`` (use case 3, output   of a problematic model), plus ``_security`` and ``Device?identifier=``. ",
+  "bundle": "var/fhir/d3c04bef-aefb-458a-b97b-242c3bc2a29f/bundle.json",
   "L1_export": {
     "executed": true,
     "validator": "HL7 FHIR validator 7.0.7",
     "ig": "hl7.fhir.uv.aitransparency#1.0.0",
     "errors": 0,
-    "warnings": 143,
+    "warnings": 132,
     "official_conformance_passed": true,
     "project_gate_passed": true,
     "issue_groups": [
       {
         "severity": "warning",
         "pattern": "Unable to validate code '\u2026' in system '\u2026' because the validator is running without terminology services",
-        "count": 117
-      },
-      {
-        "severity": "warning",
-        "pattern": "Best Practice Recommendation: In general, all observations should have a performer",
-        "count": 24
+        "count": 129
       },
       {
         "severity": "warning",
         "pattern": "None of the codings provided are in the value set '\u2026' (http://terminology.hlN.org/ValueSet/vN-PurposeOfUse|N.N.N), and a coding SHALL come from this value set unless it has no suitable code (note that the validator canno",
-        "count": 2
+        "count": 3
       }
     ]
   },
   "roundtrip": {
-    "resources": 48,
-    "identical_after_normalisation": 48,
+    "resources": 49,
+    "identical_after_normalisation": 49,
     "differing": {},
     "normalisation": "server meta (versionId, lastUpdated, source) removed; security labels sorted"
   },
   "navigation": {
+    "use_case_3_model_discovery": {
+      "provenance_by_agent": {
+        "expected_in_export": 3,
+        "found": 3,
+        "missing": []
+      },
+      "observation_by_device": {
+        "expected_in_export": 15,
+        "found": 15,
+        "missing": []
+      },
+      "note": "Server-wide counts may be higher: other exports of the same model share its Device id (one Device per model, AD-38), which is what this use case needs."
+    },
+    "ig_discovery_query": {
+      "query": "Provenance?target=<output>&reason=v3-ObservationValue|AIAST (requirements page)",
+      "http_status": 400,
+      "server_message": "HAPI-0524: Unknown search parameter \"reason\" for resource type \"Provenance\". Valid search parameters for this search are: [_id, _lastUpdated, _profile, _security, _source, _tag, agent, agent-role, age"
+    },
     "provenance_by_target": {
-      "outputs": 17,
-      "with_ai_provenance": 17,
+      "query": "Provenance?target=<output>&agent-role=AIdeviceTypeCS|Artificial-Intelligence",
+      "outputs": 26,
+      "with_ai_provenance": 26,
       "detail": {
-        "DocumentReference/l2vf-f6e2170c-2ce3-58b4-b07d-8d12d892f14b": {
+        "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-feca999c-5ec9-5370-b442-717ece58117e": {
+        "Observation/l2vf-0ed77271-cf53-526e-956c-39f13e4947d1": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-ccf035d6-f93e-5495-a946-831b23a0df37": {
+        "Observation/l2vf-1d70cdc4-d5f5-5afe-bf98-bbb5b2be6657": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-e4eb71ff-a3b0-52fe-a52c-d788bc2bb8ee": {
+        "Observation/l2vf-8152e2a8-44b4-5ab2-aa80-6b06c24e5561": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-1700eb53-b3a2-5a27-b83f-7e3e8927635d": {
+        "Observation/l2vf-cbafc833-ff37-5c30-95ad-ef5073bf3222": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-61197436-8f37-5a90-b3eb-944405457eff": {
+        "Observation/l2vf-611c4de3-e1ff-54c5-967f-6168ffc56324": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-4e6972c2-494a-582e-8cd9-17587323616e": {
+        "Observation/l2vf-62decb1b-cf55-56e7-aebe-0d312f21e213": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-5326a7a2-48ad-59d5-a9b0-32bb097a2368": {
+        "Observation/l2vf-7f3aa6ea-39a0-581e-a171-13b38cbe52cc": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-25282aa6-c042-5b0b-8d42-96a0c144bce6": {
+        "Observation/l2vf-8b4fcc61-09f1-5701-bace-d705cf616288": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-3418816f-0937-5f6e-bddb-e7ebe6901e58": {
+        "Observation/l2vf-0fecacd7-977a-5eb6-826d-964a0acc06dd": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-3a106090-9818-51df-aede-621ffc0a90df": {
+        "Observation/l2vf-a6a11ac6-702e-5823-8eba-8fbe13074944": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-e3a979ea-ccda-5007-937b-7161b8369eb4": {
+        "Observation/l2vf-29baa28f-43cf-594b-bae1-78300ea0f4e4": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-e3ad5167-31be-5426-89ba-e44302daecbe": {
+        "Observation/l2vf-7e6e0cc4-d380-5e20-8153-9d57a2fbe169": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-548a4197-427d-5f31-83a8-7a9ce6c66d1e": {
+        "Observation/l2vf-0e69ce2b-67d4-5ba5-8ab0-14e2089e488e": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-7d841912-da4e-5a86-84ca-f38ee997ac54": {
+        "Observation/l2vf-d951a70e-46b0-5f12-8281-fb07dc187c7f": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-7c94fa75-72b6-5d68-9fd7-555cac2159ca": {
+        "Observation/l2vf-8e9bd619-e594-5af2-bb56-711a241b30ce": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "RiskAssessment/l2vf-97cc2066-b0ea-5a92-97b2-aaf42f433650": {
+        "Observation/l2vf-44b96a8c-69a9-5729-96ea-6acea08b1b95": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "Observation/l2vf-69c3297a-c751-5186-85d2-b9068e9f0d19": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "Observation/l2vf-d1076906-b144-5758-a281-a22a7336d0fb": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "Observation/l2vf-4731ceda-cf25-518f-a047-b18a8018f7b2": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "Observation/l2vf-c4ee5053-0140-53f7-8629-79f9f1aa7fcc": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "Observation/l2vf-651f0701-7c27-5b74-afd7-1446fa6416e8": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "Observation/l2vf-b4b09da9-ad42-57f2-a3a9-621ac3e96e0e": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "Observation/l2vf-bb592228-f0b3-5cd6-afd7-8483a7964c4c": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "Observation/l2vf-b75c1622-cf48-5d32-8252-e18018ecacea": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "RiskAssessment/l2vf-9095ab5f-fe87-5fad-beea-591a3fbde48b": {
           "provenance": 1,
           "ai_provenance": 1
         }
       }
     },
     "security_search": {
-      "ai_outputs_in_export": 17,
-      "found_by_security_search": 17,
+      "ai_outputs_in_export": 26,
+      "found_by_security_search": 26,
       "missing": [],
       "non_ai_resources_returned": []
     },
@@ -124,24 +174,19 @@
     "validator": "HL7 FHIR validator 7.0.7",
     "ig": "hl7.fhir.uv.aitransparency#1.0.0",
     "errors": 0,
-    "warnings": 143,
+    "warnings": 132,
     "official_conformance_passed": true,
     "project_gate_passed": true,
     "issue_groups": [
       {
         "severity": "warning",
         "pattern": "Unable to validate code '\u2026' in system '\u2026' because the validator is running without terminology services",
-        "count": 117
-      },
-      {
-        "severity": "warning",
-        "pattern": "Best Practice Recommendation: In general, all observations should have a performer",
-        "count": 24
+        "count": 129
       },
       {
         "severity": "warning",
         "pattern": "None of the codings provided are in the value set '\u2026' (http://terminology.hlN.org/ValueSet/vN-PurposeOfUse|N.N.N), and a coding SHALL come from this value set unless it has no suitable code (note that the validator canno",
-        "count": 2
+        "count": 3
       }
     ]
   }

@@ -223,9 +223,12 @@ def field_report(index: Index, manifest: ExecutionManifest) -> list[dict]:
     return rows
 
 
-def chain_report(trace: set[str], roles: dict[str, dict], analysis: bool) -> list[dict]:
+def chain_report(trace: set[str], roles: dict[str, dict], analysis: bool, informed_only: bool = False) -> list[dict]:
     """Spec §9: output -> inference execution -> checkpoint -> training execution -> training
-    dataset -> source data documentation -> preprocessing and tokenisation."""
+    dataset -> source data documentation -> preprocessing and tokenisation.
+
+    ``informed_only``: the AI only chose what to compute (AI agents are informants), so the output
+    was not derived from inference and the inference steps do not apply."""
     steps = [("Analysis execution (manifest)", "analysis_manifest")] if analysis else []
     steps += [
         ("Inference execution (manifest)", "inference_manifest"),
@@ -239,8 +242,21 @@ def chain_report(trace: set[str], roles: dict[str, dict], analysis: bool) -> lis
         ("Preprocessing and tokenisation specification", "preprocessing_doc"),
         ("Preprocessing execution (manifest)", "preprocessing_manifest"),
     ]
+    not_applicable = {"inference_manifest", "prov_inference"} if informed_only else set()
     return [{"step": label, "resource": key(roles[role]) if role in roles else None,
+             "applicable": role not in not_applicable,
              "reachable_via_fhir": role in roles and key(roles[role]) in trace} for label, role in steps]
+
+
+def _informed_only(out_key: str, resources: dict[str, dict]) -> bool:
+    """True when every AI agent of every AI-Provenance targeting the output is an informant."""
+    types = [a.get("type", {}).get("coding", [{}])[0].get("code")
+             for p in resources.values()
+             if p["resourceType"] == "Provenance" and t.PROFILE_AI_PROVENANCE in p.get("meta", {}).get("profile", [])
+             and any(tg["reference"] == out_key for tg in p.get("target", []))
+             for a in p.get("agent", [])
+             if any(c.get("code") == "Artificial-Intelligence" for r in a.get("role", []) for c in r.get("coding", []))]
+    return bool(types) and all(x == "informant" for x in types)
 
 
 def evaluate(bundle: dict, roles: dict[str, dict], manifests: dict[str, ExecutionManifest]) -> dict:
@@ -265,7 +281,8 @@ def evaluate(bundle: dict, roles: dict[str, dict], manifests: dict[str, Executio
             res.get("category", [{}])[0].get("text") or res["resourceType"])
         outputs.append({"output": out_key, "category": category, "producing_run": run.run_id,
                         "trace_size": len(trace), "unresolved_on_trace": missing,
-                        "chain": chain_report(trace, roles, analysis=not is_embeddings),
+                        "chain": chain_report(trace, roles, analysis=not is_embeddings,
+                                              informed_only=_informed_only(out_key, resources)),
                         "fields": field_report(index, run),
                         "lineage": {kind: {f["field"]: f["level"] for f in field_report(index, m)}
                                     for kind, m in manifests.items()
@@ -286,7 +303,7 @@ def summarise(outputs: list[dict]) -> dict:
         c = by_cat.setdefault(o["category"], {"n_outputs": 0, "field_levels": None, "consistent": True,
                                               "chain_complete": True, "n_values": Counter()})
         c["n_outputs"] += 1
-        c["chain_complete"] &= all(s["reachable_via_fhir"] for s in o["chain"])
+        c["chain_complete"] &= all(s["reachable_via_fhir"] for s in o["chain"] if s["applicable"])
         if c["field_levels"] is None:
             c["field_levels"] = sig
         c["consistent"] &= c["field_levels"] == sig

@@ -71,9 +71,15 @@ def build_graph(bundle: dict) -> dict:
         for b in r.get("basis", []):
             add(k, b["reference"], "based-on")
         if r["resourceType"] in ("Observation", "RiskAssessment"):
-            who = r.get("device") or r.get("performer")
-            if who:
-                add(k, who["reference"], "produced-by")
+            if "device" in r:
+                add(k, r["device"]["reference"], "device")
+            performers = r.get("performer", [])
+            for p in performers if isinstance(performers, list) else [performers]:
+                # R4 Observation.performer takes no Device: the IG uses the alternate-reference extension
+                alt = next((e["valueReference"] for e in p.get("extension", [])
+                            if e["url"] == t.EXT_ALTERNATE_REFERENCE), None)
+                if alt or "reference" in p:
+                    add(k, (alt or p)["reference"], "performed-by")
 
     # Manifest-only relationships: run inputs/outputs that have no FHIR element
     for k, r in resources.items():

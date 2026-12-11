@@ -28,8 +28,9 @@ RULES = {
     "L2-SYNTHETIC": "Every resource carries the HTEST (synthetic/test data) security label",
     "L2-AIAST-TARGET": "Every AI-Provenance target resolves and carries AIAST",
     "L2-AIAST-COVERED": "Every AIAST-labelled resource is the target of an AI-Provenance",
-    "L2-AI-AGENT": "Every AI-Provenance names an AI-Device that has a resolvable AI-ModelCard",
-    "L2-TRAINING": "Every AI-Device used for inference is the target of a training Provenance that used a dataset",
+    "L2-AI-AGENT": "Every AI agent is an AI-Device, and every AI-Provenance names a pretrained model with a resolvable "
+                   "AI-ModelCard (AI components fitted within the run need no card)",
+    "L2-TRAINING": "Every pretrained AI-Device (one with a model card) is the target of a training Provenance that used a dataset",
     "L2-MANIFEST": "Every execution-manifest document is complete and matches its recorded SHA-256",
     "L2-TRACE": "Every AI output traces back to model, training, preprocessing, dataset and data generation",
 }
@@ -91,12 +92,16 @@ def check_bundle(bundle: dict, store: ManifestStore | None = None) -> dict:
                             for c in role.get("coding", []))]
         if not ai_agents:
             fail("L2-AI-AGENT", k, "no agent with role Artificial-Intelligence")
+        pretrained = 0
         for a in ai_agents:
             device = resources.get(a["who"]["reference"])
             if device is None or t.PROFILE_AI_DEVICE not in device.get("meta", {}).get("profile", []):
                 fail("L2-AI-AGENT", k, f"AI agent {a['who']['reference']} is not an AI-Device in the bundle")
                 continue
             cards = [e["valueReference"]["reference"] for e in device.get("extension", []) if e["url"] == t.EXT_MODEL_CARD]
+            if not cards:
+                continue  # an AI component fitted within the run (documented by the run's manifest)
+            pretrained += 1
             if not any(t.PROFILE_AI_MODELCARD in resources.get(c, {}).get("meta", {}).get("profile", []) for c in cards):
                 fail("L2-AI-AGENT", key(device), "AI-Device has no resolvable AI-ModelCard")
             trained = [q for q in resources.values() if q["resourceType"] == "Provenance" and not _is_ai_provenance(q)
@@ -104,6 +109,8 @@ def check_bundle(bundle: dict, store: ManifestStore | None = None) -> dict:
                        and any(e["role"] == "source" for e in q.get("entity", []))]
             if not trained:
                 fail("L2-TRAINING", key(device), "no training Provenance with a source dataset targets this model")
+        if ai_agents and not pretrained:
+            fail("L2-AI-AGENT", k, "no AI agent is a pretrained model with a model card")
 
     for k, r in resources.items():
         if _security(r, "AIAST") and k not in ai_targets:
@@ -132,6 +139,13 @@ def check_bundle(bundle: dict, store: ManifestStore | None = None) -> dict:
         if store is not None and store.path(m.run_id).exists() and store.sha256(m.run_id) != recorded:
             fail("L2-MANIFEST", k, f"manifest differs from the immutable record {store.path(m.run_id)}")
 
+    # Resources whose AI involvement is only as informant (the AI chose what to compute, not the values)
+    authored = {tg["reference"] for p in resources.values() if _is_ai_provenance(p)
+                for tg in p.get("target", [])
+                if any(any(c.get("code") == "Artificial-Intelligence" for role in a.get("role", [])
+                           for c in role.get("coding", []))
+                       and a.get("type", {}).get("coding", [{}])[0].get("code") != "informant"
+                       for a in p.get("agent", []))}
     graph = build_graph(bundle)
     for k, r in resources.items():
         if not _security(r, "AIAST"):
@@ -141,7 +155,7 @@ def check_bundle(bundle: dict, store: ManifestStore | None = None) -> dict:
         activities = {x.get("activity", {}).get("text", "") for x in reached if x["resourceType"] == "Provenance"}
         required = {
             "AI-Device": any(t.PROFILE_AI_DEVICE in x.get("meta", {}).get("profile", []) for x in reached),
-            "inference manifest": "AI execution manifest (inference)" in texts,
+            "inference manifest": k not in authored or "AI execution manifest (inference)" in texts,
             "training provenance": any(a.startswith("model training") for a in activities),
             "training manifest": "AI execution manifest (training)" in texts,
             "preprocessing specification": "Tokenisation and vocabulary specification" in texts,

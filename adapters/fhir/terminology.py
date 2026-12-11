@@ -13,6 +13,7 @@ PROFILE_AI_MODELCARD = AIT + "AI-ModelCard"
 PROFILE_AI_PROVENANCE = AIT + "AI-Provenance"
 EXT_AI_KIND = AIT + "aitransparency.AIKind"
 EXT_MODEL_CARD = AIT + "aitransparency.modelCardDescription"
+EXT_AI_CONFIDENCE = AIT + "AIconfidence"
 IG_PROFILES = {PROFILE_AI_DEVICE, PROFILE_AI_MODELCARD, PROFILE_AI_PROVENANCE, AIT + "AI-InputPrompt"}
 
 CS_AI_DEVICE_TYPE = "http://terminology.hl7.org/CodeSystem/AIdeviceTypeCS"
@@ -41,6 +42,7 @@ def ai_kind(code: str) -> dict:
 
 # hl7.fhir.uv.extensions.r4#5.4.1
 EXT_RESEARCH_STUDY = "http://hl7.org/fhir/StructureDefinition/workflow-researchStudy"
+EXT_ALTERNATE_REFERENCE = "http://hl7.org/fhir/StructureDefinition/alternate-reference"
 
 # Project-local namespace (prototype only; confirmed decision AD-9)
 ID_BASE = os.environ.get("L2VF_ID_BASE", "http://example.org/life2vec-fhir").rstrip("/")

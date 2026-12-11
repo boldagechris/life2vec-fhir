@@ -36,7 +36,7 @@ def test_every_ai_output_traces_back_through_the_full_chain(bundle, built, manif
     assert len(report["outputs"]) == sum(1 for e in bundle["entry"]
                                          if any(s["code"] == "AIAST" for s in e["resource"]["meta"]["security"]))
     for o in report["outputs"]:
-        assert all(step["reachable_via_fhir"] for step in o["chain"]), o["output"]
+        assert all(step["reachable_via_fhir"] for step in o["chain"] if step["applicable"]), o["output"]
         assert not o["unresolved_on_trace"]
         levels = {f["field"]: f["level"] for f in o["fields"]}
         assert levels["Execution start time"] == "structured"  # Provenance.occurredPeriod
@@ -54,9 +54,14 @@ def test_completeness_detects_a_broken_chain(bundle, built, manifests):
         return completeness.evaluate(bundle, built.roles, manifests)
 
     for o in without("prov_training")["outputs"]:
-        assert {s["step"] for s in o["chain"] if not s["reachable_via_fhir"]} == {"Training Provenance"}
+        broken = {s["step"] for s in o["chain"] if s["applicable"] and not s["reachable_via_fhir"]}
+        if all(s["applicable"] for s in o["chain"]):
+            assert broken == {"Training Provenance"}, o["output"]
+        else:  # AI only selected the test: preprocessing was reachable only through training
+            assert broken == {"Training Provenance", "Preprocessing and tokenisation specification",
+                              "Preprocessing execution (manifest)"}, o["output"]
     for o in without("prov_model_card")["outputs"]:
-        broken = {s["step"] for s in o["chain"] if not s["reachable_via_fhir"]}
+        broken = {s["step"] for s in o["chain"] if s["applicable"] and not s["reachable_via_fhir"]}
         assert "Training execution (manifest)" in broken
 
 
