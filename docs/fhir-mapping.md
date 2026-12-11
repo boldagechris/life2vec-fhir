@@ -19,7 +19,11 @@ The label and the Provenance are complementary. The label says *that* AI was inv
 
 ## 2. Model → `Device` (profile `AIT/AI-Device`)
 
-One Device per trained checkpoint.
+One Device per distinct checkpoint (id derived from its SHA-256). Since Phase 6 it carries facts about the model only, never about the run that trained it (gap G-26):
+
+* **Content-keyed resources** carry model or data facts only: the AI-Device, the model card, the software Devices, the Group and the ResearchStudy.
+* **Run-scoped resources** carry everything about an execution: manifests, dataset, preprocessing and embeddings DocumentReferences, Provenance, and the analysis outputs.
+* **Effect:** a reproduction adds records and never rewrites existing ones.
 
 | Element | Value |
 |---|---|
@@ -31,7 +35,8 @@ One Device per trained checkpoint.
 | `deviceName` | `{name: "life2vec-fhir synthetic encoder", type: model-name}` and `{name: <model_version>, type: other}` |
 | `manufacturer` | Developer of this prototype (configurable). Upstream authorship is credited in the model card, not here. |
 | `modelNumber` | Architecture identifier, e.g. `life2vec-light TransformerEncoder (Performer, MLM+SOP)` |
-| `version` | `[{type.text: "model", value: <model_version>}, {type.text: "life2vec-light commit", value: "9a0ef7a…"}, {type.text: "life2vec-fhir commit", value: <git sha>}]` |
+| `version` | `[{type.text: "model", value: <model_version>}, {type.text: "life2vec-light commit", value: "9a0ef7a…"}]`. The wrapper commit of a training run is a run fact: it is on the pipeline software Device that is the training Provenance's agent. |
+| `manufactureDate` | **Not set**, although Must Support in AI-Device: the same checkpoint may be produced by several training runs. Training times are in the training Provenance's `occurredPeriod`. |
 | `property` | Selected hyperparameters (`n_encoders`, `hidden_size`, `vocab_size`, `max_length`) as `type.text` + `valueQuantity`. Semantic adequacy is weak (G-05). |
 | `url` | Not set (no network endpoint). |
 | `owner` | Optional Organization (configurable). |
@@ -44,7 +49,7 @@ One Device per trained checkpoint.
 | `category` | `AIinputsCS#AIModelCardMarkdownFormat` (slice `AImodelCardMD`) |
 | `status` | `current` |
 | `content[MarkdownFormat].attachment` | `contentType: text/markdown`, `data`: base64 of a Hugging Face-style model card. The card's YAML front-matter holds structured fields. Sections: intended use, training data, architecture, evaluation, limitations, bias considerations, appropriate/inappropriate uses, ownership/development, version info, upstream attribution, and an explicit statement that the model is trained on synthetic data and does not reproduce the Danish life2vec model. |
-| `context.related` | Reference → training manifest DocumentReference |
+| `context.related` | **Not set** (Phase 6). The card is keyed by the checkpoint, so links to particular runs would be overwritten by a reproduction. A run-scoped base Provenance ("model card generation") targets the card, with the training and evaluation manifests as entities. |
 | `meta.security` | HTEST. Not AIAST: humans and templates write the card, not the model. |
 
 ## 4. Other DocumentReferences (base R4, no IG profile)
@@ -66,6 +71,7 @@ SHA-256 values are carried **inside** the JSON payloads and in `identifier` (sys
 |---|---|---|---|---|---|---|
 | Data generation | base Provenance | dataset DocumentReference | Device (non-AI: generator software) `type: author` | – | `THO-AR#HTEST` | `v3-DataOperation#CREATE` |
 | Preprocessing | base | preprocessing-spec DocumentReference | Device (pipeline software) | dataset doc (`source`) | `THO-AR#HRESCH` | `CREATE` |
+| Model card generation | base | model card DocumentReference | Device (pipeline software) | training manifest (`source`), evaluation manifest (`source`) | `HRESCH` | `CREATE`, text only |
 | Training | base **[interpretation]**. The target (Device) is a model, not AI-asserted data, so applying `ai-target-aiast` would mislabel the Device. | Device (model vN) | Device (training software) `type: performer`. Optional Humanagent (operator). | dataset doc (`source`), preprocessing spec (`derivation`), training manifest (`derivation`) | `HRESCH` | `CREATE`, text "model training" (no standard code, G-03) |
 | Inference | **AI-Provenance** | embedding DocumentReference(s) (AIAST) | `AIagent`: Device (model vN), `type: author`, `role: AIdeviceTypeCS#Artificial-Intelligence` | model card (`derivation`, slice `modelCard`), input dataset doc (`source`), inference manifest (`derivation`) | `AIAST` (required slice) + `HRESCH` | `CREATE` |
 | Analysis / hypotheses | **AI-Provenance** | Observations / RiskAssessment (AIAST) | `AIagent` = model Device (the hypotheses are derived from its embeddings). Analysis software Device (non-AI) as a second agent `type: assembler`. | embedding doc (`source`), dataset doc (`source`), analysis manifest (`derivation`) | `AIAST` + `HRESCH` | `CREATE` |

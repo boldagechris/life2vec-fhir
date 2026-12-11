@@ -90,9 +90,15 @@ def test_server_copy_passes_l2(published, built, lineage_env):
 
 
 def test_republishing_is_idempotent(published, built):
+    """An identical PUT creates no new version, which is what makes reproductions harmless (G-26)."""
+    def versions():
+        return {key(r): client.read(r["resourceType"], r["id"]).body["meta"]["versionId"] for r in built.resources}
+
+    before = versions()
     again = client.transaction(transaction(built.resources))
     assert again.ok
     assert all(e["response"]["status"].startswith("200") for e in again.body["entry"])
+    assert versions() == before
 
 
 def test_storage_persists_across_restart(published, built):

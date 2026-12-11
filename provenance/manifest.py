@@ -110,8 +110,8 @@ class ManifestStore:
         return path, hashlib.sha256(data).hexdigest()
 
     def write_if_absent(self, manifest: ExecutionManifest) -> Path:
-        """For deterministic run ids (preprocessing): keep the first record, but insist the
-        outputs of a recomputation are identical to it."""
+        """For run ids reused across calls (preprocessing: one per workdir cache): keep the first
+        record, but insist the outputs of a recomputation are identical to it."""
         path = self.path(manifest.run_id)
         if not path.exists():
             return self.write(manifest)[0]

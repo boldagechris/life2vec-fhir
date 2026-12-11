@@ -47,14 +47,22 @@ def _sha_identifier(sha256: str) -> dict:
     return {"system": t.SYS_SHA256, "value": sha256}
 
 
-def software_device(key: str, name: str, version: str, description: str) -> dict:
-    """Non-AI software that performed a step (generator, preprocessing/training pipeline)."""
-    d = _base("Device", rid("device", key, version), f"Software: {name} {version}. {description}", ai=False)
+def software_device(key: str, name: str, version: str, description: str, *, dirty: bool = False) -> dict:
+    """Non-AI software that performed a step (generator, preprocessing/training pipeline).
+
+    ``version`` is a release or a git commit; ``dirty`` marks a worktree with uncommitted changes,
+    recorded separately so the commit stays an exact, searchable value."""
+    shown = f"{version}{' (uncommitted changes)' if dirty else ''}"
+    d = _base("Device", rid("device", key, version + ("+dirty" if dirty else "")),
+              f"Software: {name} {shown}. {description}", ai=False)
+    versions = [{"value": version}]
+    if dirty:
+        versions.append({"type": {"text": "worktree"}, "value": "uncommitted changes"})
     d.update({
         "status": "active",
         "deviceName": [{"name": name, "type": "user-friendly-name"}],
         "type": {"text": "Software (non-AI pipeline component)"},
-        "version": [{"value": version}],
+        "version": versions,
         "note": [{"text": description}],
     })
     return d
@@ -90,7 +98,10 @@ def document(key: str, type_text: str, description: str, payload: bytes, *, cont
     return d
 
 
-def model_card(key: str, markdown: str, date: str, version: str, related: list[dict]) -> dict:
+def model_card(key: str, markdown: str, version: str) -> dict:
+    """Keyed by the checkpoint, so it holds facts about the model only: no run ids, dates or links to
+    run manifests, which a reproduction of the same checkpoint would otherwise overwrite (gap G-26).
+    The runs behind the card are linked by a run-scoped Provenance targeting it."""
     d = _base("DocumentReference", rid("modelcard", key), f"Model card for {version}", ai=False,
               profile=t.PROFILE_AI_MODELCARD)
     d.update({
@@ -99,16 +110,17 @@ def model_card(key: str, markdown: str, date: str, version: str, related: list[d
         "type": {"coding": [{"system": t.CS_AI_INPUTS, "code": "AIModelCard"}]},
         "category": [{"coding": [{"system": t.CS_AI_INPUTS, "code": "AIModelCardMarkdownFormat",
                                    "display": "Markdown Format"}]}],
-        "date": date,
         "description": f"Model card (Hugging Face-style Markdown) for {version}",
         "content": [{"attachment": _attachment("text/markdown", markdown.encode(), "model-card.md")}],
-        "context": {"related": related},
     })
     return d
 
 
-def ai_device(model_info: dict, card: dict, *, developer: str, trained_at: str, deterministic: bool,
-              upstream_commit: str, code_commit: str | None) -> dict:
+def ai_device(model_info: dict, card: dict, *, developer: str, deterministic: bool, upstream_commit: str) -> dict:
+    """Keyed by the checkpoint hash: one Device per distinct model, whichever run produced it. Facts
+    about a training run (when, with which life2vec-fhir commit) belong to that run's Provenance and
+    its pipeline agent, not here, or a reproduction would overwrite them (gap G-26). Hence no
+    ``manufactureDate``, although AI-Device marks it Must Support."""
     hp = model_info["hparams"]
     d = _base("Device", rid("model", model_info["checkpoint_sha256"]),
               f"AI model {model_info['version']}: {model_info['architecture']}", ai=False,
@@ -125,16 +137,14 @@ def ai_device(model_info: dict, card: dict, *, developer: str, trained_at: str, 
     d["extension"] = [{"url": t.EXT_AI_KIND, "valueCodeableConcept": {"coding": [t.ai_kind(c)], "text": txt}}
                       for c, txt in kinds]
     d["extension"].append({"url": t.EXT_MODEL_CARD, "valueReference": ref(card)})
+    # The upstream commit defines the architecture the checkpoint needs, so it is a model fact
     versions = [{"type": {"text": "model"}, "value": model_info["version"]},
                 {"type": {"text": "life2vec-light commit"}, "value": upstream_commit}]
-    if code_commit:
-        versions.append({"type": {"text": "life2vec-fhir commit"}, "value": code_commit})
     d.update({
         "identifier": [{"system": t.SYS_MODEL_VERSION, "value": model_info["version"]},
                        _sha_identifier(model_info["checkpoint_sha256"])],
         "status": "active",
         "manufacturer": developer,
-        "manufactureDate": trained_at,
         "deviceName": [{"name": model_info["name"], "type": "model-name"},
                        {"name": model_info["version"], "type": "other"}],
         "modelNumber": "life2vec-light TransformerEncoder (Performer, MLM+SOP)",

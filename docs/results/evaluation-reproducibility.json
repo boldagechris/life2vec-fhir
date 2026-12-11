@@ -8,49 +8,49 @@
   "replicates": [
     {
       "var": "var/evaluation/reproducibility/replicate-a",
-      "seconds": 36.6,
+      "seconds": 42.0,
       "runs": {
         "data-generation": [
-          "74768160-e852-456d-b2b5-31a7ef999a5e"
+          "825be242-963a-48b4-87ec-8cf7e0601453"
         ],
         "preprocessing": [
-          "773494a0-8c18-5f68-9606-78536fd2731b"
+          "3ea5babd-19d5-4c9b-9af6-9b87809a441c"
         ],
         "training": [
-          "cf258dd0-3fb5-4704-993d-6262a3b0e302"
+          "284a828b-5e39-4087-b754-368afe213292"
         ],
         "evaluation": [
-          "2b8ff74d-e365-4174-ae1d-e7b6145c2139"
+          "8b436f03-311d-4c16-8898-f33a28086aba"
         ],
         "inference": [
-          "aa59248c-98d1-4ace-926a-8905e94746ce"
+          "546839af-5210-4fb9-83b4-ddd82a3ae015"
         ],
         "analysis": [
-          "adff78de-0da0-442c-abf0-691e42b5979c"
+          "6282acf5-d7de-4171-b944-d73253449be5"
         ]
       }
     },
     {
       "var": "var/evaluation/reproducibility/replicate-b",
-      "seconds": 33.9,
+      "seconds": 35.2,
       "runs": {
         "data-generation": [
-          "443d58de-6eb6-4530-b091-5abc6c7d2e37"
+          "fc9bd947-53c8-432f-8682-76b8247df2f6"
         ],
         "preprocessing": [
-          "773494a0-8c18-5f68-9606-78536fd2731b"
+          "a48881e4-6e8c-4f39-84ec-6587dcd06fea"
         ],
         "training": [
-          "67ea3d8f-2da4-4628-88d3-158f667c87e0"
+          "5b7cf1c4-fdd4-4dcb-b8f5-153f127ac42a"
         ],
         "evaluation": [
-          "639a5e82-1ee9-496f-9021-37bb3ebfcdfd"
+          "797d51fa-60db-4651-934e-b02d3f128253"
         ],
         "inference": [
-          "210136c7-4fde-4739-8107-961618386232"
+          "0269179e-95ce-4666-ac78-74138e37b4a2"
         ],
         "analysis": [
-          "21c11fed-a070-4457-9bab-4c6b353bdf2c"
+          "feff1522-6988-446f-97e6-af5f6c04d814"
         ]
       }
     }
@@ -117,8 +117,8 @@
       "identical": true
     },
     "analysis:hypotheses.json": {
-      "a": "288aad2cf0e82f71c6af78a0226c1697a0f7892042cae93aaf9fbff4d72dba05",
-      "b": "ec3c05a74dc680934424d9b992c1a18c4e1d3798c3e7cac20a41a0c173045f17",
+      "a": "66d2da36d28c8861f66d637a516c5581844aaba6778a21c43e48629f564471f7",
+      "b": "fe65fa5fb1828c4a09ab535d21b7f15a42a542ae5116759ee9f3935f248bf2f9",
       "identical": false
     },
     "training:model.pt (re-hashed on disk)": {
@@ -134,8 +134,8 @@
       "matches_manifest": true
     },
     "analysis:hypotheses.json (re-hashed on disk)": {
-      "a": "288aad2cf0e82f71c6af78a0226c1697a0f7892042cae93aaf9fbff4d72dba05",
-      "b": "ec3c05a74dc680934424d9b992c1a18c4e1d3798c3e7cac20a41a0c173045f17",
+      "a": "66d2da36d28c8861f66d637a516c5581844aaba6778a21c43e48629f564471f7",
+      "b": "fe65fa5fb1828c4a09ab535d21b7f15a42a542ae5116759ee9f3935f248bf2f9",
       "identical": false,
       "matches_manifest": true
     },
@@ -165,10 +165,12 @@
       ]
     },
     "preprocessing": {
-      "run_id_identical": true,
+      "run_id_identical": false,
       "differing_fields": [
         "ended_at",
+        "inputs.preprocessing_run_id",
         "outputs.workdir",
+        "run_id",
         "started_at"
       ]
     },
@@ -176,6 +178,7 @@
       "run_id_identical": false,
       "differing_fields": [
         "ended_at",
+        "inputs.preprocessing_run_id",
         "metrics.train_seconds",
         "outputs.model_dir",
         "run_id",
@@ -186,6 +189,7 @@
       "run_id_identical": false,
       "differing_fields": [
         "ended_at",
+        "inputs.preprocessing_run_id",
         "run_id",
         "started_at"
       ]
@@ -194,6 +198,7 @@
       "run_id_identical": false,
       "differing_fields": [
         "ended_at",
+        "inputs.preprocessing_run_id",
         "outputs.output_dir",
         "run_id",
         "started_at"
@@ -204,6 +209,7 @@
       "differing_fields": [
         "ended_at",
         "inputs.inference_run_id",
+        "inputs.preprocessing_run_id",
         "output_checksums.hypotheses.json",
         "outputs.output_dir",
         "run_id",
@@ -212,100 +218,99 @@
     }
   },
   "fhir_export": {
-    "resources_a": 47,
-    "resources_b": 47,
-    "same_ids": 12,
+    "resources_a": 48,
+    "resources_b": 48,
+    "same_ids": 7,
     "only_in_a": [
-      "DocumentReference/l2vf-162e3b14-d4e3-59e2-8f67-553520e036e8",
-      "DocumentReference/l2vf-2ca7f1e1-8e83-5db8-86ee-877e08a6d10d",
-      "DocumentReference/l2vf-502b7530-bf9e-59f2-8a7d-df6f72972bdf",
-      "DocumentReference/l2vf-6f73c37f-b0d0-55e7-b9da-11863e7825ac",
-      "DocumentReference/l2vf-87189fa5-bf14-50c0-b5d7-27dda8eca4cb",
-      "Observation/l2vf-148b8775-261c-5965-8a9d-fa90b949582b",
-      "Observation/l2vf-152e0cb8-a424-50ec-80f0-a2ad4b2fa49b",
-      "Observation/l2vf-2606169f-6933-55c0-aa63-ef62313f930d",
-      "Observation/l2vf-26a39376-2f86-52b4-b950-f5594435e26a",
-      "Observation/l2vf-36cf20d3-0983-5726-9131-ab1d8773cd65",
-      "Observation/l2vf-4a9c0e31-d677-5bdc-86c0-441d327103da",
-      "Observation/l2vf-55bca3d6-b150-528a-8f64-af90cc516a1e",
-      "Observation/l2vf-586415ac-bf18-5cbc-a7f6-97810e99729f",
-      "Observation/l2vf-63ea5335-0785-5eb1-b170-cd808215df81",
-      "Observation/l2vf-6763881d-509b-502c-becc-13b01c957a4b",
-      "Observation/l2vf-6da8739c-d732-50b0-b7d8-1aceb48c89e0",
-      "Observation/l2vf-74f3cfdf-1294-5152-9874-382b43168b72",
-      "Observation/l2vf-84a8bfcc-f1ec-58f2-bf8c-737cbc31159b",
-      "Observation/l2vf-97589386-60e4-5c4c-b8fb-5e38c6bb319a",
-      "Observation/l2vf-a18f9b54-9a93-5e18-855e-aa6d81713572",
-      "Observation/l2vf-a596e162-89c2-5024-a79f-e687e5957f69",
-      "Observation/l2vf-b0523633-40d3-52b2-b030-923dd7989cad",
-      "Observation/l2vf-bcf17928-8a47-5fc8-a949-3269e451c47f",
-      "Observation/l2vf-cd757980-53b4-56fb-ac82-94b782fb8709",
-      "Observation/l2vf-d4101a91-73b9-5214-8fa5-81fca6d57c7c",
-      "Observation/l2vf-d4eb44b8-bb33-581b-b69e-6eb12a0102fb",
-      "Observation/l2vf-d5a6df00-c8c7-5b2c-b06e-15bd0e653faa",
-      "Observation/l2vf-e2a20906-f1a9-5dc8-bd68-8ebb59b4b87b",
-      "Observation/l2vf-edb81e5a-9c74-583d-89d0-ada72e15bbe2",
-      "Provenance/l2vf-0f043bd9-6004-518d-bacb-e501b74398bd",
-      "Provenance/l2vf-2bbce755-5c40-543a-8d6a-c53e903197e4",
-      "Provenance/l2vf-46c50c36-6297-5a3f-b489-50573c799672",
-      "Provenance/l2vf-79cba051-b681-53d7-ad97-e41d8711a782",
-      "Provenance/l2vf-7a898fc2-56e9-5bee-ae62-eb6ef9dce4c9",
-      "RiskAssessment/l2vf-781f1183-b1a7-520f-b26a-85addc11ff20"
+      "DocumentReference/l2vf-18bd0799-6a41-5157-9739-5431d1dc976e",
+      "DocumentReference/l2vf-21aca01d-f8cb-5914-90b4-84ecf5589a8e",
+      "DocumentReference/l2vf-2509a3da-9cc0-5754-a879-20c1e06c8aa6",
+      "DocumentReference/l2vf-41cac7c4-f551-52d6-9316-5688bdc89659",
+      "DocumentReference/l2vf-9df0eaec-6d73-507e-9238-43ccd8f3be3e",
+      "DocumentReference/l2vf-c77f2130-7687-5683-80c2-acefbec51433",
+      "DocumentReference/l2vf-ca4c7fb1-2165-58c7-a912-614a0cf689c6",
+      "DocumentReference/l2vf-ec270068-b6b5-56a3-b2f4-2250a3f2a404",
+      "DocumentReference/l2vf-fcaa3dc0-e261-50be-abc9-51f2414dfc13",
+      "Observation/l2vf-142f0ab9-ca32-5369-8a30-f7cd43c104ac",
+      "Observation/l2vf-1e880f9b-535e-56f8-b045-84f7e187231b",
+      "Observation/l2vf-26be0b86-5a91-5c4e-bf68-77d929d1aea5",
+      "Observation/l2vf-36baa6ec-7b7f-5951-83d4-3b0fedfe706f",
+      "Observation/l2vf-3c4b7133-418d-53a3-a0dd-44f65bab8202",
+      "Observation/l2vf-3e8d8abc-846a-58e1-ad66-422530fdc637",
+      "Observation/l2vf-3fd83af0-83ef-581c-b7c2-5301e58709f8",
+      "Observation/l2vf-43019c21-2d52-59e1-9646-97fb57ab285d",
+      "Observation/l2vf-50e5bc29-4566-51b0-8e10-965a3d12696d",
+      "Observation/l2vf-682b8c62-d297-5d7e-b1fd-4de54f03b1e6",
+      "Observation/l2vf-717b931c-7188-56b3-a333-d10ccddb32e7",
+      "Observation/l2vf-768b88eb-d70b-5cd9-9d96-4b8ea433ae8d",
+      "Observation/l2vf-8bd9cf0f-4385-54ae-ac71-deb17108a9bf",
+      "Observation/l2vf-9c0846c0-01a3-5aca-b46f-2ededc9c64eb",
+      "Observation/l2vf-ad6b8e1c-4e5b-5767-acda-4996dee7de7c",
+      "Observation/l2vf-b0d41785-6f2b-518a-a8b4-4833ab585c1c",
+      "Observation/l2vf-bf1bfe16-6881-5442-8ecf-2b82e7eb6ec2",
+      "Observation/l2vf-c80868e7-adf5-565d-8ff4-3f6446756ae3",
+      "Observation/l2vf-c9ebb349-7c18-5e40-b626-77bb20f290dd",
+      "Observation/l2vf-d410320f-a1eb-5344-9ae7-e6cc1771ed70",
+      "Observation/l2vf-de3bb2b4-fa8d-54ef-8672-d53329d6e3e9",
+      "Observation/l2vf-de4ae0b8-c8ee-585d-b197-d0ef64fbd328",
+      "Observation/l2vf-e90d8150-4f58-5290-8023-da145ba074c7",
+      "Observation/l2vf-fb777126-bdde-5fd1-aa2e-c101be06da24",
+      "Provenance/l2vf-1834b023-5846-56fb-b7b5-eef199d52872",
+      "Provenance/l2vf-18dd4c1b-ab07-5b59-ba95-9f41fc5f78c9",
+      "Provenance/l2vf-2cb36f7c-4916-5698-8ddd-8e792bc7715e",
+      "Provenance/l2vf-42d69276-ae3b-5ed2-b367-233ac430ef22",
+      "Provenance/l2vf-a25c8603-fd79-56e3-a062-5de28f5c84fb",
+      "Provenance/l2vf-c5879619-5db5-5d42-9038-5f84edcf0f11",
+      "Provenance/l2vf-cfb428c4-bcb2-5a8a-8d25-568a7ddd0678",
+      "RiskAssessment/l2vf-4cacb973-a2c4-565e-ac26-a5aab1de40a2"
     ],
     "only_in_b": [
-      "DocumentReference/l2vf-136fa059-d712-54b8-8099-dfc9b868f91e",
-      "DocumentReference/l2vf-15ad5fd0-eac1-5a6b-b54e-406f9194f291",
-      "DocumentReference/l2vf-540038e5-ee12-55b9-b781-a7d3f05f6b17",
-      "DocumentReference/l2vf-953d3d51-c2ee-51f4-b294-33bb121335a2",
-      "DocumentReference/l2vf-dba58d1d-18c7-5caf-b506-6cf8bdf3731d",
-      "Observation/l2vf-0293d509-2636-5173-8284-22cd6c0f603d",
-      "Observation/l2vf-1380fe00-6a87-5053-8b12-944279093301",
-      "Observation/l2vf-15553890-2563-5847-b441-ac8df618978b",
-      "Observation/l2vf-2f09f9dd-52f2-510a-adbb-7395963ac6ca",
-      "Observation/l2vf-3239fd36-401b-57ff-a8d8-d7ccd8ed5ec1",
-      "Observation/l2vf-46a64302-9ee9-5a25-9637-8994ea598bf6",
-      "Observation/l2vf-47c35baa-b4dd-57f5-83bd-3d26463f9c96",
-      "Observation/l2vf-4d6d36b2-5ce1-517e-8dd3-34c9fd8b0253",
-      "Observation/l2vf-4eaa9bb9-6bed-5143-a252-94e50739fc0b",
-      "Observation/l2vf-648b8d63-071f-5c7b-bae3-7e375642ed2f",
-      "Observation/l2vf-6e8533f6-2f1e-5ca7-912e-48695278d2be",
-      "Observation/l2vf-768ec759-8367-5bd7-9dc0-759040225b14",
-      "Observation/l2vf-7f9d3c3a-82a3-5b76-b634-38971d121b12",
-      "Observation/l2vf-8a948a16-150d-5b89-bc46-2ec7aa65393d",
-      "Observation/l2vf-99aac171-3227-5837-bd32-267814b75b59",
-      "Observation/l2vf-9f83f062-ae9c-54b4-ac36-803538dd77e2",
-      "Observation/l2vf-ad05e890-561c-53b2-ab93-5a7d755659c3",
-      "Observation/l2vf-b582649d-ea76-5f61-b5d3-b8c049765f8f",
-      "Observation/l2vf-b6e59f63-d8de-53c7-802d-65fdb8a48ee4",
-      "Observation/l2vf-c13222ac-e8d1-5ee9-8f4f-a8f990282a79",
-      "Observation/l2vf-c684d9a9-9513-56b5-a781-10b1e79e6907",
-      "Observation/l2vf-d5a17c9b-5fcd-5f0a-a56b-3488d61fa59a",
-      "Observation/l2vf-e1b486f6-7c4c-5fbc-980d-bc80f430f541",
-      "Observation/l2vf-eebafd79-50c4-5f0a-89b1-10df9db3e770",
-      "Provenance/l2vf-05b09b57-c27c-53e9-8485-4ae3a86c67d3",
-      "Provenance/l2vf-5331796e-b5f4-5bed-8783-f5da141ffb5d",
-      "Provenance/l2vf-645b6098-b2a6-5ffd-ac56-192b87d97c45",
-      "Provenance/l2vf-6be5c977-d5c1-54b0-82c9-d7829b44bce7",
-      "Provenance/l2vf-ad3f5076-3db4-5aba-a2b9-82c380e89b37",
-      "RiskAssessment/l2vf-07739542-aaca-5857-acb4-066c12714b8b"
+      "DocumentReference/l2vf-5f256211-25a9-5692-84eb-3271dcb3b0ce",
+      "DocumentReference/l2vf-744eed0b-7f35-5256-bd07-a54bee62c1ef",
+      "DocumentReference/l2vf-995c9f69-d116-55e2-9708-498c61de1261",
+      "DocumentReference/l2vf-d2304875-7a0e-5f66-a563-aa28d8a54efa",
+      "DocumentReference/l2vf-e01ecc0d-90df-5897-9ba4-013d0b6c8f47",
+      "DocumentReference/l2vf-e53e967c-9fe1-5eda-b1fb-40fe27d3957a",
+      "DocumentReference/l2vf-e9d9dd21-ab2e-59d0-a2d5-d7dcb3e39292",
+      "DocumentReference/l2vf-ef552173-2156-5fa7-9a2b-e4f49693760c",
+      "DocumentReference/l2vf-fe45d6f2-77bf-5072-9ae5-41ff656fd508",
+      "Observation/l2vf-0564a238-4afd-511a-911e-0f84e54cc85b",
+      "Observation/l2vf-086aad99-a4e9-5197-8756-72055d077c15",
+      "Observation/l2vf-08bb91d1-db48-5083-9757-2810f3793a05",
+      "Observation/l2vf-1867ed91-6bbe-59f4-a18c-23f8d1b6d789",
+      "Observation/l2vf-199a67cc-5322-5996-8512-10d03dd3bf02",
+      "Observation/l2vf-1f842f4b-91e2-5a77-963d-c52f5e560647",
+      "Observation/l2vf-20315bcd-6d4c-58fe-94fa-900192990f9d",
+      "Observation/l2vf-230c21d6-9b1c-5f41-b78c-1618f4f26d73",
+      "Observation/l2vf-243ce624-4846-5c94-864d-200ffd454987",
+      "Observation/l2vf-265080bd-f340-5806-bbdf-6914485de556",
+      "Observation/l2vf-2baa4bbc-d49c-5333-9e7a-ce3345e3e707",
+      "Observation/l2vf-3685a2ab-abf7-5653-a2cb-9202b27c6729",
+      "Observation/l2vf-3a6dd864-4b44-581c-8afd-be5ed58c7d34",
+      "Observation/l2vf-3d64859f-2b86-580a-822f-53ade51b7fd2",
+      "Observation/l2vf-65bd9e07-424f-5244-b4ea-640f1992d322",
+      "Observation/l2vf-679d79ed-a35a-5e16-8947-de7cd697ac66",
+      "Observation/l2vf-8697af85-a4ba-5e59-914b-e54b5ee230ec",
+      "Observation/l2vf-8a109894-5d8b-58d6-b25a-6d309eb6cff3",
+      "Observation/l2vf-8cc89b95-68c6-532f-988b-30914ef0a300",
+      "Observation/l2vf-9624fe28-15f2-57b2-abbb-0943d032afc9",
+      "Observation/l2vf-a52d3420-78a3-561b-83c2-dccc7bdbabbd",
+      "Observation/l2vf-ef6423a2-5215-5442-baaa-537ceaaea352",
+      "Observation/l2vf-fd8c3aaf-c8a2-5f95-af75-12bd10bf852f",
+      "Observation/l2vf-fdce6ee7-17e5-5cdf-8706-72d809d5e8af",
+      "Provenance/l2vf-1dcd5c5d-58a7-59c0-b70b-a3012798d470",
+      "Provenance/l2vf-4c67a989-1da7-50bb-af7f-3a8fd1b4f74f",
+      "Provenance/l2vf-6cd7ebfa-7760-55ed-9723-6938f5976b9a",
+      "Provenance/l2vf-78b2f810-2d0a-5c80-962b-904b1b4843fe",
+      "Provenance/l2vf-a94f5f8f-0949-5d36-9721-e9da17b656e2",
+      "Provenance/l2vf-d8ca3526-1ddb-578b-b65b-ba7062336549",
+      "Provenance/l2vf-d9399d8c-6ea7-5324-992d-881e79073626",
+      "RiskAssessment/l2vf-cacf6a87-24e8-5b46-ab26-b09efdf37ba6"
     ],
-    "identical_resources": 5,
-    "differing_resources": 7,
-    "differing_by_type": {
-      "Device": 1,
-      "DocumentReference": 5,
-      "Provenance": 1
-    },
-    "differing_paths": [
-      "content[].attachment.data",
-      "context.related[].reference",
-      "date",
-      "identifier[].value",
-      "manufactureDate",
-      "occurredPeriod.end",
-      "occurredPeriod.start",
-      "recorded"
-    ]
+    "identical_resources": 7,
+    "differing_resources": 0,
+    "differing_by_type": {},
+    "differing_paths": []
   },
   "all_artefacts_identical": false
 }

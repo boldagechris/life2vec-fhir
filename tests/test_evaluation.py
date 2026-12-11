@@ -47,18 +47,15 @@ def test_every_ai_output_traces_back_through_the_full_chain(bundle, built, manif
 
 def test_completeness_detects_a_broken_chain(bundle, built, manifests):
     """Removing the training Provenance is detected; the training manifest stays reachable through
-    the model card's context.related (a second path), but not once that link is cut too."""
-    cut = key(built.roles["prov_training"])
-    bundle["entry"] = [e for e in bundle["entry"] if key(e["resource"]) != cut]
-    report = completeness.evaluate(bundle, built.roles, manifests)
-    for o in report["outputs"]:
-        assert {s["step"] for s in o["chain"] if not s["reachable_via_fhir"]} == {"Training Provenance"}
+    the model card's Provenance (a second path), but not once that is removed too."""
+    def without(role):
+        cut = key(built.roles[role])
+        bundle["entry"] = [e for e in bundle["entry"] if key(e["resource"]) != cut]
+        return completeness.evaluate(bundle, built.roles, manifests)
 
-    card = next(e["resource"] for e in bundle["entry"] if key(e["resource"]) == key(built.roles["model_card"]))
-    training_doc = key(built.roles["training_manifest"])
-    card["context"]["related"] = [x for x in card["context"]["related"] if x["reference"] != training_doc]
-    report = completeness.evaluate(bundle, built.roles, manifests)
-    for o in report["outputs"]:
+    for o in without("prov_training")["outputs"]:
+        assert {s["step"] for s in o["chain"] if not s["reachable_via_fhir"]} == {"Training Provenance"}
+    for o in without("prov_model_card")["outputs"]:
         broken = {s["step"] for s in o["chain"] if not s["reachable_via_fhir"]}
         assert "Training execution (manifest)" in broken
 
@@ -124,6 +121,21 @@ def test_output_control_screen_flags_small_cells(bundle):
     comp["valueQuantity"]["value"] = 2
     flagged = governance.output_control_screen(bundle)["small_cells"]
     assert {"resource": key(obs), "component": comp["code"]["text"], "value": 2} in flagged
+
+
+@pytest.mark.slow
+def test_reproduction_never_rewrites_a_shared_resource(tmp_path):
+    """G-26: two full replicates may share a resource id only when its content is identical, so
+    publishing one after the other cannot change what the first run's Provenance points at."""
+    config = json.loads((reproducibility.REPO_ROOT / "configs" / "demo.json").read_text())
+    config["model"].update({"hidden_size": 32, "hidden_ff": 64, "n_encoders": 1, "num_random_features": 16,
+                            "num_epochs": 1})
+    (tmp_path / "tiny.json").write_text(json.dumps(config))
+    result = reproducibility.evaluate(tmp_path / "repro", n_persons=150, seed=5, config=tmp_path / "tiny.json")
+    fhir = result["fhir_export"]
+    assert fhir["same_ids"] > 0
+    assert fhir["differing_resources"] == 0, fhir["differing_paths"]
+    assert result["artefacts"]["training:model.pt"]["identical"]
 
 
 docker_ok = shutil.which("docker") and subprocess.run(["docker", "info"], capture_output=True).returncode == 0

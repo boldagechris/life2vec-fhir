@@ -17,7 +17,7 @@ import sys
 import time
 from pathlib import Path
 
-from provenance.environment import REPO_ROOT
+from provenance.environment import REPO_ROOT, portable_path
 from provenance.manifest import ManifestStore
 
 from .completeness import leaves
@@ -47,7 +47,7 @@ def run_replicate(var: Path, n_persons: int, seed: int, config: Path) -> dict:
     _cli(var, "hypotheses")
     _cli(var, "provenance", "export")
     store = ManifestStore(var / "manifests")
-    return {"var": str(var.relative_to(REPO_ROOT)), "seconds": round(time.monotonic() - t0, 1),
+    return {"var": portable_path(var), "seconds": round(time.monotonic() - t0, 1),
             "runs": {k: [m.run_id for m in store.find(kind=k)] for k in KINDS}}
 
 

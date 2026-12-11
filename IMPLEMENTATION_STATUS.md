@@ -22,7 +22,7 @@ Last updated: 2026-12-11 (end of Phase 6)
 - **Phase 2: Transparency**
   - `provenance/manifest.py`: pydantic `ExecutionManifest` covering every spec §7 field, with kinds `data-generation | preprocessing | training | evaluation | inference | analysis`.
     - The store is write-once: `O_EXCL`, files are mode 0444, and an overwrite raises.
-    - Preprocessing manifests have deterministic run IDs. A recomputation must reproduce the same outputs.
+    - A preprocessing run id is created once per workdir cache and reused while that cache serves later calls (until Phase 6 it was content-derived; G-26). A recomputation must reproduce the same outputs.
     - Each manifest carries an integrity note that hashes are not proof of authenticity.
     - Manifests store repo-relative paths, so no home directories leak into shared records.
   - `models/model_card.py`: Markdown model card built only from manifests. It covers intended and inappropriate use, training data, architecture, evaluation, limitations, bias, ownership and version.
@@ -102,7 +102,13 @@ Last updated: 2026-12-11 (end of Phase 6)
   - **Defect fixed:** the model version was derived from the training run id, while the Device id came from the checkpoint hash. Identical retrainings gave one Device two versions. The version is now `{name}-{checkpoint_sha256[:8]}` (AD-36).
   - Gap analysis completed: G-12 investigated, G-26–G-28 added, a verdict for every gap, and Q6 and Q7 resolved.
   - `docs/security.md`: Statistics Denmark deployment requirements, with sources, marked for confirmation with DST.
-  - `make examples` refreshes the committed example bundles and results from the latest demo. They were regenerated for the new model version: only `model_version` and run ids changed.
+  - `make examples` refreshes the committed example bundles and results from the latest demo.
+  - **G-26 fixed (identity rule, AD-38):**
+    * Content-keyed resources carry content facts only. The AI-Device no longer has `manufactureDate` or the wrapper commit. The model card has no run ids, dates or run links; a run-scoped "model card generation" Provenance links it instead.
+    * The dataset and embeddings DocumentReferences are keyed by their runs.
+    * The preprocessing run id is created once per cache.
+    * The wrapper commit and dirty state are separate `Device.version` entries.
+    * Version-specific Provenance targets were tried first: HAPI 9.0.0 silently strips reference versions, with or without `auto_version_reference_at_paths` (probed on throwaway resources; config reverted).
 
 ## Demonstration results (actually executed, 2026-12-11, Apple M4, CPU)
 Dataset `synthetic-registry-n1000-s42`, checksum `e288529a…`. Config `configs/demo.json`.
@@ -144,10 +150,10 @@ Phase 3 demo, from empty Docker volumes (`docker compose down -v && make up`):
 
 Phase 6 evaluation (`make evaluation`, 2026-12-11, on the `make demo` lineage):
 * **Completeness:** 17/17 AI outputs reach every spec §9 step through FHIR references, on the export and on the HAPI copy. Of the 23 spec §7 fields, 4 reach FHIR in elements with HL7-defined meaning, and 4–5 in elements given meaning by project convention. 1 is in free text only, and 12–14 are only inside attached manifests. By value: 88–89 % attachment only.
-* **Reproducibility:** two replicates (34–37 s each) gave identical dataset, vocabulary, checkpoint (`5aa23fb5…`), embeddings (`f06fac1e…`), metrics and evidence. `hypotheses.json` differs only in `analysis_run_id`. FHIR: 35 of 47 ids are run-scoped by design. 7 content-keyed resources carry run facts and would be overwritten on republish (G-26).
+* **Reproducibility:** two replicates (35–42 s each) gave identical dataset, vocabulary, checkpoint (`5aa23fb5…`), embeddings (`f06fac1e…`), metrics and evidence. `hypotheses.json` differs only in `analysis_run_id`. FHIR: 41 of 48 ids are run-scoped. The 7 shared ids have identical content, after the G-26 fix (before it, 7 of 12 differed).
 * **Interoperability:**
   * L1 0 errors and 143 warnings on both the export and the HAPI copy.
-  * Round trip 47/47 identical.
+  * Round trip 48/48 identical.
   * `Provenance?target=` 17/17, `_security` 17/17, and checkpoint-identifier lookup exact.
   * HAPI `$validate` rejects the stored, unmodified AI-Provenance that its own request validation accepted on write (G-27).
 * **G-12:** sponsor, onBehalfOf + policy, R + RESCOMPT + NOREUSE + NORDSCLCD labels, DS4P label-basis extensions, and a Contract entity all validate, with no new issues against the control. The semantic gaps are listed in G-12. No code exists for non-consent GDPR legal bases (G-28).
@@ -164,7 +170,7 @@ Phase 2/3 items still open:
 * Done in Phase 5: the REST API delegates FHIR reads and searches to HAPI.
 
 Phase 6 follow-ups (findings, not implemented):
-* G-26: version-specific `Provenance.target` references, or no run facts on content-keyed resources.
+* G-26 is fixed by the identity rule. Version-specific references would need a server that keeps them (HAPI would need custom configuration of its parser's reference-version stripping).
 * G-27: understand why HAPI `$validate` does not resolve the AIagent discriminator.
 * Output control (DST): the screen covers count components only. Derived statistics on small groups are not screened.
 * Reproducibility was verified on one platform only.
@@ -209,6 +215,7 @@ Phase 6 follow-ups (findings, not implemented):
 | AD-35 | Inspector validation refers to the exported (pre-publication) bundle and says so. The resource itself is read from HAPI. | L1 is run on exports, never on the stored copy, so the UI must not imply otherwise |
 | AD-36 | The model version is `{model_name}-{checkpoint_sha256[:8]}` | Same id and same version for the same bytes. Previously keyed by training run id (found by the Phase 6 reproducibility run). |
 | AD-37 | G-12 is evaluated with clearly marked placeholders (organisation, authorisation, legal-basis code), never real bodies or approvals. R4 `Consent` is not used for registry research. | Do not fabricate institutions or authorisations. `Consent` is defined as a healthcare consumer's choices. |
+| AD-38 | Identity rule: a resource keyed by content (checkpoint, dataset id, software version) carries content facts only. Facts about an execution go on resources keyed by that execution. | G-26: a reproduction must add records, never rewrite the ones earlier Provenance points at. Version-specific references, the R4 remedy, are stripped by HAPI 9.0.0. |
 
 ## Technical blockers
 | ID | Blocker | Needed for | Status |
@@ -218,9 +225,9 @@ Phase 6 follow-ups (findings, not implemented):
 | B-3 | The Docker daemon is not running | Phases 2–3 | **Resolved:** Docker Desktop (already installed) started. Engine 29.9.2, arm64, 10 CPUs, 7.7 GiB for containers. `hello-world` ran. |
 
 ## Test results
-`uv run pytest -q`, 2026-12-11, end of Phase 6 (HAPI running): **121 passed**, 0 failed, 0 skipped, in about 118 s.
+`uv run pytest -q`, 2026-12-11, end of Phase 6 incl. the G-26 fix (HAPI running): **122 passed**, 0 failed, 0 skipped, in about 230 s.
 
-- `tests/test_evaluation.py` (9, one of them Docker):
+- `tests/test_evaluation.py` (10: one Docker, one running two full tiny replicates for G-26):
   - the model version is derived from the checkpoint;
   - every AI output traces back through the full §9 chain, with no §7 value absent;
   - completeness detects a broken chain, including the redundant path through the model card;
@@ -229,7 +236,9 @@ Phase 6 follow-ups (findings, not implemented):
   - two identical workspaces compare as identical;
   - the G-12 variants use placeholders and base elements only;
   - the small-cell screen flags a count below 3;
-  - with the validator, no G-12 variant introduces an L1 error.
+  - with the validator, no G-12 variant introduces an L1 error;
+  - **two complete replicates share resource ids only with identical content** (G-26).
+- `tests/test_hapi.py::test_republishing_is_idempotent` now also asserts that an identical republish creates no new version.
 
 Earlier phases (unchanged, 112):
 

@@ -1,6 +1,9 @@
 """Model card (Hugging Face-style Markdown with YAML front matter) for a trained checkpoint.
 
 Generated from execution manifests only, so every number in the card is traceable to a run.
+The card describes the *model*: it is keyed by the checkpoint, so it holds no facts about a single
+execution (run ids, dates, the wrapper's git commit). A reproduction of the same checkpoint renders
+the same card. The runs are linked by Provenance instead (gap G-26).
 """
 
 from __future__ import annotations
@@ -24,8 +27,6 @@ def render(training: ExecutionManifest, evaluation: ExecutionManifest | None, pr
         "model_name": info["name"],
         "model_version": info["version"],
         "checkpoint_sha256": info["checkpoint_sha256"],
-        "training_run_id": training.run_id,
-        "evaluation_run_id": evaluation.run_id if evaluation else None,
         "library_name": "pytorch",
         "license": "mit",
         "datasets": [dataset_manifest["dataset_id"]],
@@ -66,8 +67,8 @@ def render(training: ExecutionManifest, evaluation: ExecutionManifest | None, pr
   vocabulary {hp['vocab_size']} tokens, {info['n_parameters']} parameters.
 - **Model type:** self-supervised transformer encoder over life-event token sequences (population foundation model, toy scale).
 - **Code:** life2vec-light @ `{training.code['upstream']['commit']}` (unmodified, MIT, © Germans Savcisens) wrapped by
-  life2vec-fhir @ `{training.code['git_commit'] or 'uncommitted'}`{' (dirty worktree)' if training.code['git_dirty'] else ''}.
-  Extensions are listed in `docs/upstream-analysis.md` (U3, U5, U13, U14, U20).
+  life2vec-fhir. Extensions are listed in `docs/upstream-analysis.md` (U3, U5, U13, U14, U20). The wrapper
+  commit of each training run is recorded with that run (training Provenance and manifest).
 - **Upstream reference:** {UPSTREAM_CITATION}
 
 ## Intended use
@@ -85,7 +86,8 @@ def render(training: ExecutionManifest, evaluation: ExecutionManifest | None, pr
   {dataset_manifest['observation_window']['end_exclusive']} (exclusive).
 - Source categories: {', '.join(f"{k} ({v['domain']})" for k, v in dataset_manifest['source_categories'].items())}.
 - Model input is restricted to events before {preprocessing.parameters['temporal_separation']['model_input_before']};
-  person-level train/validation/test split {preprocessing.parameters['split']['sizes']} (preprocessing run `{preprocessing.run_id}`).
+  person-level train/validation/test split {preprocessing.parameters['split']['sizes']} (preprocessing
+  `{preprocessing.parameters['preprocessing_id']}`).
 - Planted relationships (ground truth of the simulation):
 {relationships}
 
@@ -111,6 +113,8 @@ def render(training: ExecutionManifest, evaluation: ExecutionManifest | None, pr
 - Determinism verified on macOS arm64 CPU with the pinned package versions only.
 
 ## Version information
-- Training run: `{training.run_id}` ({training.started_at} to {training.ended_at})
+- Model version `{info['version']}`, derived from the checkpoint SHA-256.
 - Preprocessing version {training.preprocessing_version}; vocabulary SHA-256 `{training.token_vocabulary['sha256']}`
+- The training and evaluation runs behind this card, with their dates and code versions, are recorded as Provenance
+  (FHIR: `Provenance?target=` this card and this model's Device) and in their execution manifests.
 """

@@ -40,7 +40,7 @@ Everything here is about a **synthetic** dataset and a toy-scale model. The resu
 | … attachment only | 12 | 14 |
 | … absent | 0 | 0 |
 | … not recorded by the run | 1 (evaluation metrics) | 0 |
-| Share of all §7 *values* at structured / convention / free-text / attachment | 3.2 % / 7.1 % / 1.6 % / 88.1 % | 2.9 % / 6.4 % / 1.4 % / 89.3 % |
+| Share of all §7 *values* at structured / convention / free-text / attachment | 4.0 % / 6.3 % / 1.6 % / 88.1 % | 3.6 % / 5.7 % / 1.4 % / 89.3 % |
 
 Where each field lands (analysis outputs):
 * **Structured (HL7 semantics):**
@@ -49,7 +49,7 @@ Where each field lands (analysis outputs):
 * **Convention:**
   * run identifier (DocumentReference identifier under a project system);
   * checkpoint and dataset checksums (SHA-256 identifiers, G-04);
-  * git commits (`Device.version` with a text label).
+  * git commits: the upstream commit is on the AI-Device (`Device.version` with a text label). The wrapper commit is on the pipeline software Device, which is structured.
 * **Free text:** dataset identifier (`DocumentReference.description`). The Group identifier is not on the derivation trace, because `subject` is context, not derivation.
 * **Attachment only:**
   * dataset version, preprocessing version and token vocabulary;
@@ -69,7 +69,7 @@ Upstream runs, measured from the same outputs (fields at structured / convention
 
 For training, 5 of the 38 parameter values reach FHIR elements: `n_encoders`, `hidden_size`, `n_heads`, `max_length` and `vocab_size`, as labelled `Device.property` entries. The other 33 are in the attachment.
 
-A negative test (`test_completeness_detects_a_broken_chain`) shows the measure is sensitive. Removing the training Provenance breaks exactly that step. The training manifest stays reachable through a second path, the model card's `context.related`, and the step breaks only once that link is also cut.
+A negative test (`test_completeness_detects_a_broken_chain`) shows the measure is sensitive. Removing the training Provenance breaks exactly that step. The training manifest stays reachable through a second path, the model-card Provenance, and the step breaks only once that is also removed.
 
 **Interpretation.**
 * The *chain* from an output to its data is fully navigable with FHIR references (RQ2).
@@ -95,25 +95,32 @@ A negative test (`test_completeness_detects_a_broken_chain`) shows the measure i
 
 The manifests differ only in execution identity (run id, start and end, output directory and training seconds). The preprocessing run id is deterministic and is identical.
 
-**FHIR export.**
-* Each replicate exports 47 resources.
-* **35 resources get different ids**, because their id derives from a run id. Each execution is a new set of assertions. That is intended.
-* Of the 12 resources with the same id in both exports:
-  * **5 are identical**: the 3 software Devices, the Group and the ResearchStudy;
-  * **7 differ**: the AI-Device, the model card, the dataset, preprocessing and embeddings DocumentReferences, the preprocessing manifest and the preprocessing Provenance.
-* These 7 are keyed by *content* (checkpoint hash, dataset checksum, embeddings hash, deterministic preprocessing id) but carry facts about the run that produced them:
-  * `manufactureDate`;
-  * the model card's link to "its" training manifest;
-  * `occurredPeriod`;
-  * the embedded manifest bytes;
-  * the run-id identifier.
-* Every transaction entry is a `PUT`, so publishing the second replicate replaces the first one's version. HAPI keeps that earlier version in `_history`. But all Provenance targets are *version-independent* references, so a Provenance record of the first run then points at a resource that now describes the second.
-* The R4 definition of `Provenance.target` says "target references are usually version specific". This export does not follow that. See gap **G-26**.
+**FHIR export (after the G-26 fix).**
+* Each replicate exports 48 resources.
+* 41 have run-scoped ids, so each execution adds its own records.
+* The 7 resources with the same id in both exports are **all identical**: the AI-Device, the model card, the 3 software Devices, the Group and the ResearchStudy.
+* Publishing the second replicate therefore changes nothing that the first replicate's Provenance points at. HAPI treats an identical `PUT` as a no-op: no new version (`tests/test_hapi.py::test_republishing_is_idempotent`).
+* This is tested end to end by `test_reproduction_never_rewrites_a_shared_resource`, which runs two complete tiny replicates.
+
+**Before the fix**, 7 of the 12 shared resources differed:
+* the AI-Device, the model card, the dataset, preprocessing and embeddings DocumentReferences, the preprocessing manifest and the preprocessing Provenance;
+* they were keyed by content (checkpoint hash, dataset checksum, embeddings hash, a content-derived preprocessing run id) but carried run facts: `manufactureDate`, the model card's links to "its" run manifests, `occurredPeriod`, run-id identifiers, and the wrapper commit;
+* every transaction entry is a `PUT`, so the second publish replaced the first's version, and the first run's version-independent Provenance then pointed at a resource describing the second run.
+
+**How it was fixed (G-26).**
+* The standard remedy, version-specific `Provenance.target` as R4 recommends, could not be used. HAPI 9.0.0 as configured here **silently strips the version** from every reference it stores, both explicit `…/_history/1` references and with `auto_version_reference_at_paths` enabled, and still answers 201 (probed on throwaway resources, then reverted).
+* The fix is an identity rule that works on any server. A content-keyed resource holds only content facts:
+  * the AI-Device drops `manufactureDate` (Must Support in AI-Device) and the wrapper commit;
+  * the model card drops run ids, dates and run links, and a new run-scoped Provenance links it to its training and evaluation runs.
+* Resources that describe an execution are keyed by that execution:
+  * the dataset DocumentReference by its data-generation run, and the embeddings DocumentReference by its inference run;
+  * the preprocessing run id is created once per preprocessing cache instead of being derived from content.
+* Completeness is unchanged: the same 4 / 4–5 / 1 / 12–14 field split, and all 17 chains complete.
 
 **Defect found and fixed.**
 * Before Phase 6, the model *version* was derived from the training run id, while the Device *id* came from the checkpoint hash.
 * Two trainings producing identical bytes therefore gave the same Device two versions.
-* The version is now `{name}-{checkpoint_sha256[:8]}` (`adapters/life2vec/pipeline.py`, test `test_model_version_is_content_derived`). The rerun above confirms that `model.version` no longer differs.
+* The version is now `{name}-{checkpoint_sha256[:8]}` (`adapters/life2vec/pipeline.py`, test `test_model_version_is_content_derived`).
 
 **Scope.**
 * Bit-identical results are shown on one platform (macOS arm64, CPU, the pinned packages).
@@ -132,7 +139,7 @@ The manifests differ only in execution identity (run id, start and end, output d
 | L1 on the HAPI copy | yes / **0** / 143, the same issue groups |
 | L1 warning groups | 117 × "unable to validate code … without terminology services" (all UCUM, `http://unitsofmeasure.org`); 24 × "all observations should have a performer" (G-25); 2 × AIAST not in PurposeOfUse (G-16) |
 | Project gate (escalated `ai-*` and unknown-profile warnings) | pass |
-| Round trip | 47/47 resources identical after normalisation |
+| Round trip | 48/48 resources identical after normalisation |
 | `Provenance?target=<output>` returns an AI-Provenance | 17/17 outputs |
 | `_security=v3-ObservationValue\|AIAST` | finds all 17 AI outputs, and no non-AI resource of this export |
 | `Device?identifier=<sha256 system>\|<checkpoint>` | exactly the exported AI-Device |
@@ -179,7 +186,7 @@ The manifests differ only in execution identity (run id, start and end, output d
 * **RQ2, traceability.**
   * Yes, for navigation: 17/17 outputs reach every step of the §9 chain through FHIR references.
   * No, for content: about 89 % of the §7 values reach a generic FHIR client only as attachment bytes.
-  * Traceability across *re-executions* is weakened by version-independent references (G-26).
+  * Across *re-executions*, traceability needed an identity rule (G-26). Version-specific references, the standard remedy, did not survive HAPI 9.0.0.
 * **RQ3, shortfalls with non-health data.** Covered by G-02 (no data-domain code, HTEST defined for *health* data), G-07 (no element for the tokenisation that turns registry tables into events), and G-28 (no legal-basis codes for registry research).
 * **RQ4, standards as accountability mechanism.**
   * Partly. The standard gives stable, queryable hooks: AIAST, Provenance, identifiers and `_security`.

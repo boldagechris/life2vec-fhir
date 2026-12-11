@@ -109,8 +109,13 @@ class Prepared:
 
     @property
     def preprocessing_run_id(self) -> str:
-        """Deterministic: the same dataset and preprocessing config always map to one run."""
-        return str(uuid.uuid5(uuid.NAMESPACE_URL, f"life2vec-fhir/preprocessing/{self.preprocessing_id}"))
+        """One id per actual execution: created when the workdir cache is first built and reused
+        while that cache serves later calls. (A content-derived id gave two separate executions, in
+        two workspaces, one id with different timestamps; gap G-26.)"""
+        marker = self.workdir / "preprocessing_run_id"
+        if not marker.exists():
+            marker.write_text(str(uuid.uuid4()))
+        return marker.read_text().strip()
 
     def token_vocabulary(self) -> dict:
         return {"preprocessing_id": self.preprocessing_id, "size": self.vocab_size, "sha256": self.vocab_sha256}

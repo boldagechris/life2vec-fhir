@@ -1,6 +1,6 @@
 {
   "method": "* L1: the official HL7 validator on the exported bundle and on the copy read back from HAPI.   Issues are grouped by message pattern so the 100+ explained warnings stay countable. * Round trip: every exported resource is read back from HAPI and compared with what was sent,   ignoring server-managed ``meta`` fields and the order of security labels (HAPI reorders them). * Navigation: standard FHIR searches a third-party client could issue without this project's   code: ``Provenance?target=``, ``_security`` and ``Device?identifier=``. ",
-  "bundle": "var/fhir/021dd533-cca9-427b-8286-82f5b9c91dc1/bundle.json",
+  "bundle": "var/fhir/3adaed33-d9a4-4e4a-a673-acf74696ac23/bundle.json",
   "L1_export": {
     "executed": true,
     "validator": "HL7 FHIR validator 7.0.7",
@@ -28,8 +28,8 @@
     ]
   },
   "roundtrip": {
-    "resources": 47,
-    "identical_after_normalisation": 47,
+    "resources": 48,
+    "identical_after_normalisation": 48,
     "differing": {},
     "normalisation": "server meta (versionId, lastUpdated, source) removed; security labels sorted"
   },
@@ -38,71 +38,71 @@
       "outputs": 17,
       "with_ai_provenance": 17,
       "detail": {
-        "DocumentReference/l2vf-9decf6b0-d492-5ae6-b755-61d536a946fe": {
-          "provenance": 3,
-          "ai_provenance": 3
-        },
-        "Observation/l2vf-6da42c1e-2a05-5d23-b517-057b3cfd0c08": {
+        "DocumentReference/l2vf-f6e2170c-2ce3-58b4-b07d-8d12d892f14b": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-3f72252c-aefa-5c9d-a549-842c97a79a81": {
+        "Observation/l2vf-feca999c-5ec9-5370-b442-717ece58117e": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-493440ea-ef5f-50ec-83a6-124c4eb483c1": {
+        "Observation/l2vf-ccf035d6-f93e-5495-a946-831b23a0df37": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-caf90538-b1dc-5ebb-a102-d1a810dab755": {
+        "Observation/l2vf-e4eb71ff-a3b0-52fe-a52c-d788bc2bb8ee": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-500f57c7-3ce7-5187-8859-34409500c85a": {
+        "Observation/l2vf-1700eb53-b3a2-5a27-b83f-7e3e8927635d": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-732096bd-3fe5-5506-ae9a-225bed94e39f": {
+        "Observation/l2vf-61197436-8f37-5a90-b3eb-944405457eff": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-f8375210-eb64-5ca7-9556-9dee71534c7d": {
+        "Observation/l2vf-4e6972c2-494a-582e-8cd9-17587323616e": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-a928bed5-0317-5164-bc99-34e4e447d8b0": {
+        "Observation/l2vf-5326a7a2-48ad-59d5-a9b0-32bb097a2368": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-b6d7144b-ac95-5da9-9707-60b2d8140def": {
+        "Observation/l2vf-25282aa6-c042-5b0b-8d42-96a0c144bce6": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-2d941b88-a67c-58f8-9bb7-ab055a911bc1": {
+        "Observation/l2vf-3418816f-0937-5f6e-bddb-e7ebe6901e58": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-ccbb6113-b141-5c9b-adb0-62b1b4c2112d": {
+        "Observation/l2vf-3a106090-9818-51df-aede-621ffc0a90df": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-d86368e6-0e2c-55b9-95ec-34a3b8d3024f": {
+        "Observation/l2vf-e3a979ea-ccda-5007-937b-7161b8369eb4": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-0820c706-4e06-5234-b503-59e834e6612c": {
+        "Observation/l2vf-e3ad5167-31be-5426-89ba-e44302daecbe": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-4af2acf4-f978-561e-94cc-8e451971fbb8": {
+        "Observation/l2vf-548a4197-427d-5f31-83a8-7a9ce6c66d1e": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "Observation/l2vf-acb95511-131a-542d-b9f7-562f4959dcdf": {
+        "Observation/l2vf-7d841912-da4e-5a86-84ca-f38ee997ac54": {
           "provenance": 1,
           "ai_provenance": 1
         },
-        "RiskAssessment/l2vf-143a7c0d-b6fe-52e2-b647-42bc602642cc": {
+        "Observation/l2vf-7c94fa75-72b6-5d68-9fd7-555cac2159ca": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "RiskAssessment/l2vf-97cc2066-b0ea-5a92-97b2-aaf42f433650": {
           "provenance": 1,
           "ai_provenance": 1
         }

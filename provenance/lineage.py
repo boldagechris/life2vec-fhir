@@ -96,13 +96,14 @@ def build(lineage: Lineage, store: ManifestStore, developer: str = "life2vec-fhi
         "generator", "life2vec-fhir synthetic registry generator", GENERATOR_VERSION,
         "Deterministic simulator producing synthetic longitudinal registry data (data/synthetic/generator.py).")
     code = L.training.code
-    pipeline_version = f"{code['git_commit'] or 'uncommitted'}{'+dirty' if code['git_dirty'] else ''}"
     pipeline = roles["pipeline_software"] = r.software_device(
         "pipeline", "life2vec-fhir model adapter (life2vec-light " + code["upstream"]["commit"][:7] + ")",
-        pipeline_version, "Tokenisation, training, evaluation and inference wrapper around unmodified life2vec-light.")
+        code["git_commit"] or "uncommitted", "Tokenisation, training, evaluation and inference wrapper around "
+        "unmodified life2vec-light.", dirty=code["git_dirty"])
 
+    # Keyed by the generation run, not the checksum: the manifest it carries records when it was generated
     dataset_doc = roles["dataset_doc"] = r.document(
-        f"dataset/{ds['checksum']['value']}", "Synthetic dataset manifest",
+        f"dataset/{L.data_generation.run_id}", "Synthetic dataset manifest",
         f"{ds['dataset_id']} v{ds['version']} ({ds['population_size']} synthetic persons)",
         r.json_bytes(ds), title="manifest.json", date=ds["generated_at"], sha256=ds["checksum"]["value"],
         subject=r.ref(cohort))
@@ -127,18 +128,26 @@ def build(lineage: Lineage, store: ManifestStore, developer: str = "life2vec-fhi
         entities=[("source", r.ref(dataset_doc)), ("derivation", r.ref(prep_manifest))], ai=False)
 
     train_doc = roles["training_manifest"] = manifest_doc(L.training, "Training")
-    related = [r.ref(train_doc)]
+    card_runs = [L.training]
     if L.evaluation:
-        eval_doc = roles["evaluation_manifest"] = manifest_doc(L.evaluation, "Evaluation")
-        related.append(r.ref(eval_doc))
+        roles["evaluation_manifest"] = manifest_doc(L.evaluation, "Evaluation")
+        card_runs.append(L.evaluation)
     model_info = L.training.outputs["model_info"]
+    # Model card and AI-Device are keyed by the checkpoint and carry model facts only (gap G-26)
     card = roles["model_card"] = r.model_card(
         model_info["checkpoint_sha256"],
         render_model_card(L.training, L.evaluation, L.preprocessing, ds, developer=developer),
-        L.training.ended_at, model_info["version"], related)
+        model_info["version"])
     model = roles["model"] = r.ai_device(
-        model_info, card, developer=developer, trained_at=L.training.ended_at, deterministic=True,
-        upstream_commit=code["upstream"]["commit"], code_commit=code["git_commit"])
+        model_info, card, developer=developer, deterministic=True, upstream_commit=code["upstream"]["commit"])
+    # Which runs the card was written from: run-scoped, so a reproduction adds a record instead of replacing one
+    prov_card = roles["prov_model_card"] = r.provenance(
+        "model-card/" + "/".join(m.run_id for m in card_runs), targets=[r.ref(card)],
+        occurred=(L.training.started_at, card_runs[-1].ended_at), recorded=card_runs[-1].ended_at,
+        activity_text="model card generation from the training and evaluation records",
+        agents=[r.software_agent(pipeline)],
+        entities=[("source", r.ref(train_doc)),
+                  *([("source", r.ref(roles["evaluation_manifest"]))] if L.evaluation else [])], ai=False)
     prov_train = roles["prov_training"] = r.provenance(
         f"training/{L.training.run_id}", targets=[r.ref(model)],
         occurred=(L.training.started_at, L.training.ended_at), recorded=L.training.ended_at,
@@ -152,8 +161,9 @@ def build(lineage: Lineage, store: ManifestStore, developer: str = "life2vec-fhi
                          "dimension": emb["dim"], "pooling": L.inference.parameters["pooling"],
                          "model_version": L.inference.model.version, "inference_run_id": L.inference.run_id,
                          "note": "Vectors are stored outside FHIR; retrieve by file name and verify SHA-256."}
+    # Keyed by the inference run: the document records which run produced the vectors (gap G-26)
     embeddings = roles["embeddings_doc"] = r.document(
-        f"embeddings/{emb['sha256']}", "Person embeddings (model output)",
+        f"embeddings/{L.inference.run_id}", "Person embeddings (model output)",
         f"{emb['n_persons']} synthetic person embeddings ({emb['dim']}-d, CLS and mean pooling) from {L.inference.model.version}",
         r.json_bytes(embedding_summary), title="embeddings-summary.json", date=L.inference.ended_at,
         sha256=emb["sha256"], run_id=L.inference.run_id, ai=True, subject=r.ref(cohort), study=r.ref(study))
@@ -167,7 +177,7 @@ def build(lineage: Lineage, store: ManifestStore, developer: str = "life2vec-fhi
 
     resources = [study, cohort, generator, pipeline, dataset_doc, gen_doc, prov_gen, prep_doc, prep_manifest,
                  prov_prep, train_doc, *( [roles["evaluation_manifest"]] if L.evaluation else []), card, model,
-                 prov_train, inf_doc, embeddings, prov_inf]
+                 prov_card, prov_train, inf_doc, embeddings, prov_inf]
     if L.analyses:
         resources += _analysis_resources(L, L.analyses[-1], roles, store, manifest_doc)
     return TransparencyResources(resources, roles)

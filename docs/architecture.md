@@ -48,7 +48,7 @@ Run states for the API's background jobs are `queued → running → succeeded |
 
 * **Run IDs**: UUIDv4.
 * **Dataset ID**: `{name}@{version}` plus SHA-256 over a canonical, sorted listing of the data files and their hashes.
-* **Model version**: the checkpoint's SHA-256 is the identity. The human-readable version is `{model_name}-{checkpoint_sha256_prefix}`, so different checkpoints are always different FHIR Devices, and a training run that reproduces an existing checkpoint byte for byte yields the same Device and version (Phase 6; it was previously keyed by the training run id, which gave one Device two versions). Each training run still has its own manifest and Provenance.
+* **Model version**: the checkpoint's SHA-256 is the identity. The human-readable version is `{model_name}-{checkpoint_sha256_prefix}`, so different checkpoints are always different FHIR Devices, and a training run that reproduces an existing checkpoint byte for byte yields the same Device and version (Phase 6; it was previously keyed by the training run id, which gave one Device two versions). Each training run still has its own manifest and Provenance. More generally (AD-38, gap G-26): a resource keyed by content carries content facts only, and facts about an execution go on resources keyed by that execution, so a reproduction adds records instead of rewriting them.
 * **Code version**: git commit of this repository (marked `dirty` if the worktree is modified) and the pinned submodule commit.
 * **Namespace**: all identifier systems use a single configurable base, `L2VF_ID_BASE`, default `http://example.org/life2vec-fhir`. The `example.org` default is deliberate. These identifiers are prototype-local and are **not** official or resolvable canonical URLs.
 
