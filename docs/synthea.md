@@ -38,9 +38,9 @@ Every event row keeps the FHIR resource it came from (`RESOURCE_ID`). That is wh
 ## 2. Model (`configs/synthea.json`)
 * **Token sources by dataset schema** (`adapters/life2vec/components.py::SOURCE_SPECS`). Tokens look like `DX_SCT_44054006`, `RX_RXN_…`, `PX_CDT_D0120`, `VX_CVX_…`, `ENC_EMER`.
 * **Window and settings:** reference date 2014-01-01, threshold 2024-01-01, sequence length 256, birth-year tokens 1920–2026.
-* **Result:** a vocabulary of 580 tokens and 4 s of training (5 epochs, CPU). Masked-token accuracy on the test split is **0.184, below the unigram baseline of 0.191**.
+* **Pipeline check:** a vocabulary of 580 tokens and 4 s of training (5 epochs, CPU). Masked-token accuracy on the test split is 0.184, against a unigram baseline of 0.191.
 
-At this size (226 patients) the model has learned no more than token frequencies. That is reported as it is.
+At this size (226 patients) the model has learned no more than token frequencies. The run shows that the pipeline handles real clinical coding end to end, nothing about model quality.
 
 ## 3. Patient-level FHIR outputs
 **Analysis** (`hypotheses/patient_risk.py`; `python -m hypotheses` chooses it by dataset schema):
@@ -53,7 +53,9 @@ At this size (226 patients) the model has learned no more than token frequencies
 | bag of counts | 0.61 (0.52–0.70) |
 | age and sex | 0.58 (0.49–0.66) |
 
-**The embedding gives no advantage over simple baselines**, as with the registry data (Phase 4).
+The intervals overlap, so these numbers cannot separate the embedding from the baselines. That is expected with 209 simulated patients and a toy model. Moreover, the outcome follows Synthea's care-seeking rules, so even a high AUC would only mean the model learned the simulator. What this step demonstrates is the FHIR side: patient-level AI outputs that are labelled, profiled, traceable to their exact inputs, and findable from those inputs.
+
+**How to read the model numbers.** Accuracy, AUC and risk ratios here come from a toy-scale model (about 90 K parameters, 5 epochs) trained on a few hundred to a thousand *simulated* persons. They check that training, inference and analysis run and leave traceable records. They are not findings about life2vec, embedding-based models or any real population: the signal in the data is whatever the simulator put there (planted relationships in the registry generator, Synthea's disease and care-seeking modules), and the samples are too small to separate the model from simple baselines. The findings of this project are the provenance, interoperability and standards results.
 
 **FHIR** (`provenance/lineage.py::_patient_risk_resources`). The export has 441 resources, mostly these:
 * **209 RiskAssessments**, one per patient, each with `subject` = the Synthea `Patient` on the server, AIAST, and the experimental AI-output profile. Their `performer` is a probe AI-Device (`Machine-Learning-Models`), and their `basis` is the model-level finding.

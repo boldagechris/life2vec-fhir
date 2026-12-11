@@ -24,8 +24,12 @@ Each hypothesis records:
 * known confounders and multiple-testing notes;
 * ground-truth check and validation status (always `exploratory - not validated`).
 
-## Demo results
-`make demo`: 1,000 persons, seed 42, model `…-42bf67ce`, checkpoint `5aa23fb5…`. Full outputs are in `docs/results/demo-hypotheses.json` and `demo-evidence.json`.
+## Demo run (pipeline check, not findings)
+**How to read the model numbers.** Accuracy, AUC and risk ratios here come from a toy-scale model (about 90 K parameters, 5 epochs) trained on a few hundred to a thousand *simulated* persons. They check that training, inference and analysis run and leave traceable records. They are not findings about life2vec, embedding-based models or any real population: the signal in the data is whatever the simulator put there (planted relationships in the registry generator, Synthea's disease and care-seeking modules), and the samples are too small to separate the model from simple baselines. The findings of this project are the provenance, interoperability and standards results.
+
+What the run does show: the engine reports model-derived patterns and direct source-data tests side by side, so a reader can see when they disagree; and on planted relationships with known truth, the comparison behaves as designed.
+
+`make demo`: 1,000 persons, seed 42, model `…-5aa23fb5`, checkpoint `5aa23fb5…`. Full outputs are in `docs/results/demo-hypotheses.json` and `demo-evidence.json`.
 
 **Clustering.** k = 2 (silhouette 0.27; all other k ≤ 0.18), giving clusters of 512 and 488 persons. Only the SYN_D03 follow-up outcome differs between them: RR 3.81, q = 0.0005.
 
@@ -37,7 +41,7 @@ Each hypothesis records:
 | SYN_D03 (4.0%) | 0.69 (0.60–0.77) | 0.70 (0.62–0.79) | 0.68 (0.60–0.77) |
 | Inpatient (7.3%) | 0.48 (0.40–0.55) | 0.57 (0.50–0.64) | 0.54 (0.47–0.62) |
 
-**The embeddings give no predictive advantage over simple baselines.** The SYN_D03 signal matches what age and sex alone achieve. The bag-of-counts AUC below 0.5 for SYN_D07 is a known artefact of cross-validation with rare outcomes and many features; it does not mean the predictions are reversed.
+In this run the embeddings did no better than simple baselines; every interval overlaps. The SYN_D03 signal matches what age and sex alone achieve. At this scale that is expected, and it is not evidence about embedding-based models. The bag-of-counts AUC below 0.5 for SYN_D07 is a known artefact of cross-validation with rare outcomes and many features; it does not mean the predictions are reversed.
 
 **Hypotheses**, grouped by what the two kinds of evidence show:
 
@@ -52,17 +56,17 @@ Each hypothesis records:
   * Ground truth: **R4**. The source data finds it, but the embeddings did not single it out.
 * **H-02:** `recent_unemployment_onset` → SYN_D03.
   * Model signal: yes. Source data: RR 0.71, q = 1.0.
-  * Ground truth: none. **The model-derived pattern is not supported by the source data.** The cluster is age-driven, and the feature only co-occurs with it.
+  * Ground truth: none. **The model-derived pattern is not supported by the source data.** The cluster is age-driven, and the feature only co-occurs with it. This is the case the side-by-side comparison exists for: a pattern in embedding space that a direct test does not bear out.
 * **H-06:** `region_r01` → SYN_D07.
   * Model signal: no. Source data: RR 0.97, q = 1.0.
   * Ground truth: N1 (null), correctly not supported.
 * **H-04, H-05, H-07, H-08:** neither the model signal nor the source data supports them.
 
-**Interpretation.**
+**Interpretation** (about the engine's design, not about model quality):
 * At this scale (1,000 persons, a 90 K-parameter model, 5 epochs) the embeddings mainly encode age.
-* The engine recovers R3, and R4 only through the direct source test.
-* It does **not** recover R1 (unemployment → SYN_D07). That is expected: R1's 12-month window mostly falls after the threshold, where the model has no input.
-* H-02 is the methodological point. A significant embedding-derived pattern can point to a feature with no association with the outcome. The direct source-data comparison is what exposes it.
+* On planted relationships the engine behaves as designed. It reports R3, and R4 only through the direct source test. It does not report R1 (unemployment → SYN_D07); R1's 12-month window mostly falls after the threshold, where the model has no input.
+* One run on one seed is a demonstration, not a measured recovery rate. How often planted effects of a given size are found at a given population size would need a dedicated study.
+* H-02 is the methodological point. A significant embedding-derived pattern can point to a feature with no association with the outcome, and the direct source-data comparison is what exposes it. That holds for the design of the engine, whatever the data.
 
 ## FHIR representation
 See `docs/fhir-mapping.md` §6.

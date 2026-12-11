@@ -144,8 +144,8 @@ Phase 4: `make demo` from a clean `var/` in **55 s**:
 * L1: 0 errors and 143 warnings, all explained (117 UCUM not checkable offline; 24 Observation performer best practice, G-25; 2 G-16). Gate PASS. L2 PASS.
 * HAPI: 47 resources stored. Server copy passes L2.
 
-Main Phase 4 results (details in `docs/hypothesis-engine.md`):
-* **The embeddings give no predictive advantage over age+sex or bag-of-counts baselines** (AUC 0.46–0.69).
+Phase 4 demo run (details in `docs/hypothesis-engine.md`). These are **pipeline checks on simulated data**, not findings about life2vec or real populations:
+* The embeddings did no better than age+sex or bag-of-counts baselines (AUC 0.46–0.69; intervals overlap), as expected at this scale.
 * **Recovered:** R3 (age → SYN_D03), found by both the model and the source data. R4 (chronic → inpatient) was found only by the direct source test.
 * **Not recovered:** R1 (unemployment → SYN_D07). This is expected: its 12-month window mostly falls after the threshold.
 * **Model pattern not supported by the source data:** H-02 (recent unemployment → SYN_D03; RR 0.71, q = 1.0). The direct comparison catches it.
@@ -178,8 +178,8 @@ Phase 6 evaluation (`make evaluation`, 2026-12-11, on the `make demo` lineage):
 
 Phase 7 (Synthea, 226 patients, 2026-12-11):
 * Dataset in about 30 s.
-* Model: masked-token accuracy 0.184, against a unigram baseline of 0.191.
-* Patient risk AUC 0.59 (0.50–0.67), against bag of counts 0.61 and age/sex 0.58: no advantage.
+* Model (pipeline check): masked-token accuracy 0.184, against a unigram baseline of 0.191.
+* Patient risk AUC 0.59 (0.50–0.67), against bag of counts 0.61 and age/sex 0.58 (pipeline check; intervals overlap, and the outcome follows Synthea's own rules).
 * Export of 441 resources (41,063 input references): L1 0 errors / 218 warnings (13.4 min), L2 pass. Publish to HAPI 10.8 min (one transaction, republish); the server copy passes L2.
 * 72,516 input resources loaded into HAPI.
 * Use case 4 verified on HAPI (test).

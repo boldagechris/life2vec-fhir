@@ -6,6 +6,8 @@ Status: Phase 6, 2026-12-11. All numbers below come from `make evaluation` run o
 
 Everything here is about a **synthetic** dataset and a toy-scale model. The results describe what the FHIR representation and the tooling can and cannot carry. They say nothing about life2vec's scientific validity or about any real population.
 
+**Scope of claims.** The findings below are the provenance, reproducibility, interoperability and governance measurements; they test the standard and the tooling, which behave the same on simulated and real data. Model metrics that appear (AUC, accuracy) are used only to show that outputs are produced and traceable, never as evidence about model quality.
+
 ## 0. Alignment with the IG's narrative (review)
 The first version of this evaluation followed the package's StructureDefinitions and missed normative text and patterns that only the IG's pages carry:
 
@@ -232,12 +234,13 @@ The manifests differ only in execution identity (run id, start and end, output d
   * Reproduction needed everything in the §7 manifest: seed, parameters, pinned dependencies, platform, and code and upstream commits.
   * It produced bit-identical models, embeddings and evidence on one platform.
   * Critical assessment also needed things §7 does not list but this project records:
-    * the comparison against baselines (the embeddings showed no advantage);
-    * the direct source-data test (it refuted the model-derived H-02);
+    * a comparison against simple baselines; without it, a toy model's AUC could be mistaken for a signal;
+    * a direct source-data test next to each model-derived pattern (in the demo it did not support H-02, a pattern the embeddings suggested);
     * multiple-testing correction, known confounders and synthetic ground truth.
   * None of these has a typed home in R4 (G-09). Today they are reachable only as Observation components, notes and attachments.
 
 ## 6. Threats to validity
+* **Model metrics carry no external meaning.** The data are simulated, so any signal is one the simulator created. The model and samples are too small to separate the embeddings from baselines. A method-validation study (planted effects of known size, varied population size) would be needed before the model side could support claims about the method.
 * One synthetic dataset, one model size, one platform. The reproducibility result does not generalise beyond them.
 * Completeness classifies *where* a value is found, not whether a consumer would interpret it correctly. The levels are this project's own scale.
 * The first version of this evaluation was built from the IG's StructureDefinitions and missed normative narrative (§0). It was revised after the narrative pages were read, which shows how much of the IG's meaning lives outside its computable artefacts.

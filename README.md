@@ -7,6 +7,10 @@ An open-source research prototype that integrates [life2vec-light](https://githu
 ## Status
 Phases 0–6 are complete, and Phase 7 (Synthea clinical data, steps 1–3) is implemented: investigation, model execution, transparency (manifests, FHIR, validation), persistence (HAPI FHIR + PostgreSQL), the exploratory hypothesis engine, the REST API with its research interface, and the scientific evaluation. `make demo` runs the whole workflow in about a minute, `make api` serves the interface at http://127.0.0.1:8000/ui/, and `make evaluation` reproduces the Phase 6 results ([`docs/evaluation.md`](docs/evaluation.md)). See [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md).
 
+**What the results mean.**
+* The findings are about provenance and standards: whether AI outputs can be traced, validated, stored, found and reproduced with HL7 AI Transparency on FHIR, and where the standard falls short (`docs/evaluation.md`, `docs/fhir-gap-analysis.md`).
+* The model metrics (accuracy, AUC) are pipeline checks on simulated data. They say nothing about life2vec or about real people.
+
 ## Quick start
 Requires `uv`, git and Docker (for the HL7 validator).
 
