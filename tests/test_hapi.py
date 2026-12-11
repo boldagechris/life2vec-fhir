@@ -125,3 +125,48 @@ def test_server_side_enforcement(published, bundle, case):
         assert check_bundle(variant(bundle, case))["violations"]
     # restore the valid state for the following tests
     assert client.transaction(transaction([e["resource"] for e in bundle["entry"]])).ok
+
+
+# --- Security-label support (gap G-22/G-23) ---
+
+AIAST_TOKEN = f"{t.CS_OBSERVATION_VALUE}|AIAST"
+
+
+def _labels(resource):
+    return {(s["system"], s["code"]) for s in resource.get("meta", {}).get("security", [])}
+
+
+def test_security_labels_survive_storage(published, built):
+    for res in built.resources:
+        stored = client.read(res["resourceType"], res["id"]).body
+        assert _labels(stored) == _labels(res), key(res)
+
+
+def test_security_search_returns_ai_outputs_only(published, built):
+    found = client.search("DocumentReference", _security=AIAST_TOKEN)
+    ids = {r["id"] for r in found}
+    assert built.roles["embeddings_doc"]["id"] in ids
+    assert all((t.CS_OBSERVATION_VALUE, "AIAST") in _labels(r) for r in found)
+    non_ai = {r["id"] for r in built.resources if r["resourceType"] == "DocumentReference"
+              and (t.CS_OBSERVATION_VALUE, "AIAST") not in _labels(r)}
+    assert not ids & non_ai
+
+
+def test_update_cannot_remove_a_security_label(published, built):
+    """HAPI keeps labels from earlier versions on update (removal needs $meta-delete)."""
+    unlabelled = json.loads(json.dumps(built.roles["embeddings_doc"]))
+    unlabelled["meta"]["security"] = [s for s in unlabelled["meta"]["security"] if s["code"] != "AIAST"]
+    unlabelled["description"] += " (label-removal probe)"
+    assert client.put(unlabelled).ok
+    stored = client.read("DocumentReference", unlabelled["id"]).body
+    assert (t.CS_OBSERVATION_VALUE, "AIAST") in _labels(stored)
+    assert client.put(built.roles["embeddings_doc"]).ok  # restore content
+
+
+def test_new_ai_output_without_label_is_stored_unlabelled(published, built):
+    """Nothing in the IG makes the label mandatory on the output itself (G-22)."""
+    probe = json.loads(json.dumps(built.roles["embeddings_doc"]))
+    probe["id"] = "l2vf-probe-unlabelled-ai-output"
+    probe["meta"]["security"] = [s for s in probe["meta"]["security"] if s["code"] != "AIAST"]
+    assert client.put(probe).ok
+    assert (t.CS_OBSERVATION_VALUE, "AIAST") not in _labels(client.read("DocumentReference", probe["id"]).body)

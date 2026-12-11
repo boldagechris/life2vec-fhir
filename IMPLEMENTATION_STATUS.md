@@ -127,7 +127,7 @@ Phase 2/3 items still open:
 | B-3 | The Docker daemon is not running | Phases 2–3 | **Resolved:** Docker Desktop (already installed) started. Engine 29.9.2, arm64, 10 CPUs, 7.7 GiB for containers. `hello-world` ran. |
 
 ## Test results
-`uv run pytest -q`, 2026-12-11 (HAPI running): **68 passed**, 0 failed, 0 skipped, in about 51 s.
+`uv run pytest -q`, 2026-12-11 (HAPI running): **72 passed**, 0 failed, 0 skipped.
 
 - `tests/test_synthetic.py` (7): reproducibility, configurable size, manifest fields, modified-dataset detection, observation window, planted R1.
 - `tests/test_life2vec_adapter.py` (10): split, U14 fix, temporal cutoff, unmasked inference encoding, checkpoint and manifest, reproducible training, repeatable inference, evaluation, tampered checkpoint, modified dataset.
@@ -151,7 +151,7 @@ Phase 2/3 items still open:
 | tampered manifest checksum | pass (G-18) | pass | fail |
 | modified dataset file | n/a | n/a | rejected before ingestion (`verify`, Phase 1 test) |
 
-- `tests/test_hapi.py` (19, Docker + HAPI):
+- `tests/test_hapi.py` (23, Docker + HAPI). The 4 label-support tests (G-22, G-23) cover labels surviving storage, `_security` search returning AI outputs only, an update being unable to remove a label, and a new unlabelled AI output being stored unlabelled. The other tests:
   - server is HAPI R4
   - the 3 IG profiles are installed
   - a transaction persists every resource
