@@ -40,5 +40,11 @@ make test       # full test suite (validator tests need Docker; HAPI tests need 
 - [Security assumptions and Statistics Denmark deployment requirements](docs/security.md)
 - [Experimental profiles](docs/experimental-profiles.md) (enforcing the IG's mandatory AIAST label; **not** HL7)
 
+## Authors
+1. Christopher H. Gyldenkærne
+2. Claude (Anthropic): Claude Opus 5.5 via Claude Code wrote most of the code, the evaluation and the documentation, under the first author's direction and review.
+
+How to cite: see [`CITATION.cff`](CITATION.cff).
+
 ## Attribution
 life2vec and life2vec-light are © Germans Savcisens et al., under the MIT licence. Cite Savcisens et al., *Using sequences of life-events to predict human lives*, Nature Computational Science 4, 43–56 (2024), doi:10.1038/s43588-023-00573-5. The AI Transparency IG is © HL7 International, CC0-1.0.

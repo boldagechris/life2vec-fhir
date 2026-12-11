@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below. It is a research prototype trained on synthetic data only."
+title: "life2vec-fhir: AI transparency for population foundation models with HL7 AI Transparency on FHIR"
+abstract: >-
+  Research prototype integrating life2vec-light with the HL7 AI Transparency on FHIR implementation
+  guide (hl7.fhir.uv.aitransparency#1.0.0, FHIR R4 4.0.1): execution manifests, FHIR provenance,
+  validation, persistence, exploratory hypotheses and a scientific evaluation. Synthetic data only.
+type: software
+authors:
+  - given-names: "Christopher H."
+    family-names: "Gyldenkærne"
+    email: cgyldenkaerne@gmail.com
+  - name: "Claude (Anthropic)"
+    website: "https://www.anthropic.com/claude"
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/boldagechris/life2vec-fhir"
+keywords:
+  - FHIR
+  - AI transparency
+  - provenance
+  - life2vec
+  - population foundation model
+  - synthetic data
