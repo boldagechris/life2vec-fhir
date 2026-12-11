@@ -41,6 +41,7 @@ make test       # full test suite (validator tests need Docker; HAPI tests need 
 - [Implementation plan](docs/implementation-plan.md)
 - [FHIR gap analysis](docs/fhir-gap-analysis.md) (G-01 to G-28, with Phase 6 verdicts)
 - [Clinical data from Synthea](docs/synthea.md) (Phase 7: patient-level outputs, input-to-output discovery)
+- [Related work and positioning](docs/related-work.md) (first pass, not a systematic review)
 - [Scientific evaluation](docs/evaluation.md) (completeness, reproducibility, interoperability, governance, answers to RQ1–RQ5)
 - [Hypothesis engine and demo results](docs/hypothesis-engine.md)
 - [Security assumptions and Statistics Denmark deployment requirements](docs/security.md)
