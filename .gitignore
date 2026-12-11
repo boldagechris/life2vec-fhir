@@ -1,0 +1,28 @@
+# generated artifacts (datasets, checkpoints, manifests, FHIR output)
+var/
+*.ckpt
+*.pt
+*.npy
+*.parquet
+*.h5
+
+# secrets / local config
+.env
+!.env.example
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# node
+node_modules/
+frontend/dist/
+
+# validator download cache
+fhir/validation/.cache/
+
+.DS_Store

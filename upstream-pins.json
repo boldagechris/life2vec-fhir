@@ -1,0 +1,47 @@
+{
+  "_comment": "Pinned upstream revisions and packages inspected in Phase 0 (2026-12-11). Integration code must target exactly these.",
+  "repositories": {
+    "life2vec-light": {
+      "url": "https://github.com/carlomarxdk/life2vec-light",
+      "commit": "9a0ef7a684c44d409c7c7799d4e30251655e66aa",
+      "commit_date": "2026-04-03",
+      "license": "MIT (Copyright (c) 2024 Germans Savcisens)",
+      "role": "model backbone and data pipeline used for training/inference"
+    },
+    "life2vec": {
+      "url": "https://github.com/SocialComplexityLab/life2vec",
+      "commit": "5601191a08a3feae97b4641776692916400c8ed7",
+      "commit_date": "2024-02-28",
+      "license": "MIT (Copyright (c) 2023 Germans Savcisens)",
+      "role": "reference only; not executed (depends on restricted Statistics Denmark data and Hydra configs)"
+    },
+    "aitransparency-ig": {
+      "url": "https://github.com/HL7/aitransparency-ig",
+      "tag": "1.0.0",
+      "commit": "f6aa9d91a9ff4f52832011cc709fb7ee583fcfd0",
+      "license": "CC0-1.0",
+      "role": "source of narrative guidance; normative artifacts are taken from the published package below",
+      "note": "main branch (253505ba, 2026-12-10) is already 1.0.1-current and must not be used"
+    }
+  },
+  "fhir_packages": {
+    "hl7.fhir.uv.aitransparency": {
+      "version": "1.0.0",
+      "source": "https://packages.fhir.org/hl7.fhir.uv.aitransparency/1.0.0",
+      "sha256": "3f9da4e4ba2bb2b114bbcd9beee4763acc6016731978ec5b685a474f1559754b"
+    },
+    "hl7.fhir.uv.security-label-ds4p": {
+      "version": "1.0.0",
+      "source": "https://packages.fhir.org/hl7.fhir.uv.security-label-ds4p/1.0.0",
+      "sha256": "27230541a0c2c2b84c26c426783ed448c15fb6506c9c1488af7c143ddb546cdc"
+    },
+    "hl7.terminology.r4": { "version": "7.5.0", "note": "declared dependency of the IG" },
+    "hl7.fhir.uv.extensions.r4": { "version": "5.4.1", "note": "declared dependency of the IG" },
+    "hl7.fhir.r4.core": { "version": "4.0.1" }
+  },
+  "to_be_pinned_in_later_phases": {
+    "hapi-fhir-jpaserver-starter": "candidate image/v9.0.0-1 (released 2026-11-26); pin by image digest in Phase 3",
+    "hl7-fhir-validator": "candidate from hapifhir/org.hl7.fhir.core releases; pin a release >= 2 weeks old plus its jar SHA-256 in Phase 2",
+    "python": "3.11.7 (from life2vec-light/.python-version)"
+  }
+}

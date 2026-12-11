@@ -1,0 +1,148 @@
+"""L2: application-specific provenance rules, stricter than FHIR/IG conformance (L1).
+
+These are project requirements, not HL7 requirements; a bundle can conform to the IG and
+still fail here (e.g. an AI-Provenance target that does not resolve passes ``ai-target-aiast``).
+"""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+
+from adapters.fhir import terminology as t
+
+from .graph import build_graph, key, manifest_payload, trace_back
+from .manifest import ManifestStore, parse
+
+EXPECTED_TYPES = {"Device", "DocumentReference", "Provenance", "Group", "ResearchStudy", "Observation",
+                  "RiskAssessment"}
+CORE_PROFILE_PREFIX = "http://hl7.org/fhir/StructureDefinition/"
+
+RULES = {
+    "L2-TYPE": "Only expected resource types are present",
+    "L2-REF": "Every reference resolves inside the bundle",
+    "L2-PROFILE": "Every declared profile is a known AI Transparency IG or core profile",
+    "L2-SYNTHETIC": "Every resource carries the HTEST (synthetic/test data) security label",
+    "L2-AIAST-TARGET": "Every AI-Provenance target resolves and carries AIAST",
+    "L2-AIAST-COVERED": "Every AIAST-labelled resource is the target of an AI-Provenance",
+    "L2-AI-AGENT": "Every AI-Provenance names an AI-Device that has a resolvable AI-ModelCard",
+    "L2-TRAINING": "Every AI-Device used for inference is the target of a training Provenance that used a dataset",
+    "L2-MANIFEST": "Every execution-manifest document is complete and matches its recorded SHA-256",
+    "L2-TRACE": "Every AI output traces back to model, training, preprocessing, dataset and data generation",
+}
+
+
+def _security(res: dict, code: str) -> bool:
+    return any(s.get("code") == code for s in res.get("meta", {}).get("security", []))
+
+
+def _references(obj, path=""):
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k == "reference" and isinstance(v, str):
+                yield path, v
+            else:
+                yield from _references(v, f"{path}.{k}" if path else k)
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            yield from _references(v, f"{path}[{i}]")
+
+
+def _is_ai_provenance(res: dict) -> bool:
+    return res["resourceType"] == "Provenance" and t.PROFILE_AI_PROVENANCE in res.get("meta", {}).get("profile", [])
+
+
+def check_bundle(bundle: dict, store: ManifestStore | None = None) -> dict:
+    resources = {key(e["resource"]): e["resource"] for e in bundle.get("entry", []) if "resource" in e}
+    violations: list[dict] = []
+
+    def fail(rule: str, where: str, message: str):
+        violations.append({"rule": rule, "resource": where, "message": message})
+
+    for k, r in resources.items():
+        if r["resourceType"] not in EXPECTED_TYPES:
+            fail("L2-TYPE", k, f"unexpected resource type {r['resourceType']}")
+        for path, reference in _references(r):
+            if reference not in resources:
+                fail("L2-REF", k, f"{path} -> {reference} does not resolve")
+        for profile in r.get("meta", {}).get("profile", []):
+            if profile not in t.IG_PROFILES and not profile.startswith(CORE_PROFILE_PREFIX):
+                fail("L2-PROFILE", k, f"unknown profile {profile}")
+        if not _security(r, "HTEST"):
+            fail("L2-SYNTHETIC", k, "missing HTEST security label")
+
+    ai_targets: set[str] = set()
+    for k, p in resources.items():
+        if not _is_ai_provenance(p):
+            continue
+        for tgt in p.get("target", []):
+            ai_targets.add(tgt["reference"])
+            res = resources.get(tgt["reference"])
+            if res is None:
+                fail("L2-AIAST-TARGET", k, f"target {tgt['reference']} does not resolve")
+            elif not _security(res, "AIAST"):
+                fail("L2-AIAST-TARGET", k, f"target {tgt['reference']} lacks the AIAST label")
+        ai_agents = [a for a in p.get("agent", [])
+                     if any(c.get("code") == "Artificial-Intelligence" for role in a.get("role", [])
+                            for c in role.get("coding", []))]
+        if not ai_agents:
+            fail("L2-AI-AGENT", k, "no agent with role Artificial-Intelligence")
+        for a in ai_agents:
+            device = resources.get(a["who"]["reference"])
+            if device is None or t.PROFILE_AI_DEVICE not in device.get("meta", {}).get("profile", []):
+                fail("L2-AI-AGENT", k, f"AI agent {a['who']['reference']} is not an AI-Device in the bundle")
+                continue
+            cards = [e["valueReference"]["reference"] for e in device.get("extension", []) if e["url"] == t.EXT_MODEL_CARD]
+            if not any(t.PROFILE_AI_MODELCARD in resources.get(c, {}).get("meta", {}).get("profile", []) for c in cards):
+                fail("L2-AI-AGENT", key(device), "AI-Device has no resolvable AI-ModelCard")
+            trained = [q for q in resources.values() if q["resourceType"] == "Provenance" and not _is_ai_provenance(q)
+                       and any(tg["reference"] == key(device) for tg in q.get("target", []))
+                       and any(e["role"] == "source" for e in q.get("entity", []))]
+            if not trained:
+                fail("L2-TRAINING", key(device), "no training Provenance with a source dataset targets this model")
+
+    for k, r in resources.items():
+        if _security(r, "AIAST") and k not in ai_targets:
+            fail("L2-AIAST-COVERED", k, "AIAST-labelled resource is not the target of any AI-Provenance")
+
+    for k, r in resources.items():
+        try:
+            payload = manifest_payload(r)
+        except (KeyError, ValueError) as exc:
+            fail("L2-MANIFEST", k, f"unreadable manifest attachment: {exc}")
+            continue
+        if payload is None:
+            continue
+        try:
+            m = parse(payload)
+        except ValueError as exc:
+            fail("L2-MANIFEST", k, f"incomplete execution manifest: {str(exc).splitlines()[0]}")
+            continue
+        data = base64.b64decode(r["content"][0]["attachment"]["data"])
+        recorded = next((i["value"] for i in r.get("identifier", []) if i["system"] == t.SYS_SHA256), None)
+        if hashlib.sha256(data).hexdigest() != recorded:
+            fail("L2-MANIFEST", k, "manifest bytes do not match the recorded SHA-256 identifier")
+        if store is not None and store.path(m.run_id).exists() and store.sha256(m.run_id) != recorded:
+            fail("L2-MANIFEST", k, f"manifest differs from the immutable record {store.path(m.run_id)}")
+
+    graph = build_graph(bundle)
+    for k, r in resources.items():
+        if not _security(r, "AIAST"):
+            continue
+        reached = [resources[n] for n in trace_back(graph, k) if n in resources]
+        texts = {x.get("type", {}).get("text") for x in reached if x["resourceType"] == "DocumentReference"}
+        activities = {x.get("activity", {}).get("text", "") for x in reached if x["resourceType"] == "Provenance"}
+        required = {
+            "AI-Device": any(t.PROFILE_AI_DEVICE in x.get("meta", {}).get("profile", []) for x in reached),
+            "inference manifest": "AI execution manifest (inference)" in texts,
+            "training provenance": any(a.startswith("model training") for a in activities),
+            "training manifest": "AI execution manifest (training)" in texts,
+            "preprocessing specification": "Tokenisation and vocabulary specification" in texts,
+            "dataset documentation": "Synthetic dataset manifest" in texts,
+            "data-generation provenance": any(a.startswith("synthetic data generation") for a in activities),
+        }
+        missing = [name for name, ok in required.items() if not ok]
+        if missing:
+            fail("L2-TRACE", k, f"lineage incomplete, cannot reach: {', '.join(missing)}")
+
+    return {"rules_checked": RULES, "violations": violations, "passed": not violations}

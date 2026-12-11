@@ -1,0 +1,3 @@
+[submodule "third_party/life2vec-light"]
+	path = third_party/life2vec-light
+	url = https://github.com/carlomarxdk/life2vec-light.git

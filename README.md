@@ -1,0 +1,32 @@
+# life2vec-fhir
+
+An open-source research prototype that integrates [life2vec-light](https://github.com/carlomarxdk/life2vec-light) with the [HL7 AI Transparency on FHIR IG 1.0.0](https://hl7.org/fhir/uv/aitransparency/1.0.0/en/index.html). The prototype asks whether a population foundation model trained on longitudinal registry-style data can be made observable, traceable and interoperable through machine-readable AI provenance.
+
+> **Synthetic data only.** This project never uses real registry data, CPR numbers, patient records or the restricted life2vec weights. Models trained here **do not** reproduce the performance or knowledge of the published Danish life2vec model.
+
+## Status
+Phases 0–2 are complete: investigation, model execution, and transparency (manifests, FHIR, validation). See [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md).
+
+## Quick start
+Requires `uv`, git and Docker (for the HL7 validator).
+
+```sh
+make setup      # submodule + Python 3.11.7 environment
+make data       # synthetic population (N=1000, SEED=42) + data-generation manifest
+make train      # CPU training of a small life2vec-light model (~15 s) + training manifest
+make evaluate   # held-out MLM/SOP metrics vs a unigram baseline + evaluation manifest
+make infer      # person embeddings + inference manifest
+make export     # FHIR collection/transaction bundles + provenance graph -> var/fhir/<run>/
+make validate   # L1 official HL7 validator (IG 1.0.0) + L1 gate + L2 application rules
+make test       # full test suite (the validator tests need Docker)
+```
+
+## Documentation
+- [Upstream analysis](docs/upstream-analysis.md)
+- [Architecture](docs/architecture.md)
+- [FHIR mapping](docs/fhir-mapping.md)
+- [Implementation plan](docs/implementation-plan.md)
+- [FHIR gap analysis](docs/fhir-gap-analysis.md) (seeded, to be completed in Phase 6)
+
+## Attribution
+life2vec and life2vec-light are © Germans Savcisens et al., under the MIT licence. Cite Savcisens et al., *Using sequences of life-events to predict human lives*, Nature Computational Science 4, 43–56 (2024), doi:10.1038/s43588-023-00573-5. The AI Transparency IG is © HL7 International, CC0-1.0.

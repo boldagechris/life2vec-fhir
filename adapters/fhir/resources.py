@@ -1,0 +1,186 @@
+"""Builders for FHIR R4 resources as plain dicts. Conformance is checked by the HL7 validator."""
+
+from __future__ import annotations
+
+import base64
+import html
+import json
+import uuid
+
+from . import terminology as t
+
+SYNTHETIC_NOTICE = "SYNTHETIC research prototype data - not about real persons."
+
+
+def rid(*parts: str) -> str:
+    """Deterministic resource id (same inputs -> same id, so re-export is idempotent)."""
+    return "l2vf-" + str(uuid.uuid5(uuid.NAMESPACE_URL, "life2vec-fhir/" + "/".join(parts)))
+
+
+def ref(resource: dict) -> dict:
+    return {"reference": f"{resource['resourceType']}/{resource['id']}"}
+
+
+def _base(resource_type: str, id_: str, summary: str, *, ai: bool, profile: str | None = None) -> dict:
+    security = [dict(t.AIAST)] if ai else []
+    security.append(dict(t.HTEST))
+    meta = {"security": security}
+    if profile:
+        meta["profile"] = [profile]
+    div = f"<div xmlns=\"http://www.w3.org/1999/xhtml\"><p><b>{html.escape(SYNTHETIC_NOTICE)}</b></p><p>{html.escape(summary)}</p></div>"
+    return {"resourceType": resource_type, "id": id_, "meta": meta, "text": {"status": "generated", "div": div}}
+
+
+def _attachment(content_type: str, data: bytes, title: str) -> dict:
+    # Attachment.hash is SHA-1 in R4 and deliberately not used (AD-6); SHA-256 goes in identifiers.
+    return {"contentType": content_type, "data": base64.b64encode(data).decode(), "size": len(data), "title": title}
+
+
+def _sha_identifier(sha256: str) -> dict:
+    return {"system": t.SYS_SHA256, "value": sha256}
+
+
+def software_device(key: str, name: str, version: str, description: str) -> dict:
+    """Non-AI software that performed a step (generator, preprocessing/training pipeline)."""
+    d = _base("Device", rid("device", key, version), f"Software: {name} {version}. {description}", ai=False)
+    d.update({
+        "status": "active",
+        "deviceName": [{"name": name, "type": "user-friendly-name"}],
+        "type": {"text": "Software (non-AI pipeline component)"},
+        "version": [{"value": version}],
+        "note": [{"text": description}],
+    })
+    return d
+
+
+def document(key: str, type_text: str, description: str, payload: bytes, *, content_type: str = "application/json",
+             title: str, date: str, sha256: str | None = None, run_id: str | None = None, ai: bool = False,
+             subject: dict | None = None, study: dict | None = None, related: list[dict] | None = None) -> dict:
+    """DocumentReference for a dataset manifest, execution manifest, preprocessing spec or model output."""
+    d = _base("DocumentReference", rid("doc", key), f"{type_text}: {description}", ai=ai)
+    identifiers = []
+    if run_id:
+        identifiers.append({"system": t.SYS_RUN_ID, "value": run_id})
+    if sha256:
+        identifiers.append(_sha_identifier(sha256))
+    d.update({
+        "identifier": identifiers,
+        "status": "current",
+        "type": {"text": type_text},
+        "date": date,
+        "description": description,
+        "content": [{"attachment": _attachment(content_type, payload, title)}],
+    })
+    if not identifiers:
+        del d["identifier"]
+    if subject:
+        d["subject"] = subject
+    if related:
+        d["context"] = {"related": related}
+    if study:
+        d["extension"] = [{"url": t.EXT_RESEARCH_STUDY, "valueReference": study}]
+    return d
+
+
+def model_card(key: str, markdown: str, date: str, version: str, related: list[dict]) -> dict:
+    d = _base("DocumentReference", rid("modelcard", key), f"Model card for {version}", ai=False,
+              profile=t.PROFILE_AI_MODELCARD)
+    d.update({
+        "identifier": [{"system": t.SYS_MODEL_VERSION, "value": version}],
+        "status": "current",
+        "type": {"coding": [{"system": t.CS_AI_INPUTS, "code": "AIModelCard"}]},
+        "category": [{"coding": [{"system": t.CS_AI_INPUTS, "code": "AIModelCardMarkdownFormat",
+                                   "display": "Markdown Format"}]}],
+        "date": date,
+        "description": f"Model card (Hugging Face-style Markdown) for {version}",
+        "content": [{"attachment": _attachment("text/markdown", markdown.encode(), "model-card.md")}],
+        "context": {"related": related},
+    })
+    return d
+
+
+def ai_device(model_info: dict, card: dict, *, developer: str, trained_at: str, deterministic: bool,
+              upstream_commit: str, code_commit: str | None) -> dict:
+    hp = model_info["hparams"]
+    d = _base("Device", rid("model", model_info["checkpoint_sha256"]),
+              f"AI model {model_info['version']}: {model_info['architecture']}", ai=False,
+              profile=t.PROFILE_AI_DEVICE)
+    kinds = [
+        ("Foundation-Models", "Self-supervised transformer over life-event sequences (population foundation model, toy scale)"),
+        ("Deterministic-AI" if deterministic else "Non-Deterministic-AI",
+         "Bit-identical outputs verified for repeated inference on the same platform and package versions"
+         if deterministic else "Outputs not verified to be repeatable"),
+        ("Population-Health-and-Operations", "Population-level research use"),
+        ("AI-for-Structured-Clinical-Data", "Structured health events; NOTE: also consumes non-health registry data "
+         "(labour, education, income, residence) for which AIdeviceTypeCS has no code (gap G-02)"),
+    ]
+    d["extension"] = [{"url": t.EXT_AI_KIND, "valueCodeableConcept": {"coding": [t.ai_kind(c)], "text": txt}}
+                      for c, txt in kinds]
+    d["extension"].append({"url": t.EXT_MODEL_CARD, "valueReference": ref(card)})
+    versions = [{"type": {"text": "model"}, "value": model_info["version"]},
+                {"type": {"text": "life2vec-light commit"}, "value": upstream_commit}]
+    if code_commit:
+        versions.append({"type": {"text": "life2vec-fhir commit"}, "value": code_commit})
+    d.update({
+        "identifier": [{"system": t.SYS_MODEL_VERSION, "value": model_info["version"]},
+                       _sha_identifier(model_info["checkpoint_sha256"])],
+        "status": "active",
+        "manufacturer": developer,
+        "manufactureDate": trained_at,
+        "deviceName": [{"name": model_info["name"], "type": "model-name"},
+                       {"name": model_info["version"], "type": "other"}],
+        "modelNumber": "life2vec-light TransformerEncoder (Performer, MLM+SOP)",
+        "type": {"coding": [dict(t.AI_ROLE)]},
+        "version": versions,
+        "property": [{"type": {"text": k}, "valueQuantity": [{"value": hp[k]}]}
+                     for k in ("n_encoders", "hidden_size", "n_heads", "max_length", "vocab_size")]
+        + [{"type": {"text": "n_parameters"}, "valueQuantity": [{"value": model_info["n_parameters"]}]}],
+    })
+    return d
+
+
+def group(dataset_id: str, n: int) -> dict:
+    g = _base("Group", rid("group", dataset_id), f"Synthetic population {dataset_id} ({n} persons)", ai=False)
+    g.update({"identifier": [{"system": t.SYS_DATASET_ID, "value": dataset_id}], "type": "person", "actual": False,
+              "name": f"Synthetic population {dataset_id}", "quantity": n,
+              "characteristic": [{"code": {"text": "synthetic population"}, "valueBoolean": True, "exclude": False}]})
+    return g
+
+
+def research_study(objectives: list[str], description: str, enrollment: dict) -> dict:
+    s = _base("ResearchStudy", rid("study", "life2vec-fhir"), "Research context for life2vec-fhir", ai=False)
+    s.update({"title": "life2vec-fhir: AI transparency for population foundation models (synthetic data)",
+              "status": "active", "description": description, "enrollment": [enrollment],
+              "objective": [{"name": o} for o in objectives]})
+    return s
+
+
+def provenance(key: str, *, targets: list[dict], occurred: tuple[str, str], recorded: str, activity_text: str,
+               agents: list[dict], entities: list[tuple[str, dict]], ai: bool) -> dict:
+    """Base Provenance, or AI-Provenance when ``ai`` (targets must then carry AIAST)."""
+    p = _base("Provenance", rid("prov", key), f"Provenance: {activity_text}", ai=False,
+              profile=t.PROFILE_AI_PROVENANCE if ai else None)
+    reasons = [{"coding": [dict(t.AIAST)]}] if ai else []
+    reasons.append({"coding": [dict(t.HRESCH)]})
+    p.update({
+        "target": targets,
+        "occurredPeriod": {"start": occurred[0], "end": occurred[1]},
+        "recorded": recorded,
+        "reason": reasons,
+        "activity": {"coding": [dict(t.CREATE)], "text": activity_text},
+        "agent": agents,
+        "entity": [{"role": role, "what": what} for role, what in entities],
+    })
+    return p
+
+
+def ai_agent(model_device: dict) -> dict:
+    return {"type": t.participant("author"), "role": [{"coding": [dict(t.AI_ROLE)]}], "who": ref(model_device)}
+
+
+def software_agent(device: dict, code: str = "performer") -> dict:
+    return {"type": t.participant(code), "who": ref(device)}
+
+
+def json_bytes(obj) -> bytes:
+    return (json.dumps(obj, indent=2, sort_keys=True) + "\n").encode()

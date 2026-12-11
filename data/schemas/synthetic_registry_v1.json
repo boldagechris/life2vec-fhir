@@ -1,0 +1,33 @@
+{
+  "schema_version": "synthetic-registry/1",
+  "notice": "All variables are SYNTHETIC. Codes are placeholders with no real-world meaning.",
+  "source_categories": {
+    "demographics": {"domain": "non-healthcare", "description": "Static person attributes (synthetic population register analogue)"},
+    "residence": {"domain": "non-healthcare", "description": "Residential region changes (synthetic address register analogue)"},
+    "education": {"domain": "non-healthcare", "description": "Highest attained education level (synthetic education register analogue)"},
+    "labour": {"domain": "non-healthcare", "description": "Employment and unemployment spells (synthetic labour market register analogue)"},
+    "income": {"domain": "non-healthcare", "description": "Yearly income band (synthetic income register analogue)"},
+    "health": {"domain": "healthcare", "description": "Healthcare encounters and diagnoses (synthetic patient register analogue)"}
+  },
+  "tables": {
+    "persons": {"category": "demographics", "columns": ["USER_ID", "BIRTHDAY", "SEX"]},
+    "residence": {"category": "residence", "columns": ["USER_ID", "RECORD_DATE", "REGION"]},
+    "education": {"category": "education", "columns": ["USER_ID", "RECORD_DATE", "EDU_LEVEL"]},
+    "labour": {"category": "labour", "columns": ["USER_ID", "RECORD_DATE", "LABOUR_STATUS", "INDUSTRY"]},
+    "income": {"category": "income", "columns": ["USER_ID", "RECORD_DATE", "INCOME_BAND"]},
+    "health": {"category": "health", "columns": ["USER_ID", "RECORD_DATE", "ENCOUNTER_TYPE", "DIAGNOSIS"]}
+  },
+  "variables": {
+    "USER_ID": {"type": "integer", "definition": "Synthetic person identifier (1..n). Not a CPR number."},
+    "BIRTHDAY": {"type": "date", "definition": "Synthetic date of birth; birth years 1955-2000."},
+    "SEX": {"type": "code", "values": ["Female", "Male"], "definition": "Synthetic administrative sex."},
+    "RECORD_DATE": {"type": "date", "definition": "Date the synthetic event occurred."},
+    "REGION": {"type": "code", "values": ["R01", "R02", "R03", "R04", "R05"], "definition": "Synthetic residential region after a move (or at window start)."},
+    "EDU_LEVEL": {"type": "code", "values": ["EDU_BASIC", "EDU_UPPER_SECONDARY", "EDU_VOCATIONAL", "EDU_BACHELOR", "EDU_MASTER"], "definition": "Highest attained synthetic education level, ordered."},
+    "LABOUR_STATUS": {"type": "code", "values": ["EMPLOYED", "UNEMPLOYED", "OUT_OF_LABOUR_FORCE"], "definition": "Labour market status from this date."},
+    "INDUSTRY": {"type": "code", "values": ["IND_01", "IND_02", "IND_03", "IND_04", "IND_05", "IND_06", "IND_07", "IND_08", "IND_09", "IND_10"], "definition": "Synthetic industry of employment; empty when not employed."},
+    "INCOME_BAND": {"type": "code", "values": ["B01", "B02", "B03", "B04", "B05", "B06", "B07", "B08", "B09", "B10"], "definition": "Synthetic yearly income band (ordered, B01 lowest), recorded on 31 December."},
+    "ENCOUNTER_TYPE": {"type": "code", "values": ["GP", "OUTPATIENT", "INPATIENT", "EMERGENCY"], "definition": "Type of synthetic healthcare encounter."},
+    "DIAGNOSIS": {"type": "code", "values": ["SYN_D01", "SYN_D02", "SYN_D03", "SYN_D04", "SYN_D05", "SYN_D06", "SYN_D07", "SYN_D08", "SYN_D09", "SYN_D10"], "definition": "Synthetic diagnosis placeholder; empty if the encounter has none. SYN_D03 is a chronic condition and SYN_D07 is linked to unemployment by construction (see manifest known_relationships). Not ICD-10."}
+  }
+}

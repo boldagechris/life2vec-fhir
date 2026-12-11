@@ -1,0 +1,133 @@
+# Implementation status
+
+Last updated: 2026-12-11 (end of Phase 2)
+
+## Completed work
+- **Phase 0: Technical investigation**
+  - Inspected life2vec-light @ `9a0ef7a`, life2vec @ `5601191`, aitransparency-ig @ tag `1.0.0` (`f6aa9d9`).
+  - Inspected the published package `hl7.fhir.uv.aitransparency#1.0.0` and its dependencies `security-label-ds4p#1.0.0`, `hl7.terminology.r4#7.5.0` and `hl7.fhir.uv.extensions.r4#5.4.1`.
+  - Wrote `docs/upstream-analysis.md`, `docs/architecture.md`, `docs/fhir-mapping.md` and `docs/implementation-plan.md`, plus a seeded `docs/fhir-gap-analysis.md`.
+  - Recorded pins in `upstream-pins.json`.
+- **Phase 1: Model execution**
+  - Environment: Python 3.11.7 via `uv`. `pyproject.toml` pins the direct dependencies and `uv.lock` pins the transitive ones. life2vec-light is a git submodule at `9a0ef7a`, unmodified.
+  - `scripts/upstream_smoke.py`: the unmodified upstream `simple_workflow` runs on upstream dummy data (with the U10 and U13 workarounds).
+  - `data/synthetic/`: deterministic generator (default 1,000 persons, configurable). It writes 6 tables (demographics, residence, education, labour, income band, health encounters and diagnoses) plus a manifest with every spec §5 field. There are 5 planted relationships and 1 negative control. Schema: `data/schemas/synthetic_registry_v1.json`.
+  - `adapters/life2vec/`:
+    - Generic `EventSource` token sources and person-level split.
+    - Temporal cutoff at 2026-01-01, enforced by upstream.
+    - Training (MLM + SOP), a checkpoint guarded by SHA-256, evaluation against a unigram baseline, and CLS / mean-pooled person embeddings.
+    - Each operation returns an `ExecutionManifest` (see Phase 2). This replaced the interim `RunRecord`.
+  - `provenance/environment.py`: captures code version, dependencies and execution environment.
+  - `Makefile` targets: `setup data train evaluate infer test test-fast clean`.
+- **Phase 2: Transparency**
+  - `provenance/manifest.py`: pydantic `ExecutionManifest` covering every spec §7 field, with kinds `data-generation | preprocessing | training | evaluation | inference | analysis`.
+    - The store is write-once: `O_EXCL`, files are mode 0444, and an overwrite raises.
+    - Preprocessing manifests have deterministic run IDs. A recomputation must reproduce the same outputs.
+    - Each manifest carries an integrity note that hashes are not proof of authenticity.
+    - Manifests store repo-relative paths, so no home directories leak into shared records.
+  - `models/model_card.py`: Markdown model card built only from manifests. It covers intended and inappropriate use, training data, architecture, evaluation, limitations, bias, ownership and version.
+  - `adapters/fhir/`: terminology constants copied from the pinned packages, resource builders, collection and transaction bundles. Plain dicts are used, and the HL7 validator is the conformance authority (Q3 resolved).
+  - `provenance/lineage.py`: resolves inference → checkpoint → training → preprocessing → dataset → data generation through manifest fields and builds the 18 resources described in `docs/fhir-mapping.md` §9.
+  - `provenance/graph.py`: JSON provenance graph. Each edge is labelled with its origin (`fhir` or `manifest`), and `trace_back()` walks from an output to its sources.
+  - `provenance/checks.py`: L2 application rules L2-TYPE, L2-REF, L2-PROFILE, L2-SYNTHETIC, L2-AIAST-TARGET, L2-AIAST-COVERED, L2-AI-AGENT, L2-TRAINING, L2-MANIFEST and L2-TRACE.
+  - `adapters/fhir/validation.py`: official HL7 validator **7.0.7** (jar SHA-256 `f9beb1eb…`) run in `eclipse-temurin:21-jre@sha256:29a2…` with no terminology server. Reports keep the official result and a project **gate** (IG-invariant and unknown-profile warnings escalated to failures) separate.
+  - CLI `python -m provenance list|export|validate`. Make targets `manifests export validate`.
+  - Committed example outputs from the demo run:
+    - `fhir/examples/demo-bundle.json` and `demo-graph.json`
+    - `fhir/bundles/demo-transaction.json`
+    - `fhir/validation/demo-validation-report.json`
+
+## Demonstration results (actually executed, 2026-12-11, Apple M4, CPU)
+Dataset `synthetic-registry-n1000-s42`, checksum `e288529a…`. Config `configs/demo.json`.
+
+| Item | Value |
+|---|---|
+| Vocabulary size | 117 |
+| Parameters | 90.1 K |
+| Training time (5 epochs) | about 13 s |
+| val_loss, epoch 0 → 4 | 3.34 → 2.92 |
+| Test MLM top-1 accuracy | 0.221 (unigram baseline 0.175; 881 masked tokens, 150 persons) |
+| Test SOP accuracy | 0.893. **This is about the majority-class rate (90% "original order"), so the SOP head has learned nothing meaningful.** |
+| Checkpoint SHA-256 | `5aa23fb5…`, identical across 3 separate training processes, including one from a cleared cache |
+
+These numbers describe a tiny model trained on synthetic data. They say nothing about the published life2vec model.
+
+Phase 2 rerun from an empty `var/` through `make data train evaluate infer export validate`:
+* The checkpoint and embedding hashes are identical to the Phase 1 run.
+* **L1 (validator 7.0.7, IG 1.0.0): 0 errors, 1 warning** (the G-16 PurposeOfUse binding). Official conformance PASS, gate PASS.
+* **L2: 0 violations.**
+
+## Remaining work
+Phases 3–6 (`docs/implementation-plan.md`). The next step is Phase 3: HAPI FHIR + PostgreSQL in Docker Compose, IG package installation, transaction persistence, Provenance search, and checking whether HAPI enforces the IG profiles.
+
+Phase 2 items still open:
+* Observation and RiskAssessment builders for research outputs are deferred to Phase 4, where real analysis outputs exist. Building them now would mean encoding placeholder findings.
+* The demo bundle was generated from an uncommitted worktree, so `git_commit` is null and the pipeline Device version is `uncommitted+dirty`. It should be regenerated after the first commit.
+
+## Architectural decisions
+| ID | Decision | Rationale |
+|---|---|---|
+| AD-1 | life2vec-light becomes a git submodule at `third_party/life2vec-light`, used unmodified. Extensions are made by subclassing in `adapters/life2vec/`. | Spec: avoid upstream changes, pin revisions |
+| AD-2 | Upstream code runs in a per-dataset working directory keyed by dataset SHA-256 | Upstream `DATA_ROOT` is CWD-relative and its caches don't check content (U1, U2) |
+| AD-3 | Normative IG artifacts come from the published npm package, not from GitHub `main` | `main` is already 1.0.1-current |
+| AD-4 | One AI-Device per trained checkpoint | Distinguishable model versions |
+| AD-5 | Training Provenance uses base Provenance, not AI-Provenance | The target is a model, not AI-asserted data. `ai-target-aiast` would force an AIAST label on the Device. To be revisited (Q7). |
+| AD-6 | SHA-256 values go in identifiers and manifests, never in `Attachment.hash` | R4 defines `Attachment.hash` as SHA-1 |
+| AD-7 | Synthetic cohorts are represented as `Group`, with no per-person Patient resources | Data minimisation |
+| AD-8 | Validation is reported in layers: L1 (HL7 validator) and L2 (application rules) | Spec §17 |
+| AD-9 | Identifier namespace is configurable, default `http://example.org/life2vec-fhir` (confirmed by project owner 2026-12-11) | Do not invent official canonical URLs |
+| AD-10 | Repository licence is MIT, matching upstream | Confirmed by project owner 2026-12-11 |
+| AD-11 | Fix upstream defects by subclassing: U3 (scheduler), U13 (dataloader), U14 (background tokens), U20 (inference encoding) | Smallest documented extension. Upstream stays untouched. |
+| AD-12 | Checkpoint format is `torch.save({"state_dict", "hparams"})`, not a Lightning `.ckpt` | Deterministic bytes (verified) and a minimal loader |
+| AD-13 | Synthetic diagnosis, industry and region codes are placeholders (`SYN_D07`, `IND_03`, `R02`), never ICD-10, NACE or real geography | Avoids any appearance of real clinical coding |
+| AD-14 | Training runs single-process on CPU with `deterministic=True`. Inference uses `model.eval()` and no augmentation. | Reproducibility, verified by checkpoint hash |
+| AD-15 | FHIR resources are plain dicts, with the HL7 validator as the only conformance authority | The Python FHIR model libraries target R4B/R5, not 4.0.1 |
+| AD-16 | Validator runs with `-tx n/a` (no terminology server) and `-allow-example-urls true` | Nothing is sent to external terminology services. The confirmed example.org namespace (AD-9) is otherwise an error. |
+| AD-17 | The L1 **gate** escalates IG-invariant warnings (`ai-*`) and unresolvable-profile warnings to failures. The official result is reported separately. | Spec §17: fail on profile constraint violations. The IG itself defines `ai-target-aiast` as a warning (G-14). |
+| AD-18 | The embedding vectors are not put in FHIR. An AIAST-labelled DocumentReference carries a summary with the file name and SHA-256. | Size, data minimisation, and no adequate R4 element (G-08) |
+| AD-19 | Execution manifests are embedded byte-for-byte as DocumentReference attachments, with their SHA-256 in an identifier | Lets L2 detect tampering. `Attachment.hash` is SHA-1 only (G-18). |
+
+## Technical blockers
+| ID | Blocker | Needed for | Status |
+|---|---|---|---|
+| B-1 | Only Python 3.9.6 on the host | Phase 1 | **Resolved:** `uv` 0.13.14 with Python 3.11.7 |
+| B-2 | No Java runtime | Phase 2 (HL7 validator) | **Resolved:** the validator runs in a pinned `eclipse-temurin` container |
+| B-3 | The Docker daemon is not running | Phases 2–3 | **Resolved:** Docker Desktop (already installed) started. Engine 29.9.2, arm64, 10 CPUs, 7.7 GiB for containers. `hello-world` ran. |
+
+## Test results
+`uv run pytest -q`, 2026-12-11: **48 passed**, 0 failed, 0 skipped, in about 19 s. The Docker validator tests ran; 9 tests confirmed with `-v`.
+
+- `tests/test_synthetic.py` (7): reproducibility, configurable size, manifest fields, modified-dataset detection, observation window, planted R1.
+- `tests/test_life2vec_adapter.py` (10): split, U14 fix, temporal cutoff, unmasked inference encoding, checkpoint and manifest, reproducible training, repeatable inference, evaluation, tampered checkpoint, modified dataset.
+- `tests/test_fhir_mapping.py` (22):
+  - Mapping: AI-Device, distinct model versions, model card sections, AIAST/HTEST placement, AI vs base Provenance, exact manifest bytes.
+  - Manifests: write-once store, required fields, deterministic lineage.
+  - Graph: trace from output back to data generation.
+  - Valid bundle passes L2. Transaction uses PUT.
+  - 7 L2 negative cases, a schema rejection, and a tampered manifest store.
+- `tests/test_fhir_validation.py` (9, Docker): validator executed, plus layered detection of the valid bundle and 7 negative cases:
+
+| Negative case | L1 official (errors) | L1 gate | L2 |
+|---|---|---|---|
+| valid bundle | pass | pass | pass |
+| missing AIAST label | **pass** (warning only, G-14) | fail | fail |
+| missing model reference | fail (AIagent slice) | fail | fail |
+| unresolvable provenance target | **pass** (vacuous invariant, G-15) | **pass** | fail |
+| incorrect profile URL | **pass** (warning only, G-17) | fail | fail |
+| missing execution metadata | pass (opaque attachment) | pass | fail |
+| invalid resource type | fail | fail | fail |
+| tampered manifest checksum | pass (G-18) | pass | fail |
+| modified dataset file | n/a | n/a | rejected before ingestion (`verify`, Phase 1 test) |
+
+## Unverified assumptions
+- U8: upstream behaviour with negative abspos. Avoided by design (all events fall on or after the reference date) and not tested.
+- Determinism has only been verified on macOS arm64, CPU, with these exact package versions. It is **not** claimed across platforms or BLAS builds. `Deterministic-AI` will be used as the AIKind code, with that caveat in the model card.
+- Q5–Q7 in `docs/implementation-plan.md`. Resolved so far:
+  - Q1: the upstream pipeline runs under its pins, with workarounds U10, U13 and U21.
+  - Q2: inference is bit-identical.
+  - Q3: plain dicts.
+  - Q4: yes. The validator resolves the `AIagent` profile discriminator inside a collection Bundle.
+- The validator's package download (packages.fhir.org) is not verified against our pinned package SHA-256. Our own copy of the IG tgz was verified in Phase 0.
+- How the original life2vec pooled person embeddings has not been checked. Our CLS and mean pooling are documented as our own extension.
+- Whether HTEST is the right label for synthetic non-health data (G-02).
+- With 1,000 persons, the post-threshold SYN_D07 outcome is rare (a few percent). Phase 4 will report achievable power honestly and may use a larger N.
