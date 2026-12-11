@@ -1,5 +1,5 @@
 {
-  "inference_run": "3bad01e0-6da4-4694-9d69-f6c54900df95",
+  "inference_run": "89725723-91d8-4ed3-9b18-25f407eaa743",
   "crate": "var/evaluation/rocrate/crate",
   "validation": {
     "validator": "roc-validator 0.14.0",
@@ -24,10 +24,10 @@
   "comparison": {
     "inference": {
       "fhir_levels": {
-        "convention": 4,
+        "convention": 5,
         "structured": 4,
-        "attachment": 13,
         "free-text": 1,
+        "attachment": 12,
         "not recorded": 1
       },
       "rocrate_levels": {
@@ -74,7 +74,7 @@
         },
         {
           "field": "Git commit",
-          "fhir": "attachment",
+          "fhir": "convention",
           "rocrate": "structured",
           "cause": "mapping",
           "why": "the FHIR export records the code version once, on the training run's pipeline Device; per-run software Devices as Provenance agents would carry each run's commit (convention)"
@@ -239,10 +239,10 @@
     },
     "analysis": {
       "fhir_levels": {
-        "convention": 3,
+        "convention": 4,
         "structured": 4,
-        "attachment": 15,
-        "free-text": 1
+        "free-text": 1,
+        "attachment": 14
       },
       "rocrate_levels": {
         "structured": 11,
@@ -287,7 +287,7 @@
         },
         {
           "field": "Git commit",
-          "fhir": "attachment",
+          "fhir": "convention",
           "rocrate": "structured",
           "cause": "mapping",
           "why": "the FHIR export records the code version once, on the training run's pipeline Device; per-run software Devices as Provenance agents would carry each run's commit (convention)"

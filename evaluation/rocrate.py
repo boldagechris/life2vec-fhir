@@ -309,8 +309,9 @@ DIFFERENCES = {
                                               "schema:MediaObject, which has sha256"),
     "Output checksum": ("standard", "as for the checkpoint: schema:sha256 on File vs a project identifier system"),
     "Dataset version": ("standard", "no R4 element for a dataset version (G-06); schema:Dataset has version"),
-    "Model parameters": ("standard", "R4 has no generic name/value parameter on an activity (G-05); the profile allows "
-                                     "PropertyValue in an action's object"),
+    "Model parameters": ("standard", "R4 has no base element for activity parameters (G-05); the profile allows "
+                                     "PropertyValue. FHIR custom extensions (avoided in this project) would reach "
+                                     "the same convention level"),
     "Random seed": ("standard", "as for parameters"),
     "Evaluation metrics": ("standard", "as for parameters: PropertyValue in an action's result"),
     "Preprocessing version": ("standard", "as for parameters (a PropertyValue of the preprocessing action)"),

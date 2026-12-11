@@ -38,8 +38,10 @@ One Device per distinct checkpoint (id derived from its SHA-256). Since Phase 6 
 | `version` | `[{type.text: "model", value: <model_version>}, {type.text: "life2vec-light commit", value: "9a0ef7a…"}]`. The wrapper commit of a training run is a run fact: it is on the pipeline software Device that is the training Provenance's agent. |
 | `manufactureDate` | **Not set**, although Must Support in AI-Device: the same checkpoint may be produced by several training runs. Training times are in the training Provenance's `occurredPeriod`. |
 | `property` | Selected hyperparameters (`n_encoders`, `hidden_size`, `vocab_size`, `max_length`) as `type.text` + `valueQuantity`. Semantic adequacy is weak (G-05). |
-| `url` | Not set (no network endpoint). |
-| `owner` | Optional Organization (configurable). |
+| `contact` | The project's issue tracker as a `url` ContactPoint (Device.contact: "responsible for the device ... used for troubleshooting"). |
+| `url` | **Not set.** R4: "a network address on which the device may be contacted directly"; the model is not a network service (G-32). |
+| `safety` | **Not set.** R4: safety characteristics of a medical device (e.g. latex); does not apply (G-32). |
+| `owner` | **Not set.** It needs an Organization responsible for the device, and none is invented (G-32). |
 
 ## 3. Model card → `DocumentReference` (profile `AIT/AI-ModelCard`)
 

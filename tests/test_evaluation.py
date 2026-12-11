@@ -200,3 +200,25 @@ def test_pinned_requirement_counts_only_with_name_and_version(tmp_path):
     assert index.locate("dependencies.all_packages[0]", "torch==2.3.0")[0] == "structured"
     assert index.locate("dependencies.all_packages[1]", "torch==2.4.0")[0] == "absent"
     assert index.locate("dependencies.key_packages.torch", "2.3.0")[0] == "structured"
+
+
+def test_ig_narrative_requirements_hold(bundle, built):
+    """Every automated SHALL/MUST/SHOULD of the IG's requirements page passes for the export."""
+    from evaluation.ig_requirements import check
+
+    rows = {r["id"]: r for r in check(bundle, built.roles)}
+    assert {k for k, r in rows.items() if r["result"] is False} == set(), rows
+    assert {"LABEL", "PROV-PROFILE", "PROV-TARGET", "DEVICE-TYPE", "INPUTS"} <= {k for k, r in rows.items() if r["result"]}
+
+
+def test_ig_label_check_is_not_circular(bundle, built):
+    """Removing a label from an AI output must fail LABEL: the AI-influenced set comes from the lineage."""
+    from evaluation.ig_requirements import check
+
+    target = key(built.roles["hypotheses"][0])
+    for e in bundle["entry"]:
+        if key(e["resource"]) == target:
+            e["resource"]["meta"]["security"] = [s for s in e["resource"]["meta"]["security"] if s["code"] != "AIAST"]
+    rows = {r["id"]: r for r in check(bundle, built.roles)}
+    assert rows["LABEL"]["result"] is False and target in rows["LABEL"]["detail"]
+    assert rows["PROV-TARGET"]["result"] is False

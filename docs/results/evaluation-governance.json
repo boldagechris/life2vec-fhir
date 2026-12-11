@@ -8,15 +8,15 @@
   "variants": {
     "control: unmodified export resources": {
       "resources_changed_or_added": [
-        "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912",
-        "Provenance/l2vf-fe5a148b-cdb0-5f11-b76d-eb7b6d0635b1",
+        "DocumentReference/l2vf-e8d213dc-859a-5e88-9af1-2bc1bde74bc2",
+        "Provenance/l2vf-79b3dada-923b-556a-bb4d-0d975f3a1853",
         "ResearchStudy/l2vf-ab6cfc2c-18f0-521d-a3cd-3f2b3f43c77f"
       ],
       "L1_errors_total": 0,
       "L1_issues_on_changed_resources": [
         {
           "severity": "warning",
-          "resource": "Provenance/l2vf-fe5a148b-cdb0-5f11-b76d-eb7b6d0635b1",
+          "resource": "Provenance/l2vf-79b3dada-923b-556a-bb4d-0d975f3a1853",
           "message": "None of the codings provided are in the value set 'PurposeOfUse' (http://terminology.hl7.org/ValueSet/v3-PurposeOfUse|3.1.0), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSys"
         }
       ],
@@ -27,12 +27,12 @@
           "errors": []
         },
         {
-          "resource": "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912",
+          "resource": "DocumentReference/l2vf-e8d213dc-859a-5e88-9af1-2bc1bde74bc2",
           "http": 200,
           "errors": []
         },
         {
-          "resource": "Provenance/l2vf-fe5a148b-cdb0-5f11-b76d-eb7b6d0635b1",
+          "resource": "Provenance/l2vf-79b3dada-923b-556a-bb4d-0d975f3a1853",
           "http": 422,
           "errors": [
             "Slice 'Provenance.agent:AIagent': a matching slice is required, but not found (from http://hl7.org/fhir/uv/aitransparency/StructureDefinition/AI-Provenance|1.0.0). Note that other slices are allowed in addition to this required slice"
@@ -63,13 +63,13 @@
     "responsibility: Provenance.agent.onBehalfOf + Provenance.policy": {
       "resources_changed_or_added": [
         "Organization/l2vf-69bbeb61-6174-558c-82cb-5a1e31b20ad5",
-        "Provenance/l2vf-fe5a148b-cdb0-5f11-b76d-eb7b6d0635b1"
+        "Provenance/l2vf-79b3dada-923b-556a-bb4d-0d975f3a1853"
       ],
       "L1_errors_total": 0,
       "L1_issues_on_changed_resources": [
         {
           "severity": "warning",
-          "resource": "Provenance/l2vf-fe5a148b-cdb0-5f11-b76d-eb7b6d0635b1",
+          "resource": "Provenance/l2vf-79b3dada-923b-556a-bb4d-0d975f3a1853",
           "message": "None of the codings provided are in the value set 'PurposeOfUse' (http://terminology.hl7.org/ValueSet/v3-PurposeOfUse|3.1.0), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSys"
         }
       ],
@@ -80,7 +80,7 @@
           "errors": []
         },
         {
-          "resource": "Provenance/l2vf-fe5a148b-cdb0-5f11-b76d-eb7b6d0635b1",
+          "resource": "Provenance/l2vf-79b3dada-923b-556a-bb4d-0d975f3a1853",
           "http": 422,
           "errors": [
             "Slice 'Provenance.agent:AIagent': a matching slice is required, but not found (from http://hl7.org/fhir/uv/aitransparency/StructureDefinition/AI-Provenance|1.0.0). Note that other slices are allowed in addition to this required slice"
@@ -90,13 +90,13 @@
     },
     "access restriction: confidentiality R + research compartment + DS4P obligation/refrain labels": {
       "resources_changed_or_added": [
-        "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912"
+        "DocumentReference/l2vf-e8d213dc-859a-5e88-9af1-2bc1bde74bc2"
       ],
       "L1_errors_total": 0,
       "L1_issues_on_changed_resources": [],
       "hapi_validate": [
         {
-          "resource": "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912",
+          "resource": "DocumentReference/l2vf-e8d213dc-859a-5e88-9af1-2bc1bde74bc2",
           "http": 200,
           "errors": []
         }
@@ -105,7 +105,7 @@
     "label basis: DS4P sec-label-basis/classifier/related-artifact on the R label": {
       "resources_changed_or_added": [
         "Contract/l2vf-4461acec-3931-5bef-8d5a-23ff57d83339",
-        "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912",
+        "DocumentReference/l2vf-e8d213dc-859a-5e88-9af1-2bc1bde74bc2",
         "Organization/l2vf-69bbeb61-6174-558c-82cb-5a1e31b20ad5"
       ],
       "L1_errors_total": 0,
@@ -122,7 +122,7 @@
           "errors": []
         },
         {
-          "resource": "DocumentReference/l2vf-77c916a7-9064-5044-85c4-49d42740c912",
+          "resource": "DocumentReference/l2vf-e8d213dc-859a-5e88-9af1-2bc1bde74bc2",
           "http": 200,
           "errors": []
         }
@@ -132,13 +132,13 @@
       "resources_changed_or_added": [
         "Contract/l2vf-4461acec-3931-5bef-8d5a-23ff57d83339",
         "Organization/l2vf-69bbeb61-6174-558c-82cb-5a1e31b20ad5",
-        "Provenance/l2vf-fe5a148b-cdb0-5f11-b76d-eb7b6d0635b1"
+        "Provenance/l2vf-79b3dada-923b-556a-bb4d-0d975f3a1853"
       ],
       "L1_errors_total": 0,
       "L1_issues_on_changed_resources": [
         {
           "severity": "warning",
-          "resource": "Provenance/l2vf-fe5a148b-cdb0-5f11-b76d-eb7b6d0635b1",
+          "resource": "Provenance/l2vf-79b3dada-923b-556a-bb4d-0d975f3a1853",
           "message": "None of the codings provided are in the value set 'PurposeOfUse' (http://terminology.hl7.org/ValueSet/v3-PurposeOfUse|3.1.0), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSys"
         }
       ],
@@ -154,7 +154,7 @@
           "errors": []
         },
         {
-          "resource": "Provenance/l2vf-fe5a148b-cdb0-5f11-b76d-eb7b6d0635b1",
+          "resource": "Provenance/l2vf-79b3dada-923b-556a-bb4d-0d975f3a1853",
           "http": 422,
           "errors": [
             "Slice 'Provenance.agent:AIagent': a matching slice is required, but not found (from http://hl7.org/fhir/uv/aitransparency/StructureDefinition/AI-Provenance|1.0.0). Note that other slices are allowed in addition to this required slice"

@@ -217,7 +217,8 @@ def _analysis_resources(L: Lineage, analysis: ExecutionManifest, roles: dict, st
         ENGINE_VERSION, "Fitted within each analysis run on the foundation model's person embeddings.",
         [("Machine-Learning-Models", "k-means clustering and L2-regularised logistic regression"),
          ("Deterministic-AI", "Seeded; identical outputs verified across repeated runs on one platform"),
-         ("Population-Health-and-Operations", "Population-level research use")], developer="life2vec-fhir contributors")
+         ("Population-Health-and-Operations", "Population-level research use")], developer="life2vec-fhir contributors",
+        model_number="k-means clustering + L2-regularised logistic regression (scikit-learn)")
     by_engine = r.performer_device(engine, "life2vec-fhir hypothesis engine (statistical tests, not AI)")
     by_learner = r.performer_device(learner, "AI: life2vec-fhir analysis models")
 
@@ -341,7 +342,7 @@ def _patient_risk_resources(L: Lineage, analysis: ExecutionManifest, roles: dict
         ANALYSIS_VERSION, "Fitted within each analysis run; out-of-fold predictions.",
         [("Machine-Learning-Models", "L2-regularised logistic regression"),
          ("Deterministic-AI", "Seeded cross-validation; repeatable on one platform")],
-        developer="life2vec-fhir contributors")
+        developer="life2vec-fhir contributors", model_number="L2-regularised logistic regression (scikit-learn)")
     outcome = evidence["outcome"]["definition"]
     period = (evidence["threshold"], L.dataset_manifest["observation_window"]["end_exclusive"])
     e, bag, demo = (evidence["probes"][k] for k in ("embedding", "bag_of_counts", "age_sex"))

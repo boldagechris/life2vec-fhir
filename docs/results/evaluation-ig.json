@@ -1,0 +1,228 @@
+{
+  "ig": "hl7.fhir.uv.aitransparency#1.0.0",
+  "page": "https://hl7.org/fhir/uv/aitransparency/en/requirements.html",
+  "exports": {
+    "synthetic-registry/1": {
+      "inference_run": "89725723-91d8-4ed3-9b18-25f407eaa743",
+      "resources": 49,
+      "checks": [
+        {
+          "id": "LABEL",
+          "level": "SHALL",
+          "requirement": "Any Resource SHALL have the code AIAST in .meta.security ... influenced by AI in any way SHALL carry the appropriate label",
+          "result": true,
+          "detail": "26/26 AI-influenced resources labelled",
+          "check": "automated"
+        },
+        {
+          "id": "LABEL-SCOPE",
+          "level": "consistency",
+          "requirement": "A label identifies the Resource or element that AI produced or manipulated",
+          "result": true,
+          "detail": "0 labelled resources outside the AI-influenced set",
+          "check": "automated"
+        },
+        {
+          "id": "NO-TAG",
+          "level": "guidance",
+          "requirement": "Refrain from using Tag, use Label (FHIR-54707, changes page)",
+          "result": true,
+          "detail": "0 resources with AIAST in meta.tag",
+          "check": "automated"
+        },
+        {
+          "id": "PROV-PROFILE",
+          "level": "SHALL",
+          "requirement": "When Provenance is recorded, it SHALL conform to the AI Provenance profile",
+          "result": true,
+          "detail": "7/7 Provenance either AI-Provenance or about resources that are not AI-influenced; conformance itself is checked by the HL7 validator (L1)",
+          "check": "automated"
+        },
+        {
+          "id": "PROV-TARGET",
+          "level": "SHALL",
+          "requirement": "... and the Resources it targets SHALL still carry the AIAST label",
+          "result": true,
+          "detail": "3 AI-Provenance; unlabelled targets: 0",
+          "check": "automated"
+        },
+        {
+          "id": "DEVICE-TYPE",
+          "level": "MUST",
+          "requirement": "The Device.type MUST be Artificial-Intelligence",
+          "result": true,
+          "detail": "2/2 AI-Devices",
+          "check": "automated"
+        },
+        {
+          "id": "AI-AGENT",
+          "level": "SHALL (profile)",
+          "requirement": "AI system = Provenance.agent ... described with a Device conforming to AIDevice, identified with the role of Artificial-Intelligence",
+          "result": true,
+          "detail": "every agent with the Artificial-Intelligence role resolves to an AI-Device in the export",
+          "check": "automated"
+        },
+        {
+          "id": "INPUTS",
+          "level": "SHOULD",
+          "requirement": "inputs SHOULD be captured using a Input-Prompt DocumentReference linked through the Provenance, but when specific clinical data is involved those Resources would be indicated as additional Provenance.entity",
+          "result": true,
+          "detail": "3/3 AI-Provenance cite input data as entities (0 Input-Prompt DocumentReferences: the model takes no prompt)",
+          "check": "automated"
+        },
+        {
+          "id": "MODELCARD-ROLE",
+          "level": "SHALL (profile)",
+          "requirement": "Model-Card = Provenance.entity with a role of derivation",
+          "result": true,
+          "detail": "model card entities use role derivation",
+          "check": "automated"
+        },
+        {
+          "id": "DEVICE-MS",
+          "level": "Must Support",
+          "requirement": "AI-Device Must Support elements: contact, deviceName, identifier, manufactureDate, manufacturer, modelNumber, owner, safety, url, version",
+          "result": null,
+          "detail": "l2vf-f0eebe54\u2026 lacks manufactureDate, owner, safety, url; l2vf-02303082\u2026 lacks manufactureDate, owner, safety, url",
+          "check": "informational: populate when known"
+        },
+        {
+          "id": "INLINE",
+          "level": "MAY",
+          "requirement": "Any Resource element MAY also have the element-level extension inline-sec-label",
+          "result": null,
+          "detail": "0 resources use element-level labels (all AI outputs here are AI-produced as a whole)",
+          "check": "informational"
+        },
+        {
+          "id": "CONSUMER",
+          "level": "SHALL NOT",
+          "requirement": "a Consumer SHALL NOT rely on the absence of Provenance to conclude that AI was not involved",
+          "result": null,
+          "detail": "research UI shows the AIAST badge from meta.security (frontend/src/components.tsx AiBadge; api/fhir_service.py labels()), not from Provenance",
+          "check": "by inspection"
+        },
+        {
+          "id": "SENSITIVE",
+          "level": "SHOULD",
+          "requirement": "The Input Prompt and Context might contain sensitive information ... SHOULD be protected accordingly",
+          "result": null,
+          "detail": "synthetic data only; the local HAPI server has no access control (docs/security.md); required before any non-local deployment",
+          "check": "by inspection"
+        }
+      ],
+      "failed": []
+    },
+    "synthea-clinical/1": {
+      "inference_run": "8bf013c9-bb6f-47fb-a1ca-c1d335f327d7",
+      "resources": 441,
+      "checks": [
+        {
+          "id": "LABEL",
+          "level": "SHALL",
+          "requirement": "Any Resource SHALL have the code AIAST in .meta.security ... influenced by AI in any way SHALL carry the appropriate label",
+          "result": true,
+          "detail": "211/211 AI-influenced resources labelled",
+          "check": "automated"
+        },
+        {
+          "id": "LABEL-SCOPE",
+          "level": "consistency",
+          "requirement": "A label identifies the Resource or element that AI produced or manipulated",
+          "result": true,
+          "detail": "0 labelled resources outside the AI-influenced set",
+          "check": "automated"
+        },
+        {
+          "id": "NO-TAG",
+          "level": "guidance",
+          "requirement": "Refrain from using Tag, use Label (FHIR-54707, changes page)",
+          "result": true,
+          "detail": "0 resources with AIAST in meta.tag",
+          "check": "automated"
+        },
+        {
+          "id": "PROV-PROFILE",
+          "level": "SHALL",
+          "requirement": "When Provenance is recorded, it SHALL conform to the AI Provenance profile",
+          "result": true,
+          "detail": "215/215 Provenance either AI-Provenance or about resources that are not AI-influenced; conformance itself is checked by the HL7 validator (L1)",
+          "check": "automated"
+        },
+        {
+          "id": "PROV-TARGET",
+          "level": "SHALL",
+          "requirement": "... and the Resources it targets SHALL still carry the AIAST label",
+          "result": true,
+          "detail": "211 AI-Provenance; unlabelled targets: 0",
+          "check": "automated"
+        },
+        {
+          "id": "DEVICE-TYPE",
+          "level": "MUST",
+          "requirement": "The Device.type MUST be Artificial-Intelligence",
+          "result": true,
+          "detail": "2/2 AI-Devices",
+          "check": "automated"
+        },
+        {
+          "id": "AI-AGENT",
+          "level": "SHALL (profile)",
+          "requirement": "AI system = Provenance.agent ... described with a Device conforming to AIDevice, identified with the role of Artificial-Intelligence",
+          "result": true,
+          "detail": "every agent with the Artificial-Intelligence role resolves to an AI-Device in the export",
+          "check": "automated"
+        },
+        {
+          "id": "INPUTS",
+          "level": "SHOULD",
+          "requirement": "inputs SHOULD be captured using a Input-Prompt DocumentReference linked through the Provenance, but when specific clinical data is involved those Resources would be indicated as additional Provenance.entity",
+          "result": true,
+          "detail": "211/211 AI-Provenance cite input data as entities (0 Input-Prompt DocumentReferences: the model takes no prompt)",
+          "check": "automated"
+        },
+        {
+          "id": "MODELCARD-ROLE",
+          "level": "SHALL (profile)",
+          "requirement": "Model-Card = Provenance.entity with a role of derivation",
+          "result": true,
+          "detail": "model card entities use role derivation",
+          "check": "automated"
+        },
+        {
+          "id": "DEVICE-MS",
+          "level": "Must Support",
+          "requirement": "AI-Device Must Support elements: contact, deviceName, identifier, manufactureDate, manufacturer, modelNumber, owner, safety, url, version",
+          "result": null,
+          "detail": "l2vf-598f9159\u2026 lacks manufactureDate, owner, safety, url; l2vf-468d3a98\u2026 lacks manufactureDate, owner, safety, url",
+          "check": "informational: populate when known"
+        },
+        {
+          "id": "INLINE",
+          "level": "MAY",
+          "requirement": "Any Resource element MAY also have the element-level extension inline-sec-label",
+          "result": null,
+          "detail": "0 resources use element-level labels (all AI outputs here are AI-produced as a whole)",
+          "check": "informational"
+        },
+        {
+          "id": "CONSUMER",
+          "level": "SHALL NOT",
+          "requirement": "a Consumer SHALL NOT rely on the absence of Provenance to conclude that AI was not involved",
+          "result": null,
+          "detail": "research UI shows the AIAST badge from meta.security (frontend/src/components.tsx AiBadge; api/fhir_service.py labels()), not from Provenance",
+          "check": "by inspection"
+        },
+        {
+          "id": "SENSITIVE",
+          "level": "SHOULD",
+          "requirement": "The Input Prompt and Context might contain sensitive information ... SHOULD be protected accordingly",
+          "result": null,
+          "detail": "synthetic data only; the local HAPI server has no access control (docs/security.md); required before any non-local deployment",
+          "check": "by inspection"
+        }
+      ],
+      "failed": []
+    }
+  }
+}

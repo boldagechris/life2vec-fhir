@@ -23,6 +23,31 @@ The first version of this evaluation followed the package's StructureDefinitions
 
 The G-26 identity rule is consistent with the IG. Use case 3 needs exactly one Device per model, and the IG's Device examples carry no `manufactureDate`.
 
+## 0b. Conformance to the IG's narrative requirements
+The HL7 validator checks the profiles, but most of the IG's obligations are prose on its requirements page. `evaluation/ig_requirements.py` (`python -m evaluation ig`) turns each normative statement into a check, citing the text and its level.
+
+Which resources are AI-influenced comes from the lineage, not from the labels, so the label check is not circular. A test removes a label and sees LABEL and PROV-TARGET fail.
+
+| Check | Level | Registry export (49 resources) | Synthea export (441) |
+|---|---|---|---|
+| LABEL: every AI-influenced resource carries AIAST | SHALL | 26/26 | 211/211 |
+| LABEL-SCOPE: no label outside the AI-influenced set | consistency | 0 extra | 0 extra |
+| NO-TAG: label, not tag | guidance | pass | pass |
+| PROV-PROFILE: Provenance of AI-influenced resources is AI-Provenance | SHALL | 7/7 | 215/215 |
+| PROV-TARGET: AI-Provenance targets labelled | SHALL | pass | pass |
+| DEVICE-TYPE: Device.type Artificial-Intelligence | MUST | 2/2 | 2/2 |
+| AI-AGENT, MODELCARD-ROLE (profile requirements stated in the narrative) | SHALL | pass | pass |
+| INPUTS: inputs captured as Provenance.entity | SHOULD | 3/3 | 211/211 |
+| DEVICE-MS: AI-Device Must Support elements | MS | populated where applicable | same |
+| INLINE, CONSUMER, SENSITIVE | MAY / SHALL NOT / SHOULD | informational or by inspection | same |
+
+**Changes the recheck led to:**
+* `contact` added on the AI-Devices.
+* `identifier` and `modelNumber` added on the AI component Devices.
+* `url`, `safety` and `owner` are left empty, with reasons: they describe networked or physical medical devices.
+
+**New gap G-32.** R4 requires a profile that sets Must Support to "make clear exactly what kind of 'support' is required", and the IG never does.
+
 ## 1. Provenance completeness
 
 **Question.** Starting from an AI output and following only FHIR references, how much of the producing run's execution manifest (spec §7) can a consumer reach, and in what form?
@@ -188,7 +213,7 @@ The manifests differ only in execution identity (run id, start and end, output d
 **Why.** "About 89% of §7 values reach FHIR only as attachments" needs a reference point: is that a limit of FHIR, or of describing ML runs in any standard?
 
 **Method** (`evaluation/rocrate.py`, `python -m evaluation rocrate`):
-* The **same execution manifests** (registry lineage, inference run `3bad01e0…`) are exported as an RO-Crate 1.3 conforming to **Process Run Crate 0.6**: one `CreateAction` per run, linked through `object` and `result`.
+* The **same execution manifests** (registry lineage of `make demo`, inference run `89725723…`) are exported as an RO-Crate 1.3 conforming to **Process Run Crate 0.6**: one `CreateAction` per run, linked through `object` and `result`.
 * The two richer Workflow Run profiles need a workflow definition, which this pipeline does not have.
 * **Mapping rule, as for FHIR:** use every defined term that fits (RO-Crate 1.3 context, schema.org, the profile); otherwise a `PropertyValue` (name/value, which the profile allows for values that are not files); otherwise only the attached manifest. AI outputs carry `digitalSourceType` (IPTC trained-algorithmic-media values), the counterpart of AIAST.
 * **Validated** with roc-validator 0.14.0 (pinned).
@@ -202,25 +227,25 @@ The manifests differ only in execution identity (run id, start and end, output d
   * a pinned requirement `name==version` counts when a software entity carries that name and version;
   * a short value counts in a property named like the manifest key.
 
-  The FHIR result was re-measured with these rules on the same lineage, and is unchanged.
+  The FHIR result was re-measured with these rules on the same lineage, and is unchanged. **Both rules were added after seeing the first results.** They help RO-Crate, where the information is present but stored differently from the manifest; this is not a pre-specified method.
 
 **Results** (fields of the producing run; same lineage, same records):
 
 | | FHIR export | Process Run Crate |
 |---|---|---|
-| Inference: fields structured / convention / free-text / attachment / not recorded | 4 / 4 / 1 / 13 / 1 | **10** / 6 / 1 / 5 / 1 |
-| Analysis | 4 / 3 / 1 / 15 / 0 | **11** / 6 / 1 / 5 / 0 |
-| Inference: **values** structured / convention / free-text / attachment | 3.2 / 6.3 / 1.6 / **88.9 %** | **76.2** / 12.7 / 0.8 / **10.3 %** |
-| Analysis (hypotheses) | 2.9 / 5.7 / 1.4 / **90.0 %** | **70.0** / 17.1 / 0.7 / **12.1 %** |
+| Inference: fields structured / convention / free-text / attachment / not recorded | 4 / 5 / 1 / 12 / 1 | **10** / 6 / 1 / 5 / 1 |
+| Analysis | 4 / 4 / 1 / 14 / 0 | **11** / 6 / 1 / 5 / 0 |
+| Inference: **values** structured / convention / free-text / attachment | 3.3 / 5.3 / 1.3 / **90.1 %** | **80.3** / 10.5 / 0.7 / **8.6 %** |
+| Analysis (hypotheses) | 3.0 / 4.8 / 1.2 / **91.0 %** | **74.7** / 14.5 / 0.6 / **10.2 %** |
 
-The value shares are dominated by the 73 dependency pins, which RO-Crate types (`softwareRequirements`) and FHIR cannot. The field counts are the fairer summary: **4 against 10–11 structured fields**.
+The value shares are dominated by the dependency pins (about 90 packages). RO-Crate types them (`softwareRequirements`); FHIR has no element for them, although each could be modelled as a separate Device, clumsily. The field counts are the fairer summary: **4 against 10–11 structured fields**.
 
 **Why each field differs** (annotated in the code; no difference is left unexplained, which a test checks):
-* **Standard** (9 fields):
-  * run identifier: R4 Provenance has no identifier; an action has `identifier`;
+* **Standard, robust** (4 fields reach *structured* in RO-Crate and cannot in R4). Checked against the pinned R4 package:
+  * run identifier: R4 Provenance has no `identifier`; an action has `identifier`;
   * checkpoint and output checksums: R4 `Attachment.hash` is SHA-1 only (G-04); RO-Crate `File` is `schema:MediaObject` with `sha256`;
-  * dataset version (G-06);
-  * model parameters, random seed, evaluation metrics, preprocessing and vocabulary details: R4 has no name/value parameter on an activity (G-05); the profile has `PropertyValue`.
+  * dataset version: R4 DocumentReference has no `version` (G-06); `schema:Dataset` has one.
+* **Standard, but with a FHIR workaround** (5 fields reach *convention* in RO-Crate): model parameters, random seed, evaluation metrics, preprocessing and vocabulary details. R4 has no base element for name/value parameters of an activity (G-05), and the profile has `PropertyValue`. However, **FHIR custom extensions** would reach the same convention level. This project avoided custom extensions on principle, so this part of the gap is partly a choice.
 * **Mapping**, i.e. this project's FHIR export could do better (3 fields):
   * git commit: recorded once, on the training run's pipeline Device;
   * dataset identifier: on the Group, which is context rather than on the derivation trace;
@@ -235,7 +260,7 @@ The value shares are dominated by the 73 dependency pins, which RO-Crate types (
 * aggregate values such as the hash of the dependency list.
 
 **What only FHIR does here:**
-* AI involvement as a **mandated, searchable label** (AIAST, `_security`) with AI agent roles and model-card linkage. RO-Crate's `digitalSourceType` is a media-provenance marker, in schema.org's pending area, with no mandate.
+* AI involvement as a **mandated, searchable label** (AIAST, `_security`) with AI agent roles and model-card linkage. RO-Crate's `digitalSourceType` is a media-provenance marker (IPTC digital source types; whether schema.org lists it as pending was not verified) with no mandate.
 * **Per-resource granularity:** each hypothesis or patient prediction is a resource; in the crate, outputs are files.
 * **Clinical subjects and server-side discovery:** use cases 3 and 4 on HAPI.
 * Validation against IG profiles.
@@ -244,7 +269,8 @@ The value shares are dominated by the 73 dependency pins, which RO-Crate types (
 **Interpretation.**
 * The opacity found in §1 is largely a property of FHIR R4 and the IG, not of describing ML runs in general.
 * The two are complementary. RO-Crate types *how a run was done*. FHIR labels *what is AI-generated* within health data infrastructure, and makes it findable.
-* **A concrete proposal:** attach the execution record to the FHIR DocumentReference as a **Process Run Crate** (`application/ld+json`, profile `https://w3id.org/ro/wfrun/process/0.6`) instead of project-specific JSON. FHIR would still see an attachment, but its content would follow a published standard with a validator. This addresses G-05, G-07 and G-13 without new FHIR extensions.
+* **A concrete proposal (untested):** attach the execution record to the FHIR DocumentReference as a **Process Run Crate** (`application/ld+json`, profile `https://w3id.org/ro/wfrun/process/0.6`) instead of project-specific JSON. FHIR would still see an attachment, but its content would follow a published standard with a validator. This helps G-05 and G-13 without new FHIR extensions. It does **not** solve G-07: RO-Crate has no terms for tokenisation either, only name/value pairs.
+* **Limits:** one lineage; the simplest of the three Workflow Run profiles; the 23 fields come from this project's own spec; and both mappings and the classifier are this project's work. An independent second mapping would be needed for a publishable comparison.
 
 ## 4. Semantic adequacy: institutional responsibility, access restrictions and authorisation (G-12)
 

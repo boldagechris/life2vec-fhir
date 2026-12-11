@@ -3,6 +3,7 @@
   python -m evaluation completeness      -> var/evaluation/completeness.json
   python -m evaluation interoperability  -> var/evaluation/interoperability.json (runs the HL7 validator, needs HAPI)
   python -m evaluation governance        -> var/evaluation/governance.json (gap G-12 experiment; validator + HAPI $validate)
+  python -m evaluation ig                -> var/evaluation/ig.json (the IG's narrative SHALL/SHOULD/MAY, per export)
   python -m evaluation rocrate           -> var/evaluation/rocrate.json (same lineage as a Process Run Crate; completeness side by side)
   python -m evaluation reproducibility   -> var/evaluation/reproducibility.json (two full pipeline replicates)
   python -m evaluation all
@@ -66,14 +67,14 @@ def compact(name: str, report: dict) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="python -m evaluation")
-    parser.add_argument("command", choices=["completeness", "interoperability", "governance", "rocrate", "reproducibility", "all"])
+    parser.add_argument("command", choices=["completeness", "interoperability", "governance", "ig", "rocrate", "reproducibility", "all"])
     parser.add_argument("--var", type=Path, default=Path("var"))
     parser.add_argument("--results", type=Path, help="also write compact copies here (e.g. docs/results)")
     parser.add_argument("--n-persons", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--inference-run", help="rocrate: lineage to export (default: the latest inference)")
     args = parser.parse_args()
-    names = ["completeness", "interoperability", "governance", "rocrate", "reproducibility"] if args.command == "all" else [args.command]
+    names = ["completeness", "interoperability", "governance", "ig", "rocrate", "reproducibility"] if args.command == "all" else [args.command]
     out_dir = args.var / "evaluation"
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -107,6 +108,26 @@ def main() -> None:
                       f"{nav['security_search']['found_by_security_search']}/{nav['security_search']['ai_outputs_in_export']}")
             else:
                 print(report["server"]["note"])
+        elif name == "ig":
+            from adapters.fhir.bundle import collection
+
+            from .ig_requirements import check
+
+            store = ManifestStore(args.var / "manifests")
+            report = {"ig": "hl7.fhir.uv.aitransparency#1.0.0",
+                      "page": "https://hl7.org/fhir/uv/aitransparency/en/requirements.html", "exports": {}}
+            # Every exported lineage, built with the current code (registry and, when present, Synthea)
+            for schema, prefix in (("synthetic-registry/1", "synthetic-registry"), ("synthea-clinical/1", "synthea")):
+                runs = [m for m in store.find(kind="inference") if m.dataset.dataset_id.startswith(prefix)]
+                if not runs:
+                    continue
+                built = build(resolve(store, runs[-1].run_id), store)
+                rows = check(collection(built.resources, runs[-1].run_id), built.roles)
+                report["exports"][schema] = {"inference_run": runs[-1].run_id, "resources": len(built.resources),
+                                             "checks": rows, "failed": [r["id"] for r in rows if r["result"] is False]}
+                print(f"{schema}: {sum(r['result'] is True for r in rows)} passed, "
+                      f"{len(report['exports'][schema]['failed'])} failed, "
+                      f"{sum(r['result'] is None for r in rows)} informational / by inspection")
         elif name == "rocrate":
             from .rocrate import compare, export, validate
 

@@ -176,10 +176,22 @@ Phase 6 evaluation (`make evaluation`, 2026-12-11, on the `make demo` lineage):
 * L2 rules adapted: AI components fitted within a run need no model card; informant-only outputs need no inference manifest on their trace.
 * G-29 (the `reason` search parameter does not exist) and G-30 (no way to state "no human review") added.
 
+IG narrative recheck (`python -m evaluation ig`, `docs/evaluation.md` §0b):
+* Every normative statement of the IG's requirements page is an automated check or an inspection item.
+* Registry and Synthea exports: 9/9 automated checks pass, 0 fail.
+* Added AI-Device `contact`, and `identifier` and `modelNumber` on the component Devices.
+* New gap G-32: Must Support is never defined by the IG, and some AI-Device MS elements are medical-device semantics.
+
 Comparison with Workflow Run RO-Crate (`python -m evaluation rocrate`, `docs/evaluation.md` §3b):
 * The same registry lineage exported as a Process Run Crate 0.6. roc-validator 0.14.0 (pinned dev dependency): valid at REQUIRED level; 5 RECOMMENDED items unmet, including a validator quirk on microsecond timestamps.
-* Structured fields: FHIR 4 of 23, RO-Crate 10–11. Values attachment-only: FHIR 89–90%, RO-Crate 10–12%.
-* Of the differing fields, 9 are attributed to the standard, 3 to this project's FHIR mapping and 1 is mixed; none is unexplained (tested).
+* Structured fields: FHIR 4 of 23, RO-Crate 10–11. Values attachment-only: FHIR 90–91%, RO-Crate 9–10%.
+* Of the differing fields:
+  * 4 are robustly due to FHIR R4: run identifier, two checksums, dataset version;
+  * 5 are standard limits that FHIR extensions could narrow to convention level;
+  * 3 are this project's FHIR mapping;
+  * 1 is mixed.
+
+  None is unexplained (tested). Two matching rules were added after seeing the first results.
 
 Phase 7 (Synthea, 226 patients, 2026-12-11):
 * Dataset in about 30 s.
@@ -265,7 +277,7 @@ Phase 6 follow-ups (findings, not implemented):
 | B-3 | The Docker daemon is not running | Phases 2–3 | **Resolved:** Docker Desktop (already installed) started. Engine 29.9.2, arm64, 10 CPUs, 7.7 GiB for containers. `hello-world` ran. |
 
 ## Test results
-`uv run pytest -q`, 2026-12-11, Phase 7 steps 1–3 and the RO-Crate comparison (HAPI running): **137 passed**, 0 failed, 0 skipped, in about 5 min.
+`uv run pytest -q`, 2026-12-11, Phase 7 steps 1–3 the RO-Crate comparison and the IG recheck (HAPI running): **139 passed**, 0 failed, 0 skipped, in about 7.5 min.
 
 - `tests/test_synthea.py` (8, Docker; tiny Synthea cohort):
   * deterministic conversion;

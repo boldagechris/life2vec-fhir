@@ -116,6 +116,13 @@ def model_card(key: str, markdown: str, version: str) -> dict:
     return d
 
 
+# Device.contact: "contact details for an organization or a particular human that is responsible for the
+# device ... used for troubleshooting". Device.url ("network address on which the device may be contacted
+# directly"), Device.safety (safety characteristics of a medical device) and Device.owner (an Organization)
+# are Must Support in AI-Device but do not apply to these models, so they stay empty (gap G-32).
+SUPPORT_CONTACT = [{"system": "url", "value": "https://github.com/boldagechris/life2vec-fhir/issues"}]
+
+
 def ai_device(model_info: dict, card: dict, *, developer: str, deterministic: bool, upstream_commit: str,
               non_health_inputs: bool = True) -> dict:
     """Keyed by the checkpoint hash: one Device per distinct model, whichever run produced it. Facts
@@ -151,6 +158,7 @@ def ai_device(model_info: dict, card: dict, *, developer: str, deterministic: bo
         "deviceName": [{"name": model_info["name"], "type": "model-name"},
                        {"name": model_info["version"], "type": "other"}],
         "modelNumber": "life2vec-light TransformerEncoder (Performer, MLM+SOP)",
+        "contact": SUPPORT_CONTACT,
         "type": {"coding": [dict(t.AI_ROLE)]},
         "version": versions,
         "property": [{"type": {"text": k}, "valueQuantity": [{"value": hp[k]}]}
@@ -161,7 +169,7 @@ def ai_device(model_info: dict, card: dict, *, developer: str, deterministic: bo
 
 
 def ai_component_device(key: str, name: str, version: str, description: str, kinds: list[tuple[str, str]],
-                        developer: str) -> dict:
+                        developer: str, model_number: str) -> dict:
     """AI-Device for learned components fitted within a run (clustering, outcome probes). The IG
     counts "any computer-based logic that touches health data in a way that might impact the
     confidence in the data" as AI. No model card: the fitted parameters live in the run's manifest."""
@@ -170,11 +178,14 @@ def ai_component_device(key: str, name: str, version: str, description: str, kin
     d["extension"] = [{"url": t.EXT_AI_KIND, "valueCodeableConcept": {"coding": [t.ai_kind(c)], "text": txt}}
                       for c, txt in kinds]
     d.update({
+        "identifier": [{"system": t.SYS_MODEL_VERSION, "value": f"{key}-{version}"}],
         "status": "active",
         "manufacturer": developer,
         "deviceName": [{"name": name, "type": "model-name"}],
+        "modelNumber": model_number,
         "type": {"coding": [dict(t.AI_ROLE)]},
         "version": [{"value": version}],
+        "contact": SUPPORT_CONTACT,
     })
     return d
 
