@@ -5,7 +5,7 @@ An open-source research prototype that integrates [life2vec-light](https://githu
 > **Synthetic data only.** This project never uses real registry data, CPR numbers, patient records or the restricted life2vec weights. Models trained here **do not** reproduce the performance or knowledge of the published Danish life2vec model.
 
 ## Status
-Phases 0–5 are complete: investigation, model execution, transparency (manifests, FHIR, validation), persistence (HAPI FHIR + PostgreSQL), the exploratory hypothesis engine, and the REST API with its research interface. `make demo` runs the whole workflow in about a minute, and `make api` serves the interface at http://127.0.0.1:8000/ui/. See [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md).
+Phases 0–6 are complete: investigation, model execution, transparency (manifests, FHIR, validation), persistence (HAPI FHIR + PostgreSQL), the exploratory hypothesis engine, the REST API with its research interface, and the scientific evaluation. `make demo` runs the whole workflow in about a minute, `make api` serves the interface at http://127.0.0.1:8000/ui/, and `make evaluation` reproduces the Phase 6 results ([`docs/evaluation.md`](docs/evaluation.md)). See [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md).
 
 ## Quick start
 Requires `uv`, git and Docker (for the HL7 validator).
@@ -24,6 +24,8 @@ make up         # HAPI FHIR 9.0.0 + PostgreSQL on 127.0.0.1:8090, seeds THO term
 make publish    # transaction to HAPI (refused unless the bundle passed validation)
 make fetch      # read back from HAPI and re-check L2
 make api        # REST API + research UI on http://127.0.0.1:8000 (docs at /docs, UI at /ui/)
+make evaluation # Phase 6: provenance completeness, interoperability, G-12 experiment, reproducibility (two replicates)
+make examples   # refresh the committed example bundles and results from the latest demo
 make test       # full test suite (validator tests need Docker; HAPI tests need `make up`)
 ```
 
@@ -32,9 +34,10 @@ make test       # full test suite (validator tests need Docker; HAPI tests need 
 - [Architecture](docs/architecture.md)
 - [FHIR mapping](docs/fhir-mapping.md)
 - [Implementation plan](docs/implementation-plan.md)
-- [FHIR gap analysis](docs/fhir-gap-analysis.md) (G-14 to G-21 observed; completed in Phase 6)
+- [FHIR gap analysis](docs/fhir-gap-analysis.md) (G-01 to G-28, with Phase 6 verdicts)
+- [Scientific evaluation](docs/evaluation.md) (completeness, reproducibility, interoperability, governance, answers to RQ1–RQ5)
 - [Hypothesis engine and demo results](docs/hypothesis-engine.md)
-- [Security assumptions](docs/security.md)
+- [Security assumptions and Statistics Denmark deployment requirements](docs/security.md)
 - [Experimental profiles](docs/experimental-profiles.md) (mandatory Must Support AIAST label; **not** HL7)
 
 ## Attribution

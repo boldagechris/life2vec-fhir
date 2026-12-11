@@ -286,7 +286,9 @@ def train(prepared: Prepared, out_root: Path = Path("var/models")) -> tuple[Path
     shutil.copy(vocab_tsv, out / "vocab.tsv")
     (out / "pipeline_config.json").write_text(cfg.model_dump_json(indent=2))
     checksum = sha256_file(out / "model.pt")
-    model_info = {"name": MODEL_NAME, "version": f"{MODEL_NAME}-{run_id[:8]}", "checkpoint": "model.pt",
+    # Version from content, not from the run: the Device id is keyed by the checkpoint hash, so a
+    # rerun that reproduces the same bytes is the same model and must not get a second version
+    model_info = {"name": MODEL_NAME, "version": f"{MODEL_NAME}-{checksum[:8]}", "checkpoint": "model.pt",
                   "checkpoint_sha256": checksum, "architecture": "life2vec-light TransformerEncoder "
                   "(Performer attention, ReZero, MLM + SOP heads)", "hparams": hparams,
                   "n_parameters": sum(p.numel() for p in model.parameters())}

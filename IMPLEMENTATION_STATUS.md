@@ -1,6 +1,6 @@
 # Implementation status
 
-Last updated: 2026-12-11 (end of Phase 5)
+Last updated: 2026-12-11 (end of Phase 6)
 
 ## Completed work
 - **Phase 0: Technical investigation**
@@ -93,6 +93,17 @@ Last updated: 2026-12-11 (end of Phase 5)
   - `make ui`, `make api`. `make setup` installs frontend dependencies.
   - Fix: the engine had written infinite risk ratios as `Infinity` (invalid JSON). Output is now strict JSON (non-finite → null), with a test.
 
+- **Phase 6: Scientific evaluation** (results: `docs/evaluation.md`; raw: `docs/results/evaluation-*.json`)
+  - `evaluation/`, run with `make evaluation` (also `python -m evaluation {completeness|interoperability|governance|reproducibility|all}`):
+    - `completeness.py`: for each AI output, the producing run's spec §7 values are looked up in the resources reachable through FHIR references. Each value is classified as structured, convention, free-text, attachment or absent. Spec §9 chain reachability is checked as well.
+    - `reproducibility.py`: two full pipeline replicates from empty workspaces, compared by file hash, manifest field and FHIR resource.
+    - `interoperability.py`: L1 validator on the export and on the HAPI copy, round-trip comparison, and standard searches (`Provenance?target=`, `_security`, `Device?identifier=`).
+    - `governance.py`: gap G-12 experiment. Variants for responsibility, access restriction, label basis and authorisation are validated by the HL7 validator and HAPI `$validate` against a control. It also includes a small-cell output-control screen.
+  - **Defect fixed:** the model version was derived from the training run id, while the Device id came from the checkpoint hash. Identical retrainings gave one Device two versions. The version is now `{name}-{checkpoint_sha256[:8]}` (AD-36).
+  - Gap analysis completed: G-12 investigated, G-26–G-28 added, a verdict for every gap, and Q6 and Q7 resolved.
+  - `docs/security.md`: Statistics Denmark deployment requirements, with sources, marked for confirmation with DST.
+  - `make examples` refreshes the committed example bundles and results from the latest demo. They were regenerated for the new model version: only `model_version` and run ids changed.
+
 ## Demonstration results (actually executed, 2026-12-11, Apple M4, CPU)
 Dataset `synthetic-registry-n1000-s42`, checksum `e288529a…`. Config `configs/demo.json`.
 
@@ -131,8 +142,18 @@ Phase 3 demo, from empty Docker volumes (`docker compose down -v && make up`):
 * `make publish`: 18 resources stored (201 Created, 200 on republish).
 * `make fetch`: server copy passes L2 (0 violations).
 
+Phase 6 evaluation (`make evaluation`, 2026-12-11, on the `make demo` lineage):
+* **Completeness:** 17/17 AI outputs reach every spec §9 step through FHIR references, on the export and on the HAPI copy. Of the 23 spec §7 fields, 4 reach FHIR in elements with HL7-defined meaning, and 4–5 in elements given meaning by project convention. 1 is in free text only, and 12–14 are only inside attached manifests. By value: 88–89 % attachment only.
+* **Reproducibility:** two replicates (34–37 s each) gave identical dataset, vocabulary, checkpoint (`5aa23fb5…`), embeddings (`f06fac1e…`), metrics and evidence. `hypotheses.json` differs only in `analysis_run_id`. FHIR: 35 of 47 ids are run-scoped by design. 7 content-keyed resources carry run facts and would be overwritten on republish (G-26).
+* **Interoperability:**
+  * L1 0 errors and 143 warnings on both the export and the HAPI copy.
+  * Round trip 47/47 identical.
+  * `Provenance?target=` 17/17, `_security` 17/17, and checkpoint-identifier lookup exact.
+  * HAPI `$validate` rejects the stored, unmodified AI-Provenance that its own request validation accepted on write (G-27).
+* **G-12:** sponsor, onBehalfOf + policy, R + RESCOMPT + NOREUSE + NORDSCLCD labels, DS4P label-basis extensions, and a Contract entity all validate, with no new issues against the control. The semantic gaps are listed in G-12. No code exists for non-consent GDPR legal bases (G-28).
+
 ## Remaining work
-Phase 6 (`docs/implementation-plan.md`): scientific evaluation. Provenance completeness, reproducibility, interoperability and semantic adequacy; completing the gap analysis; Statistics Denmark deployment requirements.
+All six phases are implemented. Open items:
 
 Phase 5 items still open:
 * **The UI has not been checked visually in a browser.** Claude-in-Chrome browser tools were not enabled this session. Verified so far: strict TypeScript, a production build, `/ui/` serving, and every API call the UI makes (`tests/test_api.py`).
@@ -140,7 +161,13 @@ Phase 5 items still open:
 
 Phase 2/3 items still open:
 * The FHIR export step is not itself recorded as a run. The transparency layer's own code version is not captured in the resources it produces.
-* The REST API (Phase 5) will delegate FHIR reads and searches to HAPI through `adapters/fhir/server.py`.
+* Done in Phase 5: the REST API delegates FHIR reads and searches to HAPI.
+
+Phase 6 follow-ups (findings, not implemented):
+* G-26: version-specific `Provenance.target` references, or no run facts on content-keyed resources.
+* G-27: understand why HAPI `$validate` does not resolve the AIagent discriminator.
+* Output control (DST): the screen covers count components only. Derived statistics on small groups are not screened.
+* Reproducibility was verified on one platform only.
 
 ## Architectural decisions
 | ID | Decision | Rationale |
@@ -180,6 +207,8 @@ Phase 2/3 items still open:
 | AD-33 | The API serves the built UI under `/ui`; API paths stay at the root, as spec §11 lists them | One local process; no path conflicts |
 | AD-34 | The provenance graph is drawn as plain SVG, not with a graph library | No extra dependency (cytoscape has no bundled types). Columns by derivation depth make the lineage readable. |
 | AD-35 | Inspector validation refers to the exported (pre-publication) bundle and says so. The resource itself is read from HAPI. | L1 is run on exports, never on the stored copy, so the UI must not imply otherwise |
+| AD-36 | The model version is `{model_name}-{checkpoint_sha256[:8]}` | Same id and same version for the same bytes. Previously keyed by training run id (found by the Phase 6 reproducibility run). |
+| AD-37 | G-12 is evaluated with clearly marked placeholders (organisation, authorisation, legal-basis code), never real bodies or approvals. R4 `Consent` is not used for registry research. | Do not fabricate institutions or authorisations. `Consent` is defined as a healthcare consumer's choices. |
 
 ## Technical blockers
 | ID | Blocker | Needed for | Status |
@@ -189,7 +218,20 @@ Phase 2/3 items still open:
 | B-3 | The Docker daemon is not running | Phases 2–3 | **Resolved:** Docker Desktop (already installed) started. Engine 29.9.2, arm64, 10 CPUs, 7.7 GiB for containers. `hello-world` ran. |
 
 ## Test results
-`uv run pytest -q`, 2026-12-11 (HAPI running): **112 passed**, 0 failed, 0 skipped, in about 84 s.
+`uv run pytest -q`, 2026-12-11, end of Phase 6 (HAPI running): **121 passed**, 0 failed, 0 skipped, in about 118 s.
+
+- `tests/test_evaluation.py` (9, one of them Docker):
+  - the model version is derived from the checkpoint;
+  - every AI output traces back through the full §9 chain, with no §7 value absent;
+  - completeness detects a broken chain, including the redundant path through the model card;
+  - conservative matching: short values need a matching key, and codes never match;
+  - the round-trip comparison ignores server meta and label order but catches real changes;
+  - two identical workspaces compare as identical;
+  - the G-12 variants use placeholders and base elements only;
+  - the small-cell screen flags a count below 3;
+  - with the validator, no G-12 variant introduces an L1 error.
+
+Earlier phases (unchanged, 112):
 
 - `tests/test_api.py` (18):
   - health, model/dataset/run/hypothesis/output registries, and 404s for every id route;
@@ -261,12 +303,12 @@ Every case HAPI accepts is still caught by L2 (asserted in the test).
 ## Unverified assumptions
 - U8: upstream behaviour with negative abspos. Avoided by design (all events fall on or after the reference date) and not tested.
 - Determinism has only been verified on macOS arm64, CPU, with these exact package versions. It is **not** claimed across platforms or BLAS builds. `Deterministic-AI` will be used as the AIKind code, with that caveat in the model card.
-- Q6–Q7 in `docs/implementation-plan.md`. Q5 was resolved in Phase 3. Resolved so far:
+- All of Q1–Q7 in `docs/implementation-plan.md` are resolved (Q5 in Phase 3, Q6 and Q7 in Phase 6):
   - Q1: the upstream pipeline runs under its pins, with workarounds U10, U13 and U21.
   - Q2: inference is bit-identical.
   - Q3: plain dicts.
   - Q4: yes. The validator resolves the `AIagent` profile discriminator inside a collection Bundle.
 - The validator's package download (packages.fhir.org) is not verified against our pinned package SHA-256. Our own copy of the IG tgz was verified in Phase 0.
 - How the original life2vec pooled person embeddings has not been checked. Our CLS and mean pooling are documented as our own extension.
-- Whether HTEST is the right label for synthetic non-health data (G-02).
+- HTEST for synthetic non-health data: resolved in Phase 6 (Q6). It is the only test-data code; partial fit (G-02).
 - With 1,000 persons, the post-threshold SYN_D07 outcome is rare (a few percent). Phase 4 will report achievable power honestly and may use a larger N.

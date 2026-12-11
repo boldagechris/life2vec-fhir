@@ -1,0 +1,311 @@
+{
+  "method": "Each replicate runs the same CLIs as ``make demo`` (data -> train -> evaluate -> embed -> hypotheses -> export) as subprocesses, because the upstream code changes the working directory. The comparison is by SHA-256 for files, field by field for manifests, and resource by resource for the FHIR export, so every difference is listed rather than summarised away. ",
+  "settings": {
+    "n_persons": 1000,
+    "seed": 42,
+    "config": "configs/demo.json"
+  },
+  "replicates": [
+    {
+      "var": "var/evaluation/reproducibility/replicate-a",
+      "seconds": 36.6,
+      "runs": {
+        "data-generation": [
+          "74768160-e852-456d-b2b5-31a7ef999a5e"
+        ],
+        "preprocessing": [
+          "773494a0-8c18-5f68-9606-78536fd2731b"
+        ],
+        "training": [
+          "cf258dd0-3fb5-4704-993d-6262a3b0e302"
+        ],
+        "evaluation": [
+          "2b8ff74d-e365-4174-ae1d-e7b6145c2139"
+        ],
+        "inference": [
+          "aa59248c-98d1-4ace-926a-8905e94746ce"
+        ],
+        "analysis": [
+          "adff78de-0da0-442c-abf0-691e42b5979c"
+        ]
+      }
+    },
+    {
+      "var": "var/evaluation/reproducibility/replicate-b",
+      "seconds": 33.9,
+      "runs": {
+        "data-generation": [
+          "443d58de-6eb6-4530-b091-5abc6c7d2e37"
+        ],
+        "preprocessing": [
+          "773494a0-8c18-5f68-9606-78536fd2731b"
+        ],
+        "training": [
+          "67ea3d8f-2da4-4628-88d3-158f667c87e0"
+        ],
+        "evaluation": [
+          "639a5e82-1ee9-496f-9021-37bb3ebfcdfd"
+        ],
+        "inference": [
+          "210136c7-4fde-4739-8107-961618386232"
+        ],
+        "analysis": [
+          "21c11fed-a070-4457-9bab-4c6b353bdf2c"
+        ]
+      }
+    }
+  ],
+  "artefacts": {
+    "data-generation:dataset": {
+      "a": "e288529a3042abb2c2b05472917b27ccd0999694e37401969f2697acb3427843",
+      "b": "e288529a3042abb2c2b05472917b27ccd0999694e37401969f2697acb3427843",
+      "identical": true
+    },
+    "data-generation:education.csv": {
+      "a": "0e8a827b26d5da06ccddf86e24b8d6b71284554615dda1d6e0cd9f8c0d8abe4e",
+      "b": "0e8a827b26d5da06ccddf86e24b8d6b71284554615dda1d6e0cd9f8c0d8abe4e",
+      "identical": true
+    },
+    "data-generation:health.csv": {
+      "a": "65e125180aa64727b35bbf1df769c8a27e629e3234967653fa19aecf79acb223",
+      "b": "65e125180aa64727b35bbf1df769c8a27e629e3234967653fa19aecf79acb223",
+      "identical": true
+    },
+    "data-generation:income.csv": {
+      "a": "26d34b6c4a801005db620ff3406048003ac7d0a0e530d02eb882ebc4049128a5",
+      "b": "26d34b6c4a801005db620ff3406048003ac7d0a0e530d02eb882ebc4049128a5",
+      "identical": true
+    },
+    "data-generation:labour.csv": {
+      "a": "c0821bf42ff4836d1ffa4f1d2bfc4bdefe9433bc6afe3e191edee53c4d9ee5e4",
+      "b": "c0821bf42ff4836d1ffa4f1d2bfc4bdefe9433bc6afe3e191edee53c4d9ee5e4",
+      "identical": true
+    },
+    "data-generation:persons.csv": {
+      "a": "2aa5577839c918493a49d4ede0ed03e14e5b21b01b82a148da128e53b36996e7",
+      "b": "2aa5577839c918493a49d4ede0ed03e14e5b21b01b82a148da128e53b36996e7",
+      "identical": true
+    },
+    "data-generation:residence.csv": {
+      "a": "8ef8863aeb88c895eaa2f94321663f0f4a8888938c4ea79d8d1d9d5112931ec1",
+      "b": "8ef8863aeb88c895eaa2f94321663f0f4a8888938c4ea79d8d1d9d5112931ec1",
+      "identical": true
+    },
+    "preprocessing:vocab.tsv": {
+      "a": "582ea13ed2d194f7d237c6f277dbbe8f9621f8a5d7e22f7ad0971e00b5b1982e",
+      "b": "582ea13ed2d194f7d237c6f277dbbe8f9621f8a5d7e22f7ad0971e00b5b1982e",
+      "identical": true
+    },
+    "training:model.pt": {
+      "a": "5aa23fb5d0a32bc2a96722dfdee8aeb738c6e7ac63e5f1a1f5fdf17c02dc4670",
+      "b": "5aa23fb5d0a32bc2a96722dfdee8aeb738c6e7ac63e5f1a1f5fdf17c02dc4670",
+      "identical": true
+    },
+    "training:vocab.tsv": {
+      "a": "582ea13ed2d194f7d237c6f277dbbe8f9621f8a5d7e22f7ad0971e00b5b1982e",
+      "b": "582ea13ed2d194f7d237c6f277dbbe8f9621f8a5d7e22f7ad0971e00b5b1982e",
+      "identical": true
+    },
+    "inference:embeddings.npz": {
+      "a": "f06fac1e80f9f228c91f9dc7bb3a8d5d8d19f5a16333f79081fc115bd37dae1f",
+      "b": "f06fac1e80f9f228c91f9dc7bb3a8d5d8d19f5a16333f79081fc115bd37dae1f",
+      "identical": true
+    },
+    "analysis:evidence.json": {
+      "a": "bfc6c45545ad16ea8b8cc3ce5ea5a4ba17800d18a7bed7f0c53e165b62fe5ddb",
+      "b": "bfc6c45545ad16ea8b8cc3ce5ea5a4ba17800d18a7bed7f0c53e165b62fe5ddb",
+      "identical": true
+    },
+    "analysis:hypotheses.json": {
+      "a": "288aad2cf0e82f71c6af78a0226c1697a0f7892042cae93aaf9fbff4d72dba05",
+      "b": "ec3c05a74dc680934424d9b992c1a18c4e1d3798c3e7cac20a41a0c173045f17",
+      "identical": false
+    },
+    "training:model.pt (re-hashed on disk)": {
+      "a": "5aa23fb5d0a32bc2a96722dfdee8aeb738c6e7ac63e5f1a1f5fdf17c02dc4670",
+      "b": "5aa23fb5d0a32bc2a96722dfdee8aeb738c6e7ac63e5f1a1f5fdf17c02dc4670",
+      "identical": true,
+      "matches_manifest": true
+    },
+    "inference:embeddings.npz (re-hashed on disk)": {
+      "a": "f06fac1e80f9f228c91f9dc7bb3a8d5d8d19f5a16333f79081fc115bd37dae1f",
+      "b": "f06fac1e80f9f228c91f9dc7bb3a8d5d8d19f5a16333f79081fc115bd37dae1f",
+      "identical": true,
+      "matches_manifest": true
+    },
+    "analysis:hypotheses.json (re-hashed on disk)": {
+      "a": "288aad2cf0e82f71c6af78a0226c1697a0f7892042cae93aaf9fbff4d72dba05",
+      "b": "ec3c05a74dc680934424d9b992c1a18c4e1d3798c3e7cac20a41a0c173045f17",
+      "identical": false,
+      "matches_manifest": true
+    },
+    "analysis:evidence.json (re-hashed on disk)": {
+      "a": "bfc6c45545ad16ea8b8cc3ce5ea5a4ba17800d18a7bed7f0c53e165b62fe5ddb",
+      "b": "bfc6c45545ad16ea8b8cc3ce5ea5a4ba17800d18a7bed7f0c53e165b62fe5ddb",
+      "identical": true,
+      "matches_manifest": true
+    }
+  },
+  "metrics": {
+    "evaluation": {
+      "identical": true
+    },
+    "analysis": {
+      "identical": true
+    }
+  },
+  "manifests": {
+    "data-generation": {
+      "run_id_identical": false,
+      "differing_fields": [
+        "ended_at",
+        "outputs.dataset_dir",
+        "run_id",
+        "started_at"
+      ]
+    },
+    "preprocessing": {
+      "run_id_identical": true,
+      "differing_fields": [
+        "ended_at",
+        "outputs.workdir",
+        "started_at"
+      ]
+    },
+    "training": {
+      "run_id_identical": false,
+      "differing_fields": [
+        "ended_at",
+        "metrics.train_seconds",
+        "outputs.model_dir",
+        "run_id",
+        "started_at"
+      ]
+    },
+    "evaluation": {
+      "run_id_identical": false,
+      "differing_fields": [
+        "ended_at",
+        "run_id",
+        "started_at"
+      ]
+    },
+    "inference": {
+      "run_id_identical": false,
+      "differing_fields": [
+        "ended_at",
+        "outputs.output_dir",
+        "run_id",
+        "started_at"
+      ]
+    },
+    "analysis": {
+      "run_id_identical": false,
+      "differing_fields": [
+        "ended_at",
+        "inputs.inference_run_id",
+        "output_checksums.hypotheses.json",
+        "outputs.output_dir",
+        "run_id",
+        "started_at"
+      ]
+    }
+  },
+  "fhir_export": {
+    "resources_a": 47,
+    "resources_b": 47,
+    "same_ids": 12,
+    "only_in_a": [
+      "DocumentReference/l2vf-162e3b14-d4e3-59e2-8f67-553520e036e8",
+      "DocumentReference/l2vf-2ca7f1e1-8e83-5db8-86ee-877e08a6d10d",
+      "DocumentReference/l2vf-502b7530-bf9e-59f2-8a7d-df6f72972bdf",
+      "DocumentReference/l2vf-6f73c37f-b0d0-55e7-b9da-11863e7825ac",
+      "DocumentReference/l2vf-87189fa5-bf14-50c0-b5d7-27dda8eca4cb",
+      "Observation/l2vf-148b8775-261c-5965-8a9d-fa90b949582b",
+      "Observation/l2vf-152e0cb8-a424-50ec-80f0-a2ad4b2fa49b",
+      "Observation/l2vf-2606169f-6933-55c0-aa63-ef62313f930d",
+      "Observation/l2vf-26a39376-2f86-52b4-b950-f5594435e26a",
+      "Observation/l2vf-36cf20d3-0983-5726-9131-ab1d8773cd65",
+      "Observation/l2vf-4a9c0e31-d677-5bdc-86c0-441d327103da",
+      "Observation/l2vf-55bca3d6-b150-528a-8f64-af90cc516a1e",
+      "Observation/l2vf-586415ac-bf18-5cbc-a7f6-97810e99729f",
+      "Observation/l2vf-63ea5335-0785-5eb1-b170-cd808215df81",
+      "Observation/l2vf-6763881d-509b-502c-becc-13b01c957a4b",
+      "Observation/l2vf-6da8739c-d732-50b0-b7d8-1aceb48c89e0",
+      "Observation/l2vf-74f3cfdf-1294-5152-9874-382b43168b72",
+      "Observation/l2vf-84a8bfcc-f1ec-58f2-bf8c-737cbc31159b",
+      "Observation/l2vf-97589386-60e4-5c4c-b8fb-5e38c6bb319a",
+      "Observation/l2vf-a18f9b54-9a93-5e18-855e-aa6d81713572",
+      "Observation/l2vf-a596e162-89c2-5024-a79f-e687e5957f69",
+      "Observation/l2vf-b0523633-40d3-52b2-b030-923dd7989cad",
+      "Observation/l2vf-bcf17928-8a47-5fc8-a949-3269e451c47f",
+      "Observation/l2vf-cd757980-53b4-56fb-ac82-94b782fb8709",
+      "Observation/l2vf-d4101a91-73b9-5214-8fa5-81fca6d57c7c",
+      "Observation/l2vf-d4eb44b8-bb33-581b-b69e-6eb12a0102fb",
+      "Observation/l2vf-d5a6df00-c8c7-5b2c-b06e-15bd0e653faa",
+      "Observation/l2vf-e2a20906-f1a9-5dc8-bd68-8ebb59b4b87b",
+      "Observation/l2vf-edb81e5a-9c74-583d-89d0-ada72e15bbe2",
+      "Provenance/l2vf-0f043bd9-6004-518d-bacb-e501b74398bd",
+      "Provenance/l2vf-2bbce755-5c40-543a-8d6a-c53e903197e4",
+      "Provenance/l2vf-46c50c36-6297-5a3f-b489-50573c799672",
+      "Provenance/l2vf-79cba051-b681-53d7-ad97-e41d8711a782",
+      "Provenance/l2vf-7a898fc2-56e9-5bee-ae62-eb6ef9dce4c9",
+      "RiskAssessment/l2vf-781f1183-b1a7-520f-b26a-85addc11ff20"
+    ],
+    "only_in_b": [
+      "DocumentReference/l2vf-136fa059-d712-54b8-8099-dfc9b868f91e",
+      "DocumentReference/l2vf-15ad5fd0-eac1-5a6b-b54e-406f9194f291",
+      "DocumentReference/l2vf-540038e5-ee12-55b9-b781-a7d3f05f6b17",
+      "DocumentReference/l2vf-953d3d51-c2ee-51f4-b294-33bb121335a2",
+      "DocumentReference/l2vf-dba58d1d-18c7-5caf-b506-6cf8bdf3731d",
+      "Observation/l2vf-0293d509-2636-5173-8284-22cd6c0f603d",
+      "Observation/l2vf-1380fe00-6a87-5053-8b12-944279093301",
+      "Observation/l2vf-15553890-2563-5847-b441-ac8df618978b",
+      "Observation/l2vf-2f09f9dd-52f2-510a-adbb-7395963ac6ca",
+      "Observation/l2vf-3239fd36-401b-57ff-a8d8-d7ccd8ed5ec1",
+      "Observation/l2vf-46a64302-9ee9-5a25-9637-8994ea598bf6",
+      "Observation/l2vf-47c35baa-b4dd-57f5-83bd-3d26463f9c96",
+      "Observation/l2vf-4d6d36b2-5ce1-517e-8dd3-34c9fd8b0253",
+      "Observation/l2vf-4eaa9bb9-6bed-5143-a252-94e50739fc0b",
+      "Observation/l2vf-648b8d63-071f-5c7b-bae3-7e375642ed2f",
+      "Observation/l2vf-6e8533f6-2f1e-5ca7-912e-48695278d2be",
+      "Observation/l2vf-768ec759-8367-5bd7-9dc0-759040225b14",
+      "Observation/l2vf-7f9d3c3a-82a3-5b76-b634-38971d121b12",
+      "Observation/l2vf-8a948a16-150d-5b89-bc46-2ec7aa65393d",
+      "Observation/l2vf-99aac171-3227-5837-bd32-267814b75b59",
+      "Observation/l2vf-9f83f062-ae9c-54b4-ac36-803538dd77e2",
+      "Observation/l2vf-ad05e890-561c-53b2-ab93-5a7d755659c3",
+      "Observation/l2vf-b582649d-ea76-5f61-b5d3-b8c049765f8f",
+      "Observation/l2vf-b6e59f63-d8de-53c7-802d-65fdb8a48ee4",
+      "Observation/l2vf-c13222ac-e8d1-5ee9-8f4f-a8f990282a79",
+      "Observation/l2vf-c684d9a9-9513-56b5-a781-10b1e79e6907",
+      "Observation/l2vf-d5a17c9b-5fcd-5f0a-a56b-3488d61fa59a",
+      "Observation/l2vf-e1b486f6-7c4c-5fbc-980d-bc80f430f541",
+      "Observation/l2vf-eebafd79-50c4-5f0a-89b1-10df9db3e770",
+      "Provenance/l2vf-05b09b57-c27c-53e9-8485-4ae3a86c67d3",
+      "Provenance/l2vf-5331796e-b5f4-5bed-8783-f5da141ffb5d",
+      "Provenance/l2vf-645b6098-b2a6-5ffd-ac56-192b87d97c45",
+      "Provenance/l2vf-6be5c977-d5c1-54b0-82c9-d7829b44bce7",
+      "Provenance/l2vf-ad3f5076-3db4-5aba-a2b9-82c380e89b37",
+      "RiskAssessment/l2vf-07739542-aaca-5857-acb4-066c12714b8b"
+    ],
+    "identical_resources": 5,
+    "differing_resources": 7,
+    "differing_by_type": {
+      "Device": 1,
+      "DocumentReference": 5,
+      "Provenance": 1
+    },
+    "differing_paths": [
+      "content[].attachment.data",
+      "context.related[].reference",
+      "date",
+      "identifier[].value",
+      "manufactureDate",
+      "occurredPeriod.end",
+      "occurredPeriod.start",
+      "recorded"
+    ]
+  },
+  "all_artefacts_identical": false
+}

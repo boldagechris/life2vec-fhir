@@ -1,0 +1,206 @@
+# Phase 6: scientific evaluation
+
+Status: Phase 6, 2026-12-11. All numbers below come from `make evaluation` run on the `make demo` lineage (1,000 synthetic persons, seed 42). The raw results are in `docs/results/evaluation-*.json`. The code is in `evaluation/`, and its methods are tested in `tests/test_evaluation.py`.
+
+Everything here is about a **synthetic** dataset and a toy-scale model. The results describe what the FHIR representation and the tooling can and cannot carry. They say nothing about life2vec's scientific validity or about any real population.
+
+## 1. Provenance completeness
+
+**Question.** Starting from an AI output and following only FHIR references, how much of the producing run's execution manifest (spec §7) can a consumer reach, and in what form?
+
+**Method** (`evaluation/completeness.py`):
+* The ground truth is the manifest of the run that produced the output (inference for the embeddings, analysis for the other outputs). Each of the 23 spec §7 fields is flattened to its leaf values.
+* The resources reachable from the output through FHIR references are collected with `trace_back`, which follows FHIR edges only. Manifest-only edges are excluded.
+* Each value is looked up in those resources and classified by the best place it was found:
+
+| Level | Meaning |
+|---|---|
+| structured | The exact value is in a non-narrative element whose meaning HL7 defines (e.g. `Provenance.occurredPeriod.start`, `Device.deviceName.name`) |
+| convention | The exact value is in a structured element, but its meaning comes only from a project-local identifier system (`http://example.org/...`) or a free-text label (`Device.version.type.text`) |
+| free-text | Only in narrative, `description`, `note` and similar elements |
+| attachment | Only inside a base64 attachment (manifest JSON, model card) of a resource on the trace |
+| absent | Not reachable through FHIR |
+
+* Matching is conservative:
+  * Strings of at least 8 characters match by equality, or as a substring of free text.
+  * Shorter strings, numbers and booleans count only under the same key.
+  * Terminology codes are never matched.
+  * Two false positives found while building the method were removed and are now covered by tests: `"1.0.0"` matching an unrelated software version, and `"performer"` matching a participant-type code.
+* **Limitation.** A match shows that a value is *reachable*, not that the element describes that run. For example, a git commit shared by two runs matches either one.
+* A field's level is the level of its *least* reachable value.
+
+**Results.** The 17 AI outputs are 1 embeddings DocumentReference, 6 AI-derived findings, 9 candidate hypotheses and 1 RiskAssessment. Results are identical for the exported bundle and the copy read back from HAPI, and identical within each output category.
+
+| | Embeddings | Analysis outputs (16) |
+|---|---|---|
+| Spec §9 chain fully reachable through FHIR references | 17/17 outputs | |
+| §7 fields at *structured* level | 4 / 23 | 4 / 23 |
+| … at *convention* level | 5 | 4 |
+| … free-text only | 1 (dataset identifier) | 1 |
+| … attachment only | 12 | 14 |
+| … absent | 0 | 0 |
+| … not recorded by the run | 1 (evaluation metrics) | 0 |
+| Share of all §7 *values* at structured / convention / free-text / attachment | 3.2 % / 7.1 % / 1.6 % / 88.1 % | 2.9 % / 6.4 % / 1.4 % / 89.3 % |
+
+Where each field lands (analysis outputs):
+* **Structured (HL7 semantics):**
+  * execution start and end (`Provenance.occurredPeriod`, `DocumentReference.date`);
+  * model identifier and model version (`Device.deviceName`).
+* **Convention:**
+  * run identifier (DocumentReference identifier under a project system);
+  * checkpoint and dataset checksums (SHA-256 identifiers, G-04);
+  * git commits (`Device.version` with a text label).
+* **Free text:** dataset identifier (`DocumentReference.description`). The Group identifier is not on the derivation trace, because `subject` is context, not derivation.
+* **Attachment only:**
+  * dataset version, preprocessing version and token vocabulary;
+  * input and output references, and output checksums;
+  * task definition, model parameters and random seed;
+  * software dependencies (73 values) and execution environment;
+  * evaluation metrics, human involvement and known limitations.
+
+Upstream runs, measured from the same outputs (fields at structured / convention / free-text / attachment / not recorded):
+
+| Run | Structured | Convention | Free-text | Attachment | Not recorded |
+|---|---|---|---|---|---|
+| training | 4 | 5 | 1 | 13 | 0 |
+| evaluation | 3 | 5 | 1 | 12 | 2 |
+| preprocessing | 2 | 5 | 1 | 10 | 5 |
+| data generation | 2 | 3 | 1 | 10 | 7 |
+
+For training, 5 of the 38 parameter values reach FHIR elements: `n_encoders`, `hidden_size`, `n_heads`, `max_length` and `vocab_size`, as labelled `Device.property` entries. The other 33 are in the attachment.
+
+A negative test (`test_completeness_detects_a_broken_chain`) shows the measure is sensitive. Removing the training Provenance breaks exactly that step. The training manifest stays reachable through a second path, the model card's `context.related`, and the step breaks only once that link is also cut.
+
+**Interpretation.**
+* The *chain* from an output to its data is fully navigable with FHIR references (RQ2).
+* Most of the *content* a reviewer needs to reproduce or assess the output travels only as opaque attachment bytes: parameters, seed, environment, dependencies, metrics and limitations. That makes it auditable by this project's tools (L2 re-hashes and parses the manifests) but not by a generic FHIR consumer. AI Transparency on FHIR 1.0.0 names the model, the time and the inputs. It has no elements for how the run was configured (G-05, G-13, G-07).
+
+## 2. Reproducibility
+
+**Method** (`evaluation/reproducibility.py`):
+* The whole workflow (data → train → evaluate → embed → hypotheses → export) runs twice from empty workspaces with the same seeds and the same commands as `make demo`.
+* The two replicates are compared file by file (SHA-256, recorded in the manifest and re-hashed on disk), manifest field by field, and FHIR resource by resource.
+
+**Results** (34–37 s per replicate on macOS arm64, CPU):
+
+| Artefact | Identical? |
+|---|---|
+| Dataset (6 tables and the dataset checksum) | yes |
+| Vocabulary (preprocessing and training) | yes |
+| Model checkpoint `model.pt` | yes (SHA-256 `5aa23fb5…`, also identical to the earlier demo run) |
+| Embeddings `embeddings.npz` | yes (`f06fac1e…`) |
+| Evaluation metrics; analysis metrics | yes |
+| `evidence.json` | yes |
+| `hypotheses.json` | **no**. Of 918 values, only `analysis_run_id` differs: all statistics, statements, flags and model versions are identical. |
+
+The manifests differ only in execution identity (run id, start and end, output directory and training seconds). The preprocessing run id is deterministic and is identical.
+
+**FHIR export.**
+* Each replicate exports 47 resources.
+* **35 resources get different ids**, because their id derives from a run id. Each execution is a new set of assertions. That is intended.
+* Of the 12 resources with the same id in both exports:
+  * **5 are identical**: the 3 software Devices, the Group and the ResearchStudy;
+  * **7 differ**: the AI-Device, the model card, the dataset, preprocessing and embeddings DocumentReferences, the preprocessing manifest and the preprocessing Provenance.
+* These 7 are keyed by *content* (checkpoint hash, dataset checksum, embeddings hash, deterministic preprocessing id) but carry facts about the run that produced them:
+  * `manufactureDate`;
+  * the model card's link to "its" training manifest;
+  * `occurredPeriod`;
+  * the embedded manifest bytes;
+  * the run-id identifier.
+* Every transaction entry is a `PUT`, so publishing the second replicate replaces the first one's version. HAPI keeps that earlier version in `_history`. But all Provenance targets are *version-independent* references, so a Provenance record of the first run then points at a resource that now describes the second.
+* The R4 definition of `Provenance.target` says "target references are usually version specific". This export does not follow that. See gap **G-26**.
+
+**Defect found and fixed.**
+* Before Phase 6, the model *version* was derived from the training run id, while the Device *id* came from the checkpoint hash.
+* Two trainings producing identical bytes therefore gave the same Device two versions.
+* The version is now `{name}-{checkpoint_sha256[:8]}` (`adapters/life2vec/pipeline.py`, test `test_model_version_is_content_derived`). The rerun above confirms that `model.version` no longer differs.
+
+**Scope.**
+* Bit-identical results are shown on one platform (macOS arm64, CPU, the pinned packages).
+* Cross-platform reproducibility was not tested and is not claimed.
+
+## 3. Interoperability
+
+**Method** (`evaluation/interoperability.py`):
+* The official HL7 validator 7.0.7 with `hl7.fhir.uv.aitransparency#1.0.0` (and the experimental project package) runs on the export and, separately, on the copy read back from HAPI 9.0.0.
+* Each resource is compared after the round trip, ignoring `meta.versionId`, `lastUpdated`, `source` and the order of security labels.
+* Three searches are run that any FHIR client could issue without this project's code.
+
+| Check | Result |
+|---|---|
+| L1 on the export: validator executed / errors / warnings | yes / **0** / 143 |
+| L1 on the HAPI copy | yes / **0** / 143, the same issue groups |
+| L1 warning groups | 117 × "unable to validate code … without terminology services" (all UCUM, `http://unitsofmeasure.org`); 24 × "all observations should have a performer" (G-25); 2 × AIAST not in PurposeOfUse (G-16) |
+| Project gate (escalated `ai-*` and unknown-profile warnings) | pass |
+| Round trip | 47/47 resources identical after normalisation |
+| `Provenance?target=<output>` returns an AI-Provenance | 17/17 outputs |
+| `_security=v3-ObservationValue\|AIAST` | finds all 17 AI outputs, and no non-AI resource of this export |
+| `Device?identifier=<sha256 system>\|<checkpoint>` | exactly the exported AI-Device |
+| HAPI `$validate` on the stored, unmodified inference AI-Provenance | **422**: "Slice `Provenance.agent:AIagent` … required, but not found". The same resource passed HAPI's request validation when it was written in the transaction. See **G-27**. |
+
+**Limit of the L1 evidence.**
+* The validator runs with `-tx n/a` (no terminology server, by design, AD-16).
+* All 117 such warnings concern UCUM units (the dimensionless unit `1` on every ratio). Those units are therefore not checked.
+* The HL7 and THO codes (AIAST, HTEST, AIdeviceTypeCS and others) produced no such warning. Their code systems are in the loaded packages. Whether every one of those codes was checked for existence was not tested separately.
+* "0 errors" therefore covers structure, profiles and the packaged code systems, but not UCUM.
+
+## 4. Semantic adequacy: institutional responsibility, access restrictions and authorisation (G-12)
+
+**Method** (`evaluation/governance.py`):
+* Variants of the demo resources add one governance requirement each, using only base R4 elements and codes from the pinned packages.
+* Each variant is validated by the HL7 validator (in context, within the full bundle) and by HAPI `$validate` (nothing is stored).
+* A control re-validates the unmodified resources, so pre-existing issues are not blamed on a variant.
+* The custodian organisation and the authorisation are **placeholders**, not real bodies or approvals.
+
+| Requirement | Representation tried | L1 | HAPI `$validate` | Assessment |
+|---|---|---|---|---|
+| (control) | unmodified ResearchStudy, embeddings DocumentReference and AI-Provenance | 0 errors; the known G-16 warning | AI-Provenance 422 (G-27) | baseline |
+| Legally responsible organisation | `ResearchStudy.sponsor` → Organization ("legally responsible for the study") | 0 issues | 200 | adequate for the study. It does not say who is responsible for the *model* or the *output*. |
+| Responsibility for an AI output | `Provenance.agent.onBehalfOf` → Organization, plus `Provenance.policy` (URI) | 0 new issues | only the control's G-27 error | partial. `provenance-participant-type` has `custodian` (keeps a true copy) but no "legally responsible", "data controller" or "data processor" role. The policy is an opaque URI. |
+| Access restriction | `meta.security` R (restricted) + RESCOMPT (research project compartment) + NOREUSE + NORDSCLCD | 0 issues | 200 | partial. RESCOMPT and NOREUSE fit project-bound research use. NORDSCLCD is defined against a *patient consent directive*, which registry research does not have. No code says "aggregated results only may leave" or gives a minimum cell size. Labels state policy; enforcement is up to the server (G-22, G-23). |
+| Basis for the label | DS4P 1.0.0 (draft) `sec-label-basis`, `sec-label-classifier`, `sec-label-related-artifact` on the R label | 0 issues | 200 | partial. The mechanism exists and validates. The basis has no usable code (G-28), and `RelatedArtifact` cannot reference a Contract (only a URL). |
+| Regulatory authorisation | `Contract` (status executed, applies, authority, subject = ResearchStudy) referenced as a `Provenance.entity` | 0 errors, after adding `term.offer` (1..1 in R4) | Contract 200 | partial. Representable, but Contract models offers between parties. An authorisation needs an artificial `term.offer` and has no element for legal basis or approving authority type. R4 `Consent` was examined and **not used**: it is defined as "a healthcare consumer's choices", and registry research is not consent-based. |
+
+**Terminology finding.**
+* In THO 7.5.0, `_ActGDPRPrivacyLaw` has a single child, `GDPRCONSENT`.
+* None of the other lawful bases for processing has a code, for example public-interest tasks or scientific research with safeguards. The legal basis for registry-based research therefore cannot be coded with the pinned terminology. See **G-28**.
+
+**Output-control screen.**
+* None of the 33 count components (sample sizes, event counts, cluster sizes, positive cases) in the demo export is below 3.
+* That is a property of this synthetic n = 1,000 demo, not a guarantee. Smaller cohorts would trip it.
+* Per-person outputs (the embeddings) are micro-data and could not leave a protected environment at all. See `docs/security.md`.
+
+## 5. Answers to the research questions
+
+* **RQ1, representation.**
+  * The IG can represent *that* an output was produced by a named model version, when, from which inputs, under which study, and that it is AI-asserted.
+  * All of these validate against 1.0.0, survive a server round trip, and can be queried with standard searches.
+  * It represents a *population foundation model* only through the generic `Foundation-Models` code (G-01), and non-health registry inputs not at all (G-02).
+* **RQ2, traceability.**
+  * Yes, for navigation: 17/17 outputs reach every step of the §9 chain through FHIR references.
+  * No, for content: about 89 % of the §7 values reach a generic FHIR client only as attachment bytes.
+  * Traceability across *re-executions* is weakened by version-independent references (G-26).
+* **RQ3, shortfalls with non-health data.** Covered by G-02 (no data-domain code, HTEST defined for *health* data), G-07 (no element for the tokenisation that turns registry tables into events), and G-28 (no legal-basis codes for registry research).
+* **RQ4, standards as accountability mechanism.**
+  * Partly. The standard gives stable, queryable hooks: AIAST, Provenance, identifiers and `_security`.
+  * The obligations that make them accountable come from elsewhere:
+    * a profile has to be claimed (G-22);
+    * `ai-target-aiast` is a warning (G-14);
+    * an unresolved target passes vacuously (G-15);
+    * the same resource gets different verdicts from different tools and from different operations of the same server (G-21, G-27).
+  * In this prototype, accountability rests on the combination of IG, experimental profile, L2 rules and immutable manifests, not on FHIR conformance alone.
+* **RQ5, what is needed to reproduce and assess model-generated knowledge.**
+  * Reproduction needed everything in the §7 manifest: seed, parameters, pinned dependencies, platform, and code and upstream commits.
+  * It produced bit-identical models, embeddings and evidence on one platform.
+  * Critical assessment also needed things §7 does not list but this project records:
+    * the comparison against baselines (the embeddings showed no advantage);
+    * the direct source-data test (it refuted the model-derived H-02);
+    * multiple-testing correction, known confounders and synthetic ground truth.
+  * None of these has a typed home in R4 (G-09). Today they are reachable only as Observation components, notes and attachments.
+
+## 6. Threats to validity
+* One synthetic dataset, one model size, one platform. The reproducibility result does not generalise beyond them.
+* Completeness classifies *where* a value is found, not whether a consumer would interpret it correctly. The levels are this project's own scale.
+* The gap analysis is written by the same team that built the mapping. A different mapping (e.g. more `Device.property` entries) would move some fields from attachment to convention. It would not change the structured count, which is set by what R4 and the IG define.
+* L1 runs without terminology services (§3).
+* The governance variants use placeholders. Whether a real authorisation fits `Contract` depends on its actual content, which this project does not have and did not seek.

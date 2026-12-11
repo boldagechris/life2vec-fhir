@@ -1,6 +1,6 @@
 # Architecture
 
-Status: Phase 0 design. Nothing described here is implemented yet; see `IMPLEMENTATION_STATUS.md`.
+Status: designed in Phase 0 and implemented in Phases 1–6. Where the implementation departed from the design, the decision is recorded in `IMPLEMENTATION_STATUS.md` (AD-*).
 
 ## 1. Layers
 
@@ -24,6 +24,7 @@ Status: Phase 0 design. Nothing described here is implemented yet; see `IMPLEMEN
 └──────────────────────────────────────────────────────────────────────────┘
         API (FastAPI)  ── persists FHIR via ──>  HAPI FHIR (+PostgreSQL)
         Frontend (React/TS) ── reads ──> API (and FHIR JSON passed through it)
+        Evaluation (evaluation/) ── measures ──> manifests, exports, HAPI, validator
 ```
 
 The transparency layer **wraps** the model layer. The model layer has no dependency on FHIR. The run wrapper records what the model layer did. It does not instrument upstream internals.
@@ -47,7 +48,7 @@ Run states for the API's background jobs are `queued → running → succeeded |
 
 * **Run IDs**: UUIDv4.
 * **Dataset ID**: `{name}@{version}` plus SHA-256 over a canonical, sorted listing of the data files and their hashes.
-* **Model version**: the checkpoint's SHA-256 is the identity. A human-readable version is `{model_name}-{training_run_id_prefix}`. Each training run creates a new Device, so different checkpoints are always different FHIR Devices.
+* **Model version**: the checkpoint's SHA-256 is the identity. The human-readable version is `{model_name}-{checkpoint_sha256_prefix}`, so different checkpoints are always different FHIR Devices, and a training run that reproduces an existing checkpoint byte for byte yields the same Device and version (Phase 6; it was previously keyed by the training run id, which gave one Device two versions). Each training run still has its own manifest and Provenance.
 * **Code version**: git commit of this repository (marked `dirty` if the worktree is modified) and the pinned submodule commit.
 * **Namespace**: all identifier systems use a single configurable base, `L2VF_ID_BASE`, default `http://example.org/life2vec-fhir`. The `example.org` default is deliberate. These identifiers are prototype-local and are **not** official or resolvable canonical URLs.
 

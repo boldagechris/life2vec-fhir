@@ -1,0 +1,148 @@
+{
+  "method": "* L1: the official HL7 validator on the exported bundle and on the copy read back from HAPI.   Issues are grouped by message pattern so the 100+ explained warnings stay countable. * Round trip: every exported resource is read back from HAPI and compared with what was sent,   ignoring server-managed ``meta`` fields and the order of security labels (HAPI reorders them). * Navigation: standard FHIR searches a third-party client could issue without this project's   code: ``Provenance?target=``, ``_security`` and ``Device?identifier=``. ",
+  "bundle": "var/fhir/021dd533-cca9-427b-8286-82f5b9c91dc1/bundle.json",
+  "L1_export": {
+    "executed": true,
+    "validator": "HL7 FHIR validator 7.0.7",
+    "ig": "hl7.fhir.uv.aitransparency#1.0.0",
+    "errors": 0,
+    "warnings": 143,
+    "official_conformance_passed": true,
+    "project_gate_passed": true,
+    "issue_groups": [
+      {
+        "severity": "warning",
+        "pattern": "Unable to validate code '\u2026' in system '\u2026' because the validator is running without terminology services",
+        "count": 117
+      },
+      {
+        "severity": "warning",
+        "pattern": "Best Practice Recommendation: In general, all observations should have a performer",
+        "count": 24
+      },
+      {
+        "severity": "warning",
+        "pattern": "None of the codings provided are in the value set '\u2026' (http://terminology.hlN.org/ValueSet/vN-PurposeOfUse|N.N.N), and a coding SHALL come from this value set unless it has no suitable code (note that the validator canno",
+        "count": 2
+      }
+    ]
+  },
+  "roundtrip": {
+    "resources": 47,
+    "identical_after_normalisation": 47,
+    "differing": {},
+    "normalisation": "server meta (versionId, lastUpdated, source) removed; security labels sorted"
+  },
+  "navigation": {
+    "provenance_by_target": {
+      "outputs": 17,
+      "with_ai_provenance": 17,
+      "detail": {
+        "DocumentReference/l2vf-9decf6b0-d492-5ae6-b755-61d536a946fe": {
+          "provenance": 3,
+          "ai_provenance": 3
+        },
+        "Observation/l2vf-6da42c1e-2a05-5d23-b517-057b3cfd0c08": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "Observation/l2vf-3f72252c-aefa-5c9d-a549-842c97a79a81": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "Observation/l2vf-493440ea-ef5f-50ec-83a6-124c4eb483c1": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "Observation/l2vf-caf90538-b1dc-5ebb-a102-d1a810dab755": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "Observation/l2vf-500f57c7-3ce7-5187-8859-34409500c85a": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "Observation/l2vf-732096bd-3fe5-5506-ae9a-225bed94e39f": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "Observation/l2vf-f8375210-eb64-5ca7-9556-9dee71534c7d": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "Observation/l2vf-a928bed5-0317-5164-bc99-34e4e447d8b0": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "Observation/l2vf-b6d7144b-ac95-5da9-9707-60b2d8140def": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "Observation/l2vf-2d941b88-a67c-58f8-9bb7-ab055a911bc1": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "Observation/l2vf-ccbb6113-b141-5c9b-adb0-62b1b4c2112d": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "Observation/l2vf-d86368e6-0e2c-55b9-95ec-34a3b8d3024f": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "Observation/l2vf-0820c706-4e06-5234-b503-59e834e6612c": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "Observation/l2vf-4af2acf4-f978-561e-94cc-8e451971fbb8": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "Observation/l2vf-acb95511-131a-542d-b9f7-562f4959dcdf": {
+          "provenance": 1,
+          "ai_provenance": 1
+        },
+        "RiskAssessment/l2vf-143a7c0d-b6fe-52e2-b647-42bc602642cc": {
+          "provenance": 1,
+          "ai_provenance": 1
+        }
+      }
+    },
+    "security_search": {
+      "ai_outputs_in_export": 17,
+      "found_by_security_search": 17,
+      "missing": [],
+      "non_ai_resources_returned": []
+    },
+    "device_by_checkpoint_identifier": {
+      "matches": 1,
+      "resolves_to_exported_device": true
+    }
+  },
+  "L1_server_copy": {
+    "executed": true,
+    "validator": "HL7 FHIR validator 7.0.7",
+    "ig": "hl7.fhir.uv.aitransparency#1.0.0",
+    "errors": 0,
+    "warnings": 143,
+    "official_conformance_passed": true,
+    "project_gate_passed": true,
+    "issue_groups": [
+      {
+        "severity": "warning",
+        "pattern": "Unable to validate code '\u2026' in system '\u2026' because the validator is running without terminology services",
+        "count": 117
+      },
+      {
+        "severity": "warning",
+        "pattern": "Best Practice Recommendation: In general, all observations should have a performer",
+        "count": 24
+      },
+      {
+        "severity": "warning",
+        "pattern": "None of the codings provided are in the value set '\u2026' (http://terminology.hlN.org/ValueSet/vN-PurposeOfUse|N.N.N), and a coding SHALL come from this value set unless it has no suitable code (note that the validator canno",
+        "count": 2
+      }
+    ]
+  }
+}

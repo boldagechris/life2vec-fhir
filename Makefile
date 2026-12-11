@@ -1,4 +1,4 @@
-.PHONY: setup data train evaluate infer hypotheses demo ui api test test-fast clean manifests export validate up down publish fetch
+.PHONY: setup data train evaluate infer hypotheses demo ui api test test-fast clean manifests export validate up down publish fetch evaluation examples
 
 DATASET ?= var/datasets/synthetic-registry-n1000-s42
 CONFIG  ?= configs/demo.json
@@ -83,6 +83,17 @@ publish:
 fetch:
 	uv run python -m provenance fetch --bundle var/fhir/$(RUN)/bundle.json
 
+# Refresh the committed example artefacts from the latest demo run
+ANALYSIS ?= $(shell ls -td var/analyses/*/ 2>/dev/null | head -1)
+examples:
+	cp var/fhir/$(RUN)/bundle.json fhir/examples/demo-bundle.json
+	cp var/fhir/$(RUN)/graph.json fhir/examples/demo-graph.json
+	cp var/fhir/$(RUN)/transaction.json fhir/bundles/demo-transaction.json
+	cp var/fhir/$(RUN)/server-bundle.json fhir/bundles/demo-server-export.json
+	cp var/fhir/$(RUN)/validation-report.json fhir/validation/demo-validation-report.json
+	cp $(ANALYSIS)hypotheses.json docs/results/demo-hypotheses.json
+	cp $(ANALYSIS)evidence.json docs/results/demo-evidence.json
+
 # --- Research interface (Phase 5) ---
 ui:
 	cd frontend && npm run build
@@ -90,3 +101,9 @@ ui:
 # API + built UI on http://127.0.0.1:8000/ui/ (local only)
 api: ui
 	uv run uvicorn api.main:create_app --factory --host 127.0.0.1 --port 8000
+
+# --- Scientific evaluation (Phase 6) ---
+# Provenance completeness, interoperability (HL7 validator + HAPI) and reproducibility (two full
+# replicates, a few minutes). Needs `make demo` first; compact results go to docs/results/.
+evaluation:
+	uv run python -m evaluation all --results docs/results

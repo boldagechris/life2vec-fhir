@@ -1,0 +1,173 @@
+{
+  "method": "Variants of the demo resources are built with only base R4 elements and codes from the pinned terminology package, then checked by the HL7 validator (L1) and by HAPI ``$validate`` (nothing is stored). The organisation and the authorisation are placeholders, not real bodies or approvals; the point is whether FHIR can say these things, not what a real approval contains.",
+  "validator": {
+    "executed": true,
+    "validator": "HL7 FHIR validator 7.0.7",
+    "ig": "hl7.fhir.uv.aitransparency#1.0.0"
+  },
+  "variants": {
+    "control: unmodified export resources": {
+      "resources_changed_or_added": [
+        "DocumentReference/l2vf-9decf6b0-d492-5ae6-b755-61d536a946fe",
+        "Provenance/l2vf-c6ad39dc-1c17-56db-9971-c50a382ac92f",
+        "ResearchStudy/l2vf-ab6cfc2c-18f0-521d-a3cd-3f2b3f43c77f"
+      ],
+      "L1_errors_total": 0,
+      "L1_issues_on_changed_resources": [
+        {
+          "severity": "warning",
+          "resource": "Provenance/l2vf-c6ad39dc-1c17-56db-9971-c50a382ac92f",
+          "message": "None of the codings provided are in the value set 'PurposeOfUse' (http://terminology.hl7.org/ValueSet/v3-PurposeOfUse|3.1.0), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSys"
+        }
+      ],
+      "hapi_validate": [
+        {
+          "resource": "ResearchStudy/l2vf-ab6cfc2c-18f0-521d-a3cd-3f2b3f43c77f",
+          "http": 200,
+          "errors": []
+        },
+        {
+          "resource": "DocumentReference/l2vf-9decf6b0-d492-5ae6-b755-61d536a946fe",
+          "http": 200,
+          "errors": []
+        },
+        {
+          "resource": "Provenance/l2vf-c6ad39dc-1c17-56db-9971-c50a382ac92f",
+          "http": 422,
+          "errors": [
+            "Slice 'Provenance.agent:AIagent': a matching slice is required, but not found (from http://hl7.org/fhir/uv/aitransparency/StructureDefinition/AI-Provenance|1.0.0). Note that other slices are allowed in addition to this required slice"
+          ]
+        }
+      ]
+    },
+    "responsibility: ResearchStudy.sponsor": {
+      "resources_changed_or_added": [
+        "Organization/l2vf-69bbeb61-6174-558c-82cb-5a1e31b20ad5",
+        "ResearchStudy/l2vf-ab6cfc2c-18f0-521d-a3cd-3f2b3f43c77f"
+      ],
+      "L1_errors_total": 0,
+      "L1_issues_on_changed_resources": [],
+      "hapi_validate": [
+        {
+          "resource": "Organization/l2vf-69bbeb61-6174-558c-82cb-5a1e31b20ad5",
+          "http": 200,
+          "errors": []
+        },
+        {
+          "resource": "ResearchStudy/l2vf-ab6cfc2c-18f0-521d-a3cd-3f2b3f43c77f",
+          "http": 200,
+          "errors": []
+        }
+      ]
+    },
+    "responsibility: Provenance.agent.onBehalfOf + Provenance.policy": {
+      "resources_changed_or_added": [
+        "Organization/l2vf-69bbeb61-6174-558c-82cb-5a1e31b20ad5",
+        "Provenance/l2vf-c6ad39dc-1c17-56db-9971-c50a382ac92f"
+      ],
+      "L1_errors_total": 0,
+      "L1_issues_on_changed_resources": [
+        {
+          "severity": "warning",
+          "resource": "Provenance/l2vf-c6ad39dc-1c17-56db-9971-c50a382ac92f",
+          "message": "None of the codings provided are in the value set 'PurposeOfUse' (http://terminology.hl7.org/ValueSet/v3-PurposeOfUse|3.1.0), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSys"
+        }
+      ],
+      "hapi_validate": [
+        {
+          "resource": "Organization/l2vf-69bbeb61-6174-558c-82cb-5a1e31b20ad5",
+          "http": 200,
+          "errors": []
+        },
+        {
+          "resource": "Provenance/l2vf-c6ad39dc-1c17-56db-9971-c50a382ac92f",
+          "http": 422,
+          "errors": [
+            "Slice 'Provenance.agent:AIagent': a matching slice is required, but not found (from http://hl7.org/fhir/uv/aitransparency/StructureDefinition/AI-Provenance|1.0.0). Note that other slices are allowed in addition to this required slice"
+          ]
+        }
+      ]
+    },
+    "access restriction: confidentiality R + research compartment + DS4P obligation/refrain labels": {
+      "resources_changed_or_added": [
+        "DocumentReference/l2vf-9decf6b0-d492-5ae6-b755-61d536a946fe"
+      ],
+      "L1_errors_total": 0,
+      "L1_issues_on_changed_resources": [],
+      "hapi_validate": [
+        {
+          "resource": "DocumentReference/l2vf-9decf6b0-d492-5ae6-b755-61d536a946fe",
+          "http": 200,
+          "errors": []
+        }
+      ]
+    },
+    "label basis: DS4P sec-label-basis/classifier/related-artifact on the R label": {
+      "resources_changed_or_added": [
+        "Contract/l2vf-4461acec-3931-5bef-8d5a-23ff57d83339",
+        "DocumentReference/l2vf-9decf6b0-d492-5ae6-b755-61d536a946fe",
+        "Organization/l2vf-69bbeb61-6174-558c-82cb-5a1e31b20ad5"
+      ],
+      "L1_errors_total": 0,
+      "L1_issues_on_changed_resources": [],
+      "hapi_validate": [
+        {
+          "resource": "Organization/l2vf-69bbeb61-6174-558c-82cb-5a1e31b20ad5",
+          "http": 200,
+          "errors": []
+        },
+        {
+          "resource": "Contract/l2vf-4461acec-3931-5bef-8d5a-23ff57d83339",
+          "http": 200,
+          "errors": []
+        },
+        {
+          "resource": "DocumentReference/l2vf-9decf6b0-d492-5ae6-b755-61d536a946fe",
+          "http": 200,
+          "errors": []
+        }
+      ]
+    },
+    "regulatory authorisation: Contract referenced as Provenance.entity": {
+      "resources_changed_or_added": [
+        "Contract/l2vf-4461acec-3931-5bef-8d5a-23ff57d83339",
+        "Organization/l2vf-69bbeb61-6174-558c-82cb-5a1e31b20ad5",
+        "Provenance/l2vf-c6ad39dc-1c17-56db-9971-c50a382ac92f"
+      ],
+      "L1_errors_total": 0,
+      "L1_issues_on_changed_resources": [
+        {
+          "severity": "warning",
+          "resource": "Provenance/l2vf-c6ad39dc-1c17-56db-9971-c50a382ac92f",
+          "message": "None of the codings provided are in the value set 'PurposeOfUse' (http://terminology.hl7.org/ValueSet/v3-PurposeOfUse|3.1.0), and a coding SHALL come from this value set unless it has no suitable code (note that the validator cannot judge what is suitable) (codes = http://terminology.hl7.org/CodeSys"
+        }
+      ],
+      "hapi_validate": [
+        {
+          "resource": "Organization/l2vf-69bbeb61-6174-558c-82cb-5a1e31b20ad5",
+          "http": 200,
+          "errors": []
+        },
+        {
+          "resource": "Contract/l2vf-4461acec-3931-5bef-8d5a-23ff57d83339",
+          "http": 200,
+          "errors": []
+        },
+        {
+          "resource": "Provenance/l2vf-c6ad39dc-1c17-56db-9971-c50a382ac92f",
+          "http": 422,
+          "errors": [
+            "Slice 'Provenance.agent:AIagent': a matching slice is required, but not found (from http://hl7.org/fhir/uv/aitransparency/StructureDefinition/AI-Provenance|1.0.0). Note that other slices are allowed in addition to this required slice"
+          ]
+        }
+      ]
+    }
+  },
+  "output_control_screen": {
+    "min_cell": 3,
+    "count_components_checked": 33,
+    "resources_with_small_cells": 0,
+    "small_cells": [],
+    "note": "Per-person outputs (embeddings) are micro-data and could not leave at all; only aggregate resources are screened here."
+  }
+}

@@ -1,6 +1,13 @@
 # FHIR interoperability gap analysis
 
-Status: G-01 to G-13 were seeded in Phase 0 from reading the specification. **G-14 to G-18 were observed by running the validator in Phase 2. G-19 to G-21 were observed with HAPI FHIR 9.0.0 in Phase 3. G-24 and G-25 come from mapping real research outputs in Phase 4; G-09 to G-11 were re-assessed against those outputs.** Each entry must be confirmed or refuted against generated, validated resources in Phase 6. Any proposed extension is experimental and is **not** an HL7 artifact.
+Status: **complete (Phase 6).**
+* G-01 to G-13 were seeded in Phase 0 from reading the specification.
+* G-14 to G-18 were observed by running the validator in Phase 2.
+* G-19 to G-21 were observed with HAPI FHIR 9.0.0 in Phase 3.
+* G-22 and G-23 come from label support work, and G-24 and G-25 from mapping real research outputs in Phase 4.
+* In Phase 6, G-12 was investigated experimentally, G-26 to G-28 were found, and every entry was checked against the generated, validated resources (verdicts at the end; method and numbers in `docs/evaluation.md`).
+
+Any proposed extension is experimental and is **not** an HL7 artifact.
 
 Column key:
 * **Adequacy**: `adequate` / `partial` / `inadequate`
@@ -9,7 +16,7 @@ Column key:
 | ID | Information requirement | Existing FHIR representation | Profile / extension | Adequacy | Limitation | Proposed solution | Ext? |
 |---|---|---|---|---|---|---|---|
 | G-01 | Population foundation model as a model class | `Device.extension:aiKind` = `Foundation-Models` | AI-Device / AIKind | partial | The codes under `Foundation-Models` are LLM, vision and vision-language only. There is no code for sequence or event-based foundation models over registry data. | Use the parent `Foundation-Models`, plus text. Propose a child code to THO. | no (terminology change) |
-| G-02 | Non-healthcare registry data (labour, education, income, residence) | `AI-By-DataType` codes; `HTEST` label | AIKind, DS4P | inadequate | Every data-type code is medical. HTEST is defined for *health* test data. | Text, plus a manifest. Propose a data-domain code or extension. | likely |
+| G-02 | Non-healthcare registry data (labour, education, income, residence) | `AI-By-DataType` codes; `HTEST` label | AIKind, DS4P | inadequate | Every data-type code is medical. HTEST is defined as "simulated or synthetic **health** data used for testing system capabilities outside of a production … environment" (THO 7.5.0). It is the only test-data code in v3-ActReason, so the synthetic labour, education and income tables carry a label whose definition covers them only in part (Q6, resolved Phase 6). | Text, plus a manifest. Propose a data-domain code or extension, and a test-data label not limited to health data. | likely |
 | G-03 | Model training lineage (dataset → model) | base `Provenance` with target = Device | none in IG | partial | The IG covers AI *output* provenance only. There is no activity code for training, and no relation for fine-tuned-from. | Base Provenance with text-only activity. Propose an activity code. | possibly |
 | G-04 | Checkpoint / dataset integrity hash | `Attachment.hash` (SHA-1), `Identifier` | – | inadequate | R4 has only SHA-1. No algorithm field. | `urn:sha256:` identifier and the manifest. | possibly |
 | G-05 | Architecture and hyperparameters | `Device.property`, `Device.version` | AI-Device | partial | No coded property types. Values are numeric or code only. | `type.text` + the model card | no |
@@ -19,7 +26,7 @@ Column key:
 | G-09 | Research hypotheses with statistical evidence | Observation (R4). Evidence / ArtifactAssessment are R5 only. | none | partial | **Phase 4:** a hypothesis is an Observation with `status: preliminary`, the statement in `valueString` and evidence through `derivedFrom`. Exposure and outcome variables, effect size, CI, q-value, confounders and validation status have no typed elements: they become component `code.text` values and notes, so they are not machine-comparable across studies. The full record stays in `hypotheses.json`. | R5 Evidence/EvidenceVariable, or an R4 profile with coded components | likely |
 | G-10 | Cascaded models (embedding model → probe / clustering) | Multiple Provenance | AI-Provenance | partial | **Phase 4:** the analysis AI-Provenance names the foundation model as `AIagent` and the hypothesis engine (k-means, logistic probes) as a non-AI `assembler`, with the embeddings as `entity`. Nothing records that the clustering and probes are themselves learned models applied to AI output, and their parameters live only in the manifest. | Chained Provenance through the embeddings entity (implemented), plus the manifest | possibly |
 | G-11 | Population-level subject of AI outputs | `Group` | – | partial | **Phase 4:** outputs about an embedding cluster use the whole cohort Group as `subject`, with the cluster named only in `code.text`. A cluster is defined by a model, not by characteristics a Group can express. The RiskAssessment needs a Group subject because no per-person Patient exists (AD-7). | Group per cluster with a `characteristic` text, or keep the cohort Group as subject | no |
-| G-12 | Institutional responsibilities, access restrictions, regulatory authorisations | `Provenance.agent.onBehalfOf`, `Consent`, `Contract`, DS4P labels | DS4P | TBD | To be investigated in Phase 6 | – | – |
+| G-12 | Institutional responsibilities, access restrictions, regulatory authorisations | `ResearchStudy.sponsor`; `Provenance.agent.onBehalfOf` + `Provenance.policy`; `meta.security` R, RESCOMPT, NOREUSE; DS4P label extensions (basis, classifier, related artefact); `Contract` as `Provenance.entity` | base R4, DS4P 1.0.0 (draft) | partial | **Phase 6 experiment** (`evaluation/governance.py`, placeholders only): every variant validates (0 new L1 errors; HAPI `$validate` 200, apart from the G-27 artefact). But: no participant-type code for legal responsibility or data controller (only `custodian`); `Provenance.policy` is an opaque URI; no label for "aggregated results only" or a minimum cell size; NORDSCLCD presumes a patient consent directive; `Contract` needs an artificial `term.offer` and has no legal-basis element; `RelatedArtifact` cannot reference a Contract; R4 `Consent` is "a healthcare consumer's choices" and does not fit statutory registry research. | Use sponsor, onBehalfOf, RESCOMPT/NOREUSE and a Contract entity. Keep the legal basis and approval details in the manifest and documentation. | no extension needed for structure; terminology needed (G-28) |
 | G-14 | AI-Provenance targets **must** carry AIAST | Invariant `ai-target-aiast` | AI-Provenance | partial | The invariant is defined with `severity: warning`, although its text says "shall". A resource with no AIAST label therefore still *conforms*. Verified by validator 7.0.7 (`tests/test_fhir_validation.py::missing_aiast`). | Project gate escalates the warning. Propose `severity: error` to HL7. | no |
 | G-15 | Rejecting AI outputs whose target cannot be resolved | `ai-target-aiast` uses `resolve().empty() or …` | AI-Provenance | inadequate | The invariant passes **vacuously** when a target cannot be resolved, so a Provenance pointing at nothing conforms (verified: 0 errors, 0 warnings). | L2 rule L2-REF / L2-AIAST-TARGET | no |
 | G-16 | AIAST as the Provenance reason | `Provenance.reason` (extensible binding to v3 PurposeOfUse) | AI-Provenance `reason:AIReason` | partial | The IG **requires** `v3-ObservationValue#AIAST` in `reason`, but AIAST is not in PurposeOfUse, so every IG-conformant AI-Provenance gets a binding warning. This is an internal tension between the IG and the core binding. | Accept the warning and document it | no |
@@ -39,7 +46,50 @@ The IG defines no Must Support obligations for the label, so this project uses t
 |---|---|---|
 | Producer (transparency layer) | SHALL populate AIAST on every resource the model produced or influenced | L2-AIAST-COVERED and L2-AIAST-TARGET. From option 2 onwards, also L1 through the experimental profile. |
 | Server (HAPI) | SHALL persist the label unchanged, and SHALL support `_security` search for it | `test_security_labels_survive_storage`, `test_security_search_returns_ai_outputs_only` |
-| Consumer (research UI) | SHALL display the label wherever the resource is shown | Phase 5 FHIR inspector (not yet implemented) |
+| Consumer (research UI) | SHALL display the label wherever the resource is shown | Phase 5: AIAST badge in every view that lists or shows a resource, and the label list in the FHIR inspector (checked by build and API tests; not yet checked visually) |
 | G-24 | Source-data statistics whose *selection* was AI-suggested | AIAST label; Provenance | AI Transparency IG | partial | The IG labels resources whose *content* AI produced or influenced. A risk ratio computed directly from source data is not AI-produced, but whether it was computed at all was decided by an AI-derived pattern. The IG gives no guidance on AI influence over selection or prioritisation. | Not AIAST-labelled. A base Provenance plus a note, with the AI influence recorded on the hypothesis that cites it. | no (guidance) |
+| G-26 | Identity of reproduced results across executions | Client-assigned ids; `Provenance.target` (R4: "usually version specific") | – | partial | **Phase 6.** Two identical replicates give 12 shared resource ids. 7 of them are keyed by content (checkpoint, dataset, embeddings hash, deterministic preprocessing id) but carry facts about the producing run (`manufactureDate`, the model card's training-manifest link, `occurredPeriod`, run-id identifiers). Publishing the second replicate replaces the current version (`PUT`; HAPI keeps the old one in `_history`). This export's Provenance targets are version-independent, so the first run's Provenance then points at a resource describing the second. The model *version* had the same flaw and was fixed (version from checkpoint hash). | Version-specific `Provenance.target` (publish, then write Provenance with `_history` references), or keep run facts only in run-scoped resources | no |
+| G-27 | Consistent verdicts within one server | HAPI request validation vs `$validate` | AI-Provenance | partial | **Phase 6.** The unmodified inference AI-Provenance was accepted by HAPI 9.0.0's request validation when written in a transaction. `$validate` on the same, now stored, resource fails with "Slice `Provenance.agent:AIagent` … required, but not found". The slice discriminator resolves `agent.who`; this behaviour suggests `$validate` does not resolve it against stored resources (not investigated further). A consumer using `$validate` to check AI provenance gets a false failure. | Validate AI-Provenance in a Bundle with its Device (as L1 does), or with resolution enabled | no |
+| G-28 | Legal basis for registry research | `_ActGDPRPrivacyLaw` (THO 7.5.0); DS4P `sec-label-basis` (Coding, example binding to ActPolicyType) | DS4P | inadequate (terminology) | **Phase 6.** `_ActGDPRPrivacyLaw` has one child, `GDPRCONSENT`. No other lawful basis has a code, e.g. scientific research with safeguards or public-interest tasks. Registry research is typically not consent-based, so its basis can only be a project-local placeholder code. Nothing in FHIR conformance says whether processing is lawful, and this project makes no such claim. | Propose THO codes for the other GDPR bases. Until then use a local code system plus text, and documents. | no (terminology change) |
 | G-25 | The model as performer of an AI-derived Observation | `Observation.performer` (R4: no Device) | – | inadequate (R4) | In R4 the model cannot be the performer. `Observation.device` is used instead, and the validator emits a best-practice warning on every Observation (24 in the demo). The IG notes this in `future.md`; it is fixed in R6. | `Observation.device` + AI-Provenance | no |
 
+## Phase 6 verdicts
+Each gap was checked against the demo export (47 resources, validated), the copy read back from HAPI, and the Phase 6 measurements in `docs/evaluation.md`. *Confirmed* means the generated resources show the limitation. *Refined* means the evidence changed how the gap is stated.
+
+| ID | Verdict | Evidence |
+|---|---|---|
+| G-01 | confirmed | The AI-Device uses the parent `Foundation-Models` code plus text. AIdeviceTypeCS 1.0.0 has no child for event-sequence models. |
+| G-02 | confirmed, refined (Q6) | HTEST definition checked in THO 7.5.0 (see the row above). The AIKind note on the Device is text only. |
+| G-03 | confirmed (Q7) | Training Provenance is base Provenance with a text-only activity. Training parameters are reachable only as attachment values (33/38 values), apart from 5 `Device.property` hyperparameters. **Q7 resolved: keep base Provenance** (AD-5). AI-Provenance's `ai-target-aiast` would require an AIAST label on the model Device, and the IG's scope is AI-asserted *data*. |
+| G-04 | confirmed | Checkpoint, dataset and output checksums are reachable only at the *convention* level (project SHA-256 identifier system). |
+| G-05 | confirmed | Inference and analysis parameters are attachment only. |
+| G-06 | confirmed | Manifest and dataset DocumentReferences are typed by `type.text` only. |
+| G-07 | confirmed | Vocabulary version and tokenisation parameters are attachment or convention only. |
+| G-08 | confirmed | The embeddings DocumentReference carries file name and hash, not the vectors or the embedding space. |
+| G-09 | confirmed | Hypothesis evidence is in components and notes. Evaluation metrics of the analysis run are attachment only. |
+| G-10 | confirmed | The k-means and probe parameters are attachment only. The engine is a non-AI `assembler`. |
+| G-11 | confirmed | Outputs about an embedding cluster have the cohort Group as subject. The cluster is named in `code.text`. |
+| G-12 | investigated: partial | Experiment results in the G-12 row and `docs/evaluation.md` §4 |
+| G-13 | confirmed | Dependencies (73 values) and environment (8 values) are attachment only. |
+| G-14 | confirmed | Re-run in `tests/test_fhir_validation.py` |
+| G-15 | confirmed | Re-run in `tests/test_fhir_validation.py` |
+| G-16 | confirmed | 2 PurposeOfUse warnings in every L1 run of the demo (export and server copy) |
+| G-17 | confirmed | Re-run in `tests/test_fhir_validation.py` |
+| G-18 | confirmed | Re-run in `tests/test_fhir_validation.py` |
+| G-19 | confirmed | Every `make up` needs the THO seeding step |
+| G-20 | confirmed | `context.related` used; HAPI accepts the export |
+| G-21 | confirmed, extended by G-27 | – |
+| G-22 | confirmed; mitigated by experimental profiles | 17/17 AI outputs claim the profile. `_security` search finds all 17. |
+| G-23 | confirmed | `tests/test_hapi.py` |
+| G-24 | confirmed | Source-data statistics are not AIAST-labelled. Their AI influence is recorded on the hypotheses. |
+| G-25 | confirmed | 24 best-practice warnings per L1 run |
+| G-26 | new | `docs/evaluation.md` §2 |
+| G-27 | new | `docs/evaluation.md` §3, §4 (control variant) |
+| G-28 | new | THO 7.5.0 `_ActGDPRPrivacyLaw` |
+
+**Summary.** The gaps fall into three kinds:
+* **Terminology:** G-01, G-02, G-06 and G-28. These can be fixed with codes in THO, with no new profile.
+* **Typed elements for ML execution metadata:** G-03, G-05, G-07, G-08, G-09, G-10 and G-13. Here the information reaches FHIR only as attachments: 88–89 % of the spec §7 values in the demo.
+* **Enforcement and consistency:** G-14, G-15, G-17, G-21, G-22, G-26 and G-27. Here FHIR can carry the information, but nothing makes its presence or consistency binding.
+
+Only the third kind needed a (project, experimental) profile. No new extension was required for anything this project represents. Extensions would become necessary only if the ML metadata had to be typed rather than attached.
