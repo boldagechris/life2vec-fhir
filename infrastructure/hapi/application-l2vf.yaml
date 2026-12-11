@@ -1,0 +1,65 @@
+# Overrides merged onto the HAPI JPA starter v9.0.0-1 defaults (SPRING_CONFIG_ADDITIONAL_LOCATION).
+# Keys verified against the image's WEB-INF/classes/application.yaml.
+spring:
+  datasource:
+    url: jdbc:postgresql://db:5432/hapi
+    username: hapi
+    password: ${POSTGRES_PASSWORD}
+    driverClassName: org.postgresql.Driver
+  jpa:
+    properties:
+      hibernate.dialect: ca.uhn.fhir.jpa.model.dialect.HapiFhirPostgresDialect
+      # Hibernate Search (Lucene) is required for HAPI's database terminology lookups: without it a stored
+      # CodeSystem's concepts are not found during validation (observed for AIAST, gap G-19).
+      # Settings follow the commented "Lucene backend" example in the starter's application.yaml.
+      hibernate.search.enabled: true
+      hibernate.search.schema_management.strategy: CREATE
+      hibernate.search.backend.type: lucene
+      hibernate.search.backend.analysis.configurer: ca.uhn.fhir.jpa.search.HapiHSearchAnalysisConfigurers$HapiLuceneAnalysisConfigurer
+      hibernate.search.backend.directory.type: local-filesystem
+      hibernate.search.backend.directory.root: /tmp/lucene
+      hibernate.search.backend.lucene_version: lucene_current
+  ai:
+    mcp:
+      server:
+        # The starter exposes an MCP endpoint for AI clients by default; not needed here
+        enabled: false
+
+hapi:
+  fhir:
+    fhir_version: R4
+    server_address: ${HAPI_SERVER_ADDRESS}
+    # Pinned, SHA-256-verified packages mounted read-only (scripts/fetch_fhir_packages.sh).
+    # The IG's declared dependencies are installed explicitly: without hl7.terminology.r4 HAPI validates
+    # meta.security against the R4 core copy of v3-ObservationValue, which has no AIAST, and rejects
+    # every AI-labelled resource ("Unknown code ...#AIAST"; observed 2026-12-11).
+    install_transitive_ig_dependencies: false
+    implementationguides:
+      terminology:
+        name: hl7.terminology.r4
+        version: 7.5.0
+        packageUrl: file:///packages/hl7.terminology.r4-7.5.0.tgz
+        installMode: STORE_ONLY
+        reloadExisting: false
+      extensions:
+        name: hl7.fhir.uv.extensions.r4
+        version: 5.4.1
+        packageUrl: file:///packages/hl7.fhir.uv.extensions.r4-5.4.1.tgz
+        installMode: STORE_ONLY
+        reloadExisting: false
+      ds4p:
+        name: hl7.fhir.uv.security-label-ds4p
+        version: 1.0.0
+        packageUrl: file:///packages/hl7.fhir.uv.security-label-ds4p-1.0.0.tgz
+        installMode: STORE_ONLY
+        reloadExisting: false
+      aitransparency:
+        name: hl7.fhir.uv.aitransparency
+        version: 1.0.0
+        packageUrl: file:///packages/hl7.fhir.uv.aitransparency-1.0.0.tgz
+        installMode: STORE_AND_INSTALL
+        reloadExisting: false
+    # Validate incoming resources against their declared profiles (rejects on ERROR)
+    validation:
+      requests_enabled: true
+      responses_enabled: false

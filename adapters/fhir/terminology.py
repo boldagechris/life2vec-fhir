@@ -50,4 +50,4 @@ SYS_MODEL_VERSION = f"{ID_BASE}/identifier/model-version"
 SYS_DATASET_ID = f"{ID_BASE}/identifier/dataset-id"
 
 # Base used for fullUrls; HAPI's address in the Phase 3 compose setup
-FHIR_BASE = os.environ.get("L2VF_FHIR_BASE", "http://localhost:8080/fhir").rstrip("/")
+FHIR_BASE = os.environ.get("L2VF_FHIR_BASE", "http://localhost:8090/fhir").rstrip("/")

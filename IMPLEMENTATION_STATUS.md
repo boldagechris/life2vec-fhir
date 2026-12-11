@@ -1,6 +1,6 @@
 # Implementation status
 
-Last updated: 2026-12-11 (end of Phase 2)
+Last updated: 2026-12-11 (end of Phase 3)
 
 ## Completed work
 - **Phase 0: Technical investigation**
@@ -37,6 +37,26 @@ Last updated: 2026-12-11 (end of Phase 2)
     - `fhir/bundles/demo-transaction.json`
     - `fhir/validation/demo-validation-report.json`
 
+- **Phase 3: Persistence**
+  - `docker-compose.yml`: PostgreSQL 16.6 and HAPI JPA starter v9.0.0-1 (FHIR R4 4.0.1), both pinned by digest.
+    - Health checks. HAPI is distroless, so its check is a compiled Java class (`infrastructure/hapi/healthcheck/Health.java`).
+    - Persistent `pgdata` and `lucene` volumes.
+    - Only `127.0.0.1:8090` is published, and the database sits on an internal network.
+    - Request validation is enabled.
+  - `infrastructure/hapi/application-l2vf.yaml`:
+    - PostgreSQL connection.
+    - The MCP endpoint is disabled.
+    - The IG and its declared dependencies are loaded from local SHA-256-verified packages (`infrastructure/packages/packages.lock`, `scripts/fetch_fhir_packages.sh`).
+    - Hibernate Search (Lucene) is enabled; it is required for terminology lookups (G-19).
+  - `scripts/seed_hapi_terminology.py`: loads THO `v3-ObservationValue` unchanged from the pinned package and waits until AIAST validates. Without it HAPI rejects every AIAST-labelled resource (G-19).
+  - `adapters/fhir/server.py`: stdlib client for transaction, read, paged search, `$validate` and bundle fetch. Searches send `Cache-Control: no-cache` to defeat HAPI's 60 s search reuse.
+  - CLI and make targets:
+    - `make up` / `make down`.
+    - `make publish` refuses to publish unless the bundle passed the L1 gate and L2.
+    - `make fetch` reads the resources back from HAPI and re-runs L2 on the server copy.
+  - Committed server round trip: `fhir/bundles/demo-server-export.json`.
+  - `docs/security.md`: security assumptions and known weaknesses.
+
 ## Demonstration results (actually executed, 2026-12-11, Apple M4, CPU)
 Dataset `synthetic-registry-n1000-s42`, checksum `e288529a…`. Config `configs/demo.json`.
 
@@ -57,11 +77,18 @@ Phase 2 rerun from an empty `var/` through `make data train evaluate infer expor
 * **L1 (validator 7.0.7, IG 1.0.0): 0 errors, 1 warning** (the G-16 PurposeOfUse binding). Official conformance PASS, gate PASS.
 * **L2: 0 violations.**
 
-## Remaining work
-Phases 3–6 (`docs/implementation-plan.md`). The next step is Phase 3: HAPI FHIR + PostgreSQL in Docker Compose, IG package installation, transaction persistence, Provenance search, and checking whether HAPI enforces the IG profiles.
+Phase 3 demo, from empty Docker volumes (`docker compose down -v && make up`):
+* Stack healthy with terminology seeded in about 66 s.
+* `make publish`: 18 resources stored (201 Created, 200 on republish).
+* `make fetch`: server copy passes L2 (0 violations).
 
-Phase 2 items still open (the demo examples were regenerated from commit `8724970`, clean worktree):
+## Remaining work
+Phases 4–6 (`docs/implementation-plan.md`). The next step is Phase 4: embedding analysis, baselines, and the hypothesis engine with Observation/RiskAssessment outputs.
+
+Phase 2/3 items still open:
 * Observation and RiskAssessment builders for research outputs are deferred to Phase 4, where real analysis outputs exist. Building them now would mean encoding placeholder findings.
+* The FHIR export step is not itself recorded as a run. The transparency layer's own code version is not captured in the resources it produces.
+* The REST API (Phase 5) will delegate FHIR reads and searches to HAPI through `adapters/fhir/server.py`.
 
 ## Architectural decisions
 | ID | Decision | Rationale |
@@ -85,6 +112,12 @@ Phase 2 items still open (the demo examples were regenerated from commit `872497
 | AD-17 | The L1 **gate** escalates IG-invariant warnings (`ai-*`) and unresolvable-profile warnings to failures. The official result is reported separately. | Spec §17: fail on profile constraint violations. The IG itself defines `ai-target-aiast` as a warning (G-14). |
 | AD-18 | The embedding vectors are not put in FHIR. An AIAST-labelled DocumentReference carries a summary with the file name and SHA-256. | Size, data minimisation, and no adequate R4 element (G-08) |
 | AD-19 | Execution manifests are embedded byte-for-byte as DocumentReference attachments, with their SHA-256 in an identifier | Lets L2 detect tampering. `Attachment.hash` is SHA-1 only (G-18). |
+| AD-20 | HAPI host port is 8090 (configurable through `L2VF_HAPI_PORT`) | Port 8080 is used by another local project (`vuvilo-adminer`) |
+| AD-21 | FHIR packages are loaded into HAPI from local verified files, not fetched by HAPI | Pinning, offline start, integrity |
+| AD-22 | THO `v3-ObservationValue` is seeded into HAPI, and Lucene is enabled | The only working way found to make HAPI accept the IG's AIAST label (G-19). A `Coding.version` workaround was tried and reverted once it was no longer needed. |
+| AD-23 | The ResearchStudy is linked from DocumentReference through `context.related`, not the `workflow-researchStudy` extension | R4 core disallows the extension on DocumentReference (G-20) |
+| AD-24 | The ResearchStudy id is scoped to its dataset | A shared id let one export overwrite another's enrollment. L2 caught this on a server round trip. |
+| AD-25 | `make publish` is gated on L1 gate + L2 | Nothing non-conformant reaches the server through the supported path |
 
 ## Technical blockers
 | ID | Blocker | Needed for | Status |
@@ -94,11 +127,11 @@ Phase 2 items still open (the demo examples were regenerated from commit `872497
 | B-3 | The Docker daemon is not running | Phases 2–3 | **Resolved:** Docker Desktop (already installed) started. Engine 29.9.2, arm64, 10 CPUs, 7.7 GiB for containers. `hello-world` ran. |
 
 ## Test results
-`uv run pytest -q`, 2026-12-11: **48 passed**, 0 failed, 0 skipped, in about 19 s. The Docker validator tests ran; 9 tests confirmed with `-v`.
+`uv run pytest -q`, 2026-12-11 (HAPI running): **68 passed**, 0 failed, 0 skipped, in about 51 s.
 
 - `tests/test_synthetic.py` (7): reproducibility, configurable size, manifest fields, modified-dataset detection, observation window, planted R1.
 - `tests/test_life2vec_adapter.py` (10): split, U14 fix, temporal cutoff, unmasked inference encoding, checkpoint and manifest, reproducible training, repeatable inference, evaluation, tampered checkpoint, modified dataset.
-- `tests/test_fhir_mapping.py` (22):
+- `tests/test_fhir_mapping.py` (23, including the dataset-scoped ResearchStudy):
   - Mapping: AI-Device, distinct model versions, model card sections, AIAST/HTEST placement, AI vs base Provenance, exact manifest bytes.
   - Manifests: write-once store, required fields, deterministic lineage.
   - Graph: trace from output back to data generation.
@@ -118,10 +151,34 @@ Phase 2 items still open (the demo examples were regenerated from commit `872497
 | tampered manifest checksum | pass (G-18) | pass | fail |
 | modified dataset file | n/a | n/a | rejected before ingestion (`verify`, Phase 1 test) |
 
+- `tests/test_hapi.py` (19, Docker + HAPI):
+  - server is HAPI R4
+  - the 3 IG profiles are installed
+  - a transaction persists every resource
+  - content round-trips intact (apart from security-label order, which HAPI changes)
+  - Provenance search by target and by agent
+  - training Provenance can be found from the model
+  - the server copy passes L2
+  - republishing is idempotent
+  - storage persists across a container restart
+  - server-side enforcement of the 7 negative cases:
+
+| Negative case | HAPI 9.0.0 (request validation on) |
+|---|---|
+| missing AIAST | **accepted and stored** |
+| missing model reference | rejected (422) |
+| unresolvable provenance target | rejected (400, referential integrity) |
+| incorrect profile URL | rejected (422) |
+| missing execution metadata | accepted |
+| invalid resource type | rejected (422) |
+| tampered manifest checksum | accepted |
+
+Every case HAPI accepts is still caught by L2 (asserted in the test).
+
 ## Unverified assumptions
 - U8: upstream behaviour with negative abspos. Avoided by design (all events fall on or after the reference date) and not tested.
 - Determinism has only been verified on macOS arm64, CPU, with these exact package versions. It is **not** claimed across platforms or BLAS builds. `Deterministic-AI` will be used as the AIKind code, with that caveat in the model card.
-- Q5–Q7 in `docs/implementation-plan.md`. Resolved so far:
+- Q6–Q7 in `docs/implementation-plan.md`. Q5 was resolved in Phase 3. Resolved so far:
   - Q1: the upstream pipeline runs under its pins, with workarounds U10, U13 and U21.
   - Q2: inference is bit-identical.
   - Q3: plain dicts.

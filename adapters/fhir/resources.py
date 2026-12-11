@@ -75,10 +75,11 @@ def document(key: str, type_text: str, description: str, payload: bytes, *, cont
         del d["identifier"]
     if subject:
         d["subject"] = subject
+    # The workflow-researchStudy extension is not allowed on DocumentReference in R4 core 4.0.1 (only in
+    # the later extensions pack), so the study is linked through context.related (gap G-20).
+    related = [*(related or []), *([study] if study else [])]
     if related:
         d["context"] = {"related": related}
-    if study:
-        d["extension"] = [{"url": t.EXT_RESEARCH_STUDY, "valueReference": study}]
     return d
 
 
@@ -147,8 +148,10 @@ def group(dataset_id: str, n: int) -> dict:
     return g
 
 
-def research_study(objectives: list[str], description: str, enrollment: dict) -> dict:
-    s = _base("ResearchStudy", rid("study", "life2vec-fhir"), "Research context for life2vec-fhir", ai=False)
+def research_study(dataset_id: str, objectives: list[str], description: str, enrollment: dict) -> dict:
+    # Keyed by dataset: enrollment points at that dataset's cohort, so one shared id would let one
+    # export overwrite another's enrollment (caught by L2-REF on a server round trip)
+    s = _base("ResearchStudy", rid("study", dataset_id), f"Research context for life2vec-fhir ({dataset_id})", ai=False)
     s.update({"title": "life2vec-fhir: AI transparency for population foundation models (synthetic data)",
               "status": "active", "description": description, "enrollment": [enrollment],
               "objective": [{"name": o} for o in objectives]})

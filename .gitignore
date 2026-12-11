@@ -26,3 +26,7 @@ frontend/dist/
 fhir/validation/.cache/
 
 .DS_Store
+
+# FHIR packages and compiled healthcheck (fetched/built by make setup)
+infrastructure/packages/*.tgz
+infrastructure/hapi/healthcheck/*.class

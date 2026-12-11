@@ -1,4 +1,4 @@
-.PHONY: setup data train evaluate infer test test-fast clean manifests export validate
+.PHONY: setup data train evaluate infer test test-fast clean manifests export validate up down publish fetch
 
 DATASET ?= var/datasets/synthetic-registry-n1000-s42
 CONFIG  ?= configs/demo.json
@@ -10,6 +10,10 @@ MODEL   ?= $(shell ls -td var/models/*/ 2>/dev/null | head -1)
 setup:
 	git submodule update --init
 	uv sync
+	./scripts/fetch_fhir_packages.sh
+	docker run --rm -v "$(CURDIR)/infrastructure/hapi/healthcheck:/src" -w /src \
+	  eclipse-temurin@sha256:a23dfdaf46f0fed2a5332565fe504fc02cfe0149ca68f6a58722ab96020cf68d javac --release 21 Health.java
+	@[ -f .env ] || (printf 'POSTGRES_PASSWORD=%s\nL2VF_HAPI_PORT=8090\n' "$$(openssl rand -hex 24)" > .env && chmod 600 .env && echo "created .env")
 
 data:
 	uv run python -m data.synthetic --n-persons $(N) --seed $(SEED) --out var/datasets
@@ -43,3 +47,17 @@ export:
 
 validate:
 	uv run python -m provenance validate --bundle var/fhir/$(RUN)/bundle.json
+
+# --- Persistence (Phase 3) ---
+up:
+	docker compose up -d --wait --wait-timeout 600
+	uv run python scripts/seed_hapi_terminology.py
+
+down:
+	docker compose down
+
+publish:
+	uv run python -m provenance publish --bundle var/fhir/$(RUN)/bundle.json
+
+fetch:
+	uv run python -m provenance fetch --bundle var/fhir/$(RUN)/bundle.json

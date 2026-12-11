@@ -3,10 +3,10 @@
   "type": "transaction",
   "entry": [
     {
-      "fullUrl": "http://localhost:8080/fhir/ResearchStudy/l2vf-27566f5b-f67a-5a3e-8d39-a2c240c98403",
+      "fullUrl": "http://localhost:8090/fhir/ResearchStudy/l2vf-ab6cfc2c-18f0-521d-a3cd-3f2b3f43c77f",
       "resource": {
         "resourceType": "ResearchStudy",
-        "id": "l2vf-27566f5b-f67a-5a3e-8d39-a2c240c98403",
+        "id": "l2vf-ab6cfc2c-18f0-521d-a3cd-3f2b3f43c77f",
         "meta": {
           "security": [
             {
@@ -18,7 +18,7 @@
         },
         "text": {
           "status": "generated",
-          "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p><b>SYNTHETIC research prototype data - not about real persons.</b></p><p>Research context for life2vec-fhir</p></div>"
+          "div": "<div xmlns=\"http://www.w3.org/1999/xhtml\"><p><b>SYNTHETIC research prototype data - not about real persons.</b></p><p>Research context for life2vec-fhir (synthetic-registry-n1000-s42)</p></div>"
         },
         "title": "life2vec-fhir: AI transparency for population foundation models (synthetic data)",
         "status": "active",
@@ -48,11 +48,11 @@
       },
       "request": {
         "method": "PUT",
-        "url": "ResearchStudy/l2vf-27566f5b-f67a-5a3e-8d39-a2c240c98403"
+        "url": "ResearchStudy/l2vf-ab6cfc2c-18f0-521d-a3cd-3f2b3f43c77f"
       }
     },
     {
-      "fullUrl": "http://localhost:8080/fhir/Group/l2vf-97ec9911-1cd6-5167-bdaf-d4580d5e1e34",
+      "fullUrl": "http://localhost:8090/fhir/Group/l2vf-97ec9911-1cd6-5167-bdaf-d4580d5e1e34",
       "resource": {
         "resourceType": "Group",
         "id": "l2vf-97ec9911-1cd6-5167-bdaf-d4580d5e1e34",
@@ -95,7 +95,7 @@
       }
     },
     {
-      "fullUrl": "http://localhost:8080/fhir/Device/l2vf-c06e5b77-8dfb-53ed-92ef-07064f4ce28d",
+      "fullUrl": "http://localhost:8090/fhir/Device/l2vf-c06e5b77-8dfb-53ed-92ef-07064f4ce28d",
       "resource": {
         "resourceType": "Device",
         "id": "l2vf-c06e5b77-8dfb-53ed-92ef-07064f4ce28d",
@@ -139,7 +139,7 @@
       }
     },
     {
-      "fullUrl": "http://localhost:8080/fhir/Device/l2vf-859adc94-0287-54d0-819f-fee93c9dcabd",
+      "fullUrl": "http://localhost:8090/fhir/Device/l2vf-859adc94-0287-54d0-819f-fee93c9dcabd",
       "resource": {
         "resourceType": "Device",
         "id": "l2vf-859adc94-0287-54d0-819f-fee93c9dcabd",
@@ -183,7 +183,7 @@
       }
     },
     {
-      "fullUrl": "http://localhost:8080/fhir/DocumentReference/l2vf-7c0b7065-f384-508f-bcf1-e58506e9a35f",
+      "fullUrl": "http://localhost:8090/fhir/DocumentReference/l2vf-7c0b7065-f384-508f-bcf1-e58506e9a35f",
       "resource": {
         "resourceType": "DocumentReference",
         "id": "l2vf-7c0b7065-f384-508f-bcf1-e58506e9a35f",
@@ -232,7 +232,7 @@
       }
     },
     {
-      "fullUrl": "http://localhost:8080/fhir/DocumentReference/l2vf-4d28d359-4247-5d7d-b88a-1ae088289e20",
+      "fullUrl": "http://localhost:8090/fhir/DocumentReference/l2vf-4d28d359-4247-5d7d-b88a-1ae088289e20",
       "resource": {
         "resourceType": "DocumentReference",
         "id": "l2vf-4d28d359-4247-5d7d-b88a-1ae088289e20",
@@ -282,7 +282,7 @@
       }
     },
     {
-      "fullUrl": "http://localhost:8080/fhir/Provenance/l2vf-0db1bf28-bc0f-50fa-8500-a93f852334d9",
+      "fullUrl": "http://localhost:8090/fhir/Provenance/l2vf-0db1bf28-bc0f-50fa-8500-a93f852334d9",
       "resource": {
         "resourceType": "Provenance",
         "id": "l2vf-0db1bf28-bc0f-50fa-8500-a93f852334d9",
@@ -360,7 +360,7 @@
       }
     },
     {
-      "fullUrl": "http://localhost:8080/fhir/DocumentReference/l2vf-4d5ddb40-aa3e-58a0-9c39-a4eab3aae76b",
+      "fullUrl": "http://localhost:8090/fhir/DocumentReference/l2vf-4d5ddb40-aa3e-58a0-9c39-a4eab3aae76b",
       "resource": {
         "resourceType": "DocumentReference",
         "id": "l2vf-4d5ddb40-aa3e-58a0-9c39-a4eab3aae76b",
@@ -406,7 +406,7 @@
       }
     },
     {
-      "fullUrl": "http://localhost:8080/fhir/DocumentReference/l2vf-ff56c69b-6a88-5380-89b6-0382416a7a87",
+      "fullUrl": "http://localhost:8090/fhir/DocumentReference/l2vf-ff56c69b-6a88-5380-89b6-0382416a7a87",
       "resource": {
         "resourceType": "DocumentReference",
         "id": "l2vf-ff56c69b-6a88-5380-89b6-0382416a7a87",
@@ -456,7 +456,7 @@
       }
     },
     {
-      "fullUrl": "http://localhost:8080/fhir/Provenance/l2vf-5adbec23-9c06-5c72-bc08-e4eb1c3141fb",
+      "fullUrl": "http://localhost:8090/fhir/Provenance/l2vf-5adbec23-9c06-5c72-bc08-e4eb1c3141fb",
       "resource": {
         "resourceType": "Provenance",
         "id": "l2vf-5adbec23-9c06-5c72-bc08-e4eb1c3141fb",
@@ -540,7 +540,7 @@
       }
     },
     {
-      "fullUrl": "http://localhost:8080/fhir/DocumentReference/l2vf-071a14cf-b128-5f23-8342-9b72e38f4edc",
+      "fullUrl": "http://localhost:8090/fhir/DocumentReference/l2vf-071a14cf-b128-5f23-8342-9b72e38f4edc",
       "resource": {
         "resourceType": "DocumentReference",
         "id": "l2vf-071a14cf-b128-5f23-8342-9b72e38f4edc",
@@ -590,7 +590,7 @@
       }
     },
     {
-      "fullUrl": "http://localhost:8080/fhir/DocumentReference/l2vf-9971aa9c-5c17-505d-9f53-76b5d16197e7",
+      "fullUrl": "http://localhost:8090/fhir/DocumentReference/l2vf-9971aa9c-5c17-505d-9f53-76b5d16197e7",
       "resource": {
         "resourceType": "DocumentReference",
         "id": "l2vf-9971aa9c-5c17-505d-9f53-76b5d16197e7",
@@ -640,7 +640,7 @@
       }
     },
     {
-      "fullUrl": "http://localhost:8080/fhir/DocumentReference/l2vf-c51e4ee8-8d7d-5375-80e9-b9dbdfcacff1",
+      "fullUrl": "http://localhost:8090/fhir/DocumentReference/l2vf-c51e4ee8-8d7d-5375-80e9-b9dbdfcacff1",
       "resource": {
         "resourceType": "DocumentReference",
         "id": "l2vf-c51e4ee8-8d7d-5375-80e9-b9dbdfcacff1",
@@ -715,7 +715,7 @@
       }
     },
     {
-      "fullUrl": "http://localhost:8080/fhir/Device/l2vf-f0eebe54-80d3-5205-b528-800a5495b1f3",
+      "fullUrl": "http://localhost:8090/fhir/Device/l2vf-f0eebe54-80d3-5205-b528-800a5495b1f3",
       "resource": {
         "resourceType": "Device",
         "id": "l2vf-f0eebe54-80d3-5205-b528-800a5495b1f3",
@@ -912,7 +912,7 @@
       }
     },
     {
-      "fullUrl": "http://localhost:8080/fhir/Provenance/l2vf-24a1185a-4556-55da-8659-b71945b51e53",
+      "fullUrl": "http://localhost:8090/fhir/Provenance/l2vf-24a1185a-4556-55da-8659-b71945b51e53",
       "resource": {
         "resourceType": "Provenance",
         "id": "l2vf-24a1185a-4556-55da-8659-b71945b51e53",
@@ -1002,7 +1002,7 @@
       }
     },
     {
-      "fullUrl": "http://localhost:8080/fhir/DocumentReference/l2vf-6d806282-76cd-5cee-9f79-c8f5c23e5981",
+      "fullUrl": "http://localhost:8090/fhir/DocumentReference/l2vf-6d806282-76cd-5cee-9f79-c8f5c23e5981",
       "resource": {
         "resourceType": "DocumentReference",
         "id": "l2vf-6d806282-76cd-5cee-9f79-c8f5c23e5981",
@@ -1052,7 +1052,7 @@
       }
     },
     {
-      "fullUrl": "http://localhost:8080/fhir/DocumentReference/l2vf-9decf6b0-d492-5ae6-b755-61d536a946fe",
+      "fullUrl": "http://localhost:8090/fhir/DocumentReference/l2vf-9decf6b0-d492-5ae6-b755-61d536a946fe",
       "resource": {
         "resourceType": "DocumentReference",
         "id": "l2vf-9decf6b0-d492-5ae6-b755-61d536a946fe",
@@ -1103,14 +1103,13 @@
         "subject": {
           "reference": "Group/l2vf-97ec9911-1cd6-5167-bdaf-d4580d5e1e34"
         },
-        "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/workflow-researchStudy",
-            "valueReference": {
-              "reference": "ResearchStudy/l2vf-27566f5b-f67a-5a3e-8d39-a2c240c98403"
+        "context": {
+          "related": [
+            {
+              "reference": "ResearchStudy/l2vf-ab6cfc2c-18f0-521d-a3cd-3f2b3f43c77f"
             }
-          }
-        ]
+          ]
+        }
       },
       "request": {
         "method": "PUT",
@@ -1118,7 +1117,7 @@
       }
     },
     {
-      "fullUrl": "http://localhost:8080/fhir/Provenance/l2vf-01aa4df0-3e41-5665-9216-411056b8d072",
+      "fullUrl": "http://localhost:8090/fhir/Provenance/l2vf-01aa4df0-3e41-5665-9216-411056b8d072",
       "resource": {
         "resourceType": "Provenance",
         "id": "l2vf-01aa4df0-3e41-5665-9216-411056b8d072",

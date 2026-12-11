@@ -103,7 +103,7 @@ Reports keep L1 and L2 separate. A result is reported only if that validator act
 
 ## 7. Security posture (local prototype)
 
-* Binds to `127.0.0.1` only. No telemetry. No external AI APIs. HAPI and PostgreSQL are on an internal Docker network, with only localhost ports published.
+* Binds to `127.0.0.1` only (HAPI on port 8090 by default, configurable through `L2VF_HAPI_PORT`). No telemetry. No external AI APIs. PostgreSQL sits only on an internal Docker network. HAPI also joins an egress network so its port can be published. See `docs/security.md`.
 * Synthetic data only. Every generated resource carries `meta.security` `v3-ActReason#HTEST`, plus a `meta.tag` and narrative stating that it is synthetic.
 * Credentials go in `.env`, which is git-ignored. `.env.example` holds placeholders.
 * Access control is out of scope while the service runs local-only. An auth hook in the API is a requirement before any non-local deployment (see `docs/security.md`, Phase 6).

@@ -1,0 +1,53 @@
+# Local-only HAPI FHIR R4 + PostgreSQL. Ports bind to 127.0.0.1; the database is not published.
+name: life2vec-fhir
+
+services:
+  db:
+    image: postgres@sha256:1d04b9ba1d4996401f2552b51beda8187f175c0645c091e4781134fc9c9a3eef  # 16.6-alpine
+    environment:
+      POSTGRES_DB: hapi
+      POSTGRES_USER: hapi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "hapi", "-d", "hapi"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [internal]
+
+  hapi:
+    image: hapiproject/hapi@sha256:08afec00897a5813b165ff2e8b03ca075986493518bd7a279b9f7c0b89de152f  # v9.0.0-1
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_CONFIG_ADDITIONAL_LOCATION: file:/config/application-l2vf.yaml
+      HAPI_SERVER_ADDRESS: http://localhost:${L2VF_HAPI_PORT:-8090}/fhir
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      OTEL_SDK_DISABLED: "true"
+    volumes:
+      - ./infrastructure/hapi/application-l2vf.yaml:/config/application-l2vf.yaml:ro
+      - ./infrastructure/packages:/packages:ro
+      - ./infrastructure/hapi/healthcheck:/healthcheck:ro
+      # Lucene index; mounted at /tmp because the distroless image's /tmp is world-writable (uid 65532)
+      - lucene:/tmp
+    ports:
+      - "127.0.0.1:${L2VF_HAPI_PORT:-8090}:8080"
+    healthcheck:
+      test: ["CMD", "java", "-cp", "/healthcheck", "Health", "http://localhost:8080/actuator/health/readiness"]
+      interval: 10s
+      timeout: 8s
+      retries: 6
+      start_period: 600s
+    networks: [internal, egress]
+
+networks:
+  internal:
+    internal: true
+  egress: {}
+
+volumes:
+  pgdata:
+  lucene:

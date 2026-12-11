@@ -58,6 +58,6 @@ Final deliverables are the completed gap analysis and `docs/security.md`, which 
 | Q2 | Is inference bit-for-bit repeatable on CPU given the Performer random features fixed in the checkpoint? | Phase 1 tests |
 | Q3 | Which Python FHIR model library correctly targets R4 4.0.1? (`fhir.resources` ≥7 defaults to R5.) Do we need one at all, or is a plain dict + validator better? | Phase 2 |
 | Q4 | Does the HL7 validator resolve the `AIagent` profile discriminator inside a collection Bundle without the Device declaring `meta.profile`? | Phase 2 |
-| Q5 | Does HAPI 9.x load `hl7.fhir.uv.aitransparency#1.0.0` and its dependencies offline, and does it enforce `ai-target-aiast`? | Phase 3 |
+| Q5 | Does HAPI 9.x load `hl7.fhir.uv.aitransparency#1.0.0` and its dependencies offline, and does it enforce `ai-target-aiast`? | **Resolved (Phase 3).** It loads offline from local `file://` packages. `ai-target-aiast` is **not** enforced (warning severity). AIAST needs extra terminology setup (G-19). |
 | Q6 | Is HTEST appropriate for synthetic **non-health** data, or should only `meta.tag` be used there? | Gap analysis G-02 |
 | Q7 | Should training Provenance use AI-Provenance? (Current decision: no, see fhir-mapping §5.) | Revisit with gap analysis G-03 |

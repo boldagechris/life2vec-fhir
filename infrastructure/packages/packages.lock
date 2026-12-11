@@ -1,0 +1,5 @@
+# FHIR packages mounted read-only into HAPI. Fetched and SHA-256 verified by scripts/fetch_fhir_packages.sh
+hl7.fhir.uv.aitransparency 1.0.0 3f9da4e4ba2bb2b114bbcd9beee4763acc6016731978ec5b685a474f1559754b
+hl7.fhir.uv.security-label-ds4p 1.0.0 27230541a0c2c2b84c26c426783ed448c15fb6506c9c1488af7c143ddb546cdc
+hl7.terminology.r4 7.5.0 1da3004587602c3f5120061abc2309fef1f96668a477a9964354fa9af6fa6e60
+hl7.fhir.uv.extensions.r4 5.4.1 6f8d9d176d3d84c7579892e3100fef8b51345e0f501bd6a85335a49ae4c761ac

@@ -1,6 +1,6 @@
 # FHIR interoperability gap analysis
 
-Status: G-01 to G-13 were seeded in Phase 0 from reading the specification. **G-14 to G-18 were observed by running the validator in Phase 2.** Each entry must be confirmed or refuted against generated, validated resources in Phase 6. Any proposed extension is experimental and is **not** an HL7 artifact.
+Status: G-01 to G-13 were seeded in Phase 0 from reading the specification. **G-14 to G-18 were observed by running the validator in Phase 2. G-19 to G-21 were observed with HAPI FHIR 9.0.0 in Phase 3.** Each entry must be confirmed or refuted against generated, validated resources in Phase 6. Any proposed extension is experimental and is **not** an HL7 artifact.
 
 Column key:
 * **Adequacy**: `adequate` / `partial` / `inadequate`
@@ -26,3 +26,7 @@ Column key:
 | G-17 | Wrong or misspelled profile URL | `meta.profile` | – | partial | The validator reports an unknown profile as a **warning** ("has not been checked because it could not be found"), so a resource claiming a non-existent AI profile still conforms. | Project gate escalates it. L2-PROFILE whitelist. | no |
 | G-18 | Integrity of documentation attachments | `Attachment.hash` (SHA-1 only) | – | inadequate | Tampering with a manifest attachment is invisible to FHIR validation (verified). | SHA-256 in an identifier, checked by L2-MANIFEST | possibly |
 | G-13 | Execution environment and software dependencies | `Device` (software), `Device.version` | – | partial | No structured SBOM linkage | Manifest attachment | TBD |
+| G-19 | A server accepting AIAST-labelled resources once the IG is installed | IG package installation in HAPI | AI Transparency IG + THO | inadequate (deployment) | Installing `hl7.fhir.uv.aitransparency#1.0.0` (even with its dependencies as STORE_ONLY packages) does not make HAPI 9.0.0 accept AIAST. Its built-in R4 core `v3-ObservationValue` has no AIAST concept, so every AI-labelled resource is **rejected** ("Unknown code ...#AIAST"). The fix needs both the THO CodeSystem loaded as a server resource **and** Hibernate Search (Lucene) enabled; neither is part of "installing the IG". | `scripts/seed_hapi_terminology.py` + Lucene config | no (deployment guidance) |
+| G-20 | Linking a DocumentReference AI output to its ResearchStudy | `workflow-researchStudy` extension | extensions pack 5.4.1 vs R4 core 4.0.1 | partial | One canonical URL has two definitions. The extensions pack allows DocumentReference, R4 core does not. The HL7 validator (with the pack) accepts it and HAPI (R4 core) **rejects** it, so validators disagree on the same resource. | `DocumentReference.context.related`; extension only on Observation and RiskAssessment | no |
+| G-21 | Consistent conformance verdicts across tools | HL7 validator vs HAPI request validation | – | partial | For the same resources the verdicts differ. HAPI **rejects** an unresolvable Provenance target (referential integrity) and an unknown profile (error), which the validator passes or only warns about. Both **accept** an AI output without AIAST. Conformance is tool- and configuration-dependent. | Report L1 validator, server behaviour and L2 separately | no |
+

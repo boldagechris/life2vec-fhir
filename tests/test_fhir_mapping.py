@@ -42,6 +42,15 @@ def test_distinct_checkpoints_give_distinct_devices(built):
     assert rid("model", "a" * 64) != rid("model", "b" * 64)
 
 
+def test_research_study_is_scoped_to_its_dataset(built):
+    from adapters.fhir.resources import rid
+
+    study, cohort = built.roles["study"], built.roles["cohort"]
+    dataset_id = cohort["identifier"][0]["value"]
+    assert study["id"] == rid("study", dataset_id) != rid("study", "another-dataset")
+    assert study["enrollment"] == [{"reference": key(cohort)}]
+
+
 def test_model_card_is_markdown_with_required_sections(built):
     card = built.roles["model_card"]
     assert card["meta"]["profile"] == [t.PROFILE_AI_MODELCARD]

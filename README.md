@@ -5,20 +5,23 @@ An open-source research prototype that integrates [life2vec-light](https://githu
 > **Synthetic data only.** This project never uses real registry data, CPR numbers, patient records or the restricted life2vec weights. Models trained here **do not** reproduce the performance or knowledge of the published Danish life2vec model.
 
 ## Status
-Phases 0–2 are complete: investigation, model execution, and transparency (manifests, FHIR, validation). See [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md).
+Phases 0–3 are complete: investigation, model execution, transparency (manifests, FHIR, validation), and persistence (HAPI FHIR + PostgreSQL). See [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md).
 
 ## Quick start
 Requires `uv`, git and Docker (for the HL7 validator).
 
 ```sh
-make setup      # submodule + Python 3.11.7 environment
+make setup      # submodule, Python 3.11.7 env, verified FHIR packages, healthcheck, .env
 make data       # synthetic population (N=1000, SEED=42) + data-generation manifest
 make train      # CPU training of a small life2vec-light model (~15 s) + training manifest
 make evaluate   # held-out MLM/SOP metrics vs a unigram baseline + evaluation manifest
 make infer      # person embeddings + inference manifest
 make export     # FHIR collection/transaction bundles + provenance graph -> var/fhir/<run>/
 make validate   # L1 official HL7 validator (IG 1.0.0) + L1 gate + L2 application rules
-make test       # full test suite (the validator tests need Docker)
+make up         # HAPI FHIR 9.0.0 + PostgreSQL on 127.0.0.1:8090, seeds THO terminology
+make publish    # transaction to HAPI (refused unless the bundle passed validation)
+make fetch      # read back from HAPI and re-check L2
+make test       # full test suite (validator tests need Docker; HAPI tests need `make up`)
 ```
 
 ## Documentation
@@ -26,7 +29,8 @@ make test       # full test suite (the validator tests need Docker)
 - [Architecture](docs/architecture.md)
 - [FHIR mapping](docs/fhir-mapping.md)
 - [Implementation plan](docs/implementation-plan.md)
-- [FHIR gap analysis](docs/fhir-gap-analysis.md) (seeded, to be completed in Phase 6)
+- [FHIR gap analysis](docs/fhir-gap-analysis.md) (G-14 to G-21 observed; completed in Phase 6)
+- [Security assumptions](docs/security.md)
 
 ## Attribution
 life2vec and life2vec-light are © Germans Savcisens et al., under the MIT licence. Cite Savcisens et al., *Using sequences of life-events to predict human lives*, Nature Computational Science 4, 43–56 (2024), doi:10.1038/s43588-023-00573-5. The AI Transparency IG is © HL7 International, CC0-1.0.

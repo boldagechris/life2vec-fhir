@@ -89,7 +89,7 @@ def build(lineage: Lineage, store: ManifestStore, developer: str = "life2vec-fhi
 
     cohort = roles["cohort"] = r.group(ds["dataset_id"], ds["population_size"])
     study = roles["study"] = r.research_study(
-        RESEARCH_OBJECTIVES, "Methodological study of standardised, machine-readable provenance for a life2vec-derived "
+        ds["dataset_id"], RESEARCH_OBJECTIVES, "Methodological study of standardised, machine-readable provenance for a life2vec-derived "
         "population foundation model trained on SYNTHETIC registry data.", r.ref(cohort))
 
     generator = roles["generator_software"] = r.software_device(

@@ -1,7 +1,7 @@
 {
   "nodes": [
     {
-      "id": "ResearchStudy/l2vf-27566f5b-f67a-5a3e-8d39-a2c240c98403",
+      "id": "ResearchStudy/l2vf-ab6cfc2c-18f0-521d-a3cd-3f2b3f43c77f",
       "resourceType": "ResearchStudy",
       "label": "life2vec-fhir: AI transparency for population foundation models (synthetic data)",
       "ai_asserted": false,
@@ -310,8 +310,8 @@
     },
     {
       "source": "DocumentReference/l2vf-9decf6b0-d492-5ae6-b755-61d536a946fe",
-      "target": "ResearchStudy/l2vf-27566f5b-f67a-5a3e-8d39-a2c240c98403",
-      "relation": "part-of-study",
+      "target": "ResearchStudy/l2vf-ab6cfc2c-18f0-521d-a3cd-3f2b3f43c77f",
+      "relation": "related",
       "origin": "fhir"
     },
     {

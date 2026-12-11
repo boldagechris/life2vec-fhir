@@ -32,8 +32,8 @@
       "-output",
       "/work/out.json"
     ],
-    "started_at": "2026-12-11T12:31:10.876642+00:00",
-    "ended_at": "2026-12-11T12:31:59.214560+00:00",
+    "started_at": "2026-12-11T13:16:33.350222+00:00",
+    "ended_at": "2026-12-11T13:16:42.955302+00:00",
     "exit_code": 0,
     "issues": [
       {
@@ -506,7 +506,7 @@
           "extension": [
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-line",
-              "valueInteger": 1095
+              "valueInteger": 1094
             },
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-col",
@@ -538,7 +538,7 @@
           "extension": [
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-line",
-              "valueInteger": 1104
+              "valueInteger": 1103
             },
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-col",
@@ -570,7 +570,7 @@
           "extension": [
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-line",
-              "valueInteger": 1148
+              "valueInteger": 1147
             },
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-col",
@@ -602,7 +602,7 @@
           "extension": [
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-line",
-              "valueInteger": 1169
+              "valueInteger": 1168
             },
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-col",
@@ -634,7 +634,7 @@
           "extension": [
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-line",
-              "valueInteger": 1175
+              "valueInteger": 1174
             },
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-col",
@@ -666,7 +666,7 @@
           "extension": [
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-line",
-              "valueInteger": 1181
+              "valueInteger": 1180
             },
             {
               "url": "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-col",
